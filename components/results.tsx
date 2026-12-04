@@ -56,12 +56,12 @@ export function Results({ urlLevel }: { urlLevel?: string | null }) {
       </div>
       <h1>回答の見直し・比較</h1>
       <p className="lead">
-        候補者の本人回答は12月4日（告示日）以降、質問ごとに並べて見比べられます。
+        候補者の本人回答を、質問ごとに立候補届出順で並べて見比べられます。
       </p>
       <div className="notice">
-        <span className="outline-label">告示後に掲載</span>
+        <span className="outline-label">掲載は届出順</span>
         <p>
-          自分の考えを一問ずつ確かめられるよう、選んだ回答を質問ごとに表示しています。候補者の回答は12月4日（告示日）以降、立候補届出順に各質問の下へ並びます。
+          自分の考えを一問ずつ確かめられるよう、選んだ回答を質問ごとに表示しています。候補者の回答は、立候補届出順に各質問の下へ並べています。
         </p>
       </div>
       <QuestionLevelSwitch level={level} onChange={setLevel} />

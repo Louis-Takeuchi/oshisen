@@ -259,7 +259,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
             <OfficialContacts compact />
             <div className="footer-bottom">
-              <p>{projectLabel} / Phase 0 準備中</p>
+              <p>{projectLabel} / Phase 0 公開中</p>
               <p>
                 利用者が自分で投票について考えるための材料として、政策の問いや情報の見方を紹介しています。
               </p>

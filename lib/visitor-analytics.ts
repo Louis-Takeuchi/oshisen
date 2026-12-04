@@ -1,4 +1,4 @@
-/** Aggregate visits only; deliberately independent of the local experiment log. */
+/** Aggregate visits and a fixed list of click events; deliberately independent of the local experiment log. */
 export const VISITOR_PREFERENCE_KEY = "oshisen.visitor-analytics.disabled.v1";
 const changeEvent = "oshisen:visitor-analytics-change";
 const stoppedInMemory = new WeakSet<Window>();
@@ -170,12 +170,20 @@ export function canSendVisitorAnalytics(): boolean {
   );
 }
 
-/** Re-read preferences for EVERY event: unmounting the SDK does not unload it. */
+/**
+ * Re-read preferences for EVERY event: unmounting the SDK does not unload it.
+ * ページ閲覧に加えて、lib/site-events.ts が送る操作イベント（入口の2択・ショート動画）を通す。
+ * イベントの名前と項目は site-events 側で選び直した値だけで、ここではURLを同じ規則で丸める。
+ */
 export function beforeSendVisitorAnalytics(event: {
   type: string;
   url: string;
-}): { type: "pageview"; url: string } | null {
-  if (!canSendVisitorAnalytics() || event.type !== "pageview") return null;
+}): { type: "pageview" | "event"; url: string } | null {
+  if (
+    !canSendVisitorAnalytics() ||
+    (event.type !== "pageview" && event.type !== "event")
+  )
+    return null;
   try {
     const url = new URL(event.url);
     if (url.origin !== window.location.origin || url.username || url.password)
@@ -185,7 +193,7 @@ export function beforeSendVisitorAnalytics(event: {
     // Construct a fresh object so no extra event fields can be forwarded.
     // UTMの5項目だけを残して、SNS投稿ごとの流入を集計できるようにする。
     return {
-      type: "pageview",
+      type: event.type,
       url: `${url.origin}${path}${visitorAnalyticsSearch(url.search)}`,
     };
   } catch {

@@ -119,6 +119,10 @@
   color: var(--blue);
 }
 
+.answerBody > .nonAnswer {
+  margin-top: 0;
+}
+
 .nonAnswer {
   margin-top: 8px;
   font-size: 13px;

@@ -1,0 +1,244 @@
+.section {
+  width: min(1120px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 24px 0 64px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.heading h2 {
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+/* PCは選挙区ごとの見出しに「掲載は届出順」を書くため、ここはスマホだけ。 */
+.orderNote {
+  display: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.moreLink,
+.moreLinkBottom {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.moreLink {
+  margin-left: auto;
+}
+
+.moreLinkBottom {
+  display: none;
+  margin-top: 6px;
+}
+
+.tabs {
+  display: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 16px;
+}
+
+.districtName {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.districtName span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.number {
+  flex-shrink: 0;
+  width: 22px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.person {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.answerButton,
+.videoButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.answerButton {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.videoButton {
+  background: var(--blue);
+  color: white;
+}
+
+.answerButton:hover,
+.videoButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ボタンの代わりに、そのまま文字で出す（未回答・動画なし）。 */
+.none {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.empty {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .section {
+    width: calc(100% - 40px);
+    padding: 8px 0 44px;
+  }
+  .heading {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .heading h2 {
+    font-size: 26px;
+  }
+  .orderNote {
+    display: block;
+  }
+  .moreLink {
+    display: none;
+  }
+  .moreLinkBottom {
+    display: inline-flex;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 14px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+  }
+  .tabs button {
+    min-height: 44px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .tabs .activeTab {
+    background: var(--blue);
+    color: white;
+  }
+  .columns {
+    display: block;
+    margin-top: 6px;
+  }
+  .column {
+    display: none;
+  }
+  .activeColumn {
+    display: block;
+  }
+  .districtName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .row {
+    gap: 10px;
+  }
+  .answerButton,
+  .videoButton {
+    padding-inline: 14px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .wide {
+    display: none;
+  }
+}

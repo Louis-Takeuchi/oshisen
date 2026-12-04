@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { withoutCandidateText } from "./helpers/candidate-text.mjs";
 import test from "node:test";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -10,6 +11,7 @@ import {
 import {
   DEMO_DATA_BANNER_TEXT,
   candidates2026,
+  hasPublishedCandidates,
   isDemoData,
 } from "../lib/candidates2026.ts";
 import { publicPagePaths } from "../lib/seo.ts";
@@ -46,19 +48,17 @@ function assertNoCandidateFixturesOrScores(html, pathname) {
   if (!isDemoData) {
     assert.doesNotMatch(content, /候補者[ＡＢＣＤABCD]/, pathname);
   }
+  // 点数・一致度の検査はオシセン側の文言が対象。本人の回答文（「77％」など）は除いて調べる。
   assert.doesNotMatch(
-    content,
+    withoutCandidateText(content),
     /一致度\s*[:：]?\s*\d|\d+\s*[%％]|近い候補者が見つかり/,
     pathname,
   );
 }
 
-test("home reflects the current recording status and the 12/4 publication plan", async () => {
+test("home opens with the two entrances and the filing-order candidate list (post-filing spec v1.1)", async () => {
   assert.equal(project.electionYear, 2026);
   assert.deepEqual(project.districts, ["つくば市選挙区", "土浦市選挙区"]);
-  if (!isDemoData) {
-    assert.equal(candidates2026.length, 0, "no real candidates before 12/4");
-  }
   const response = await render("/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -67,17 +67,47 @@ test("home reflects the current recording status and the 12/4 publication plan",
   assert.match(html, /href="\/diagnosis"/);
   assert.match(html, /href="\/candidates"/);
   assert.match(html, /href="\/talk"/);
-  assert.match(html, /プロトタイプ/);
   assert.match(html, /つくば市選挙区/);
   assert.ok(html.includes(projectLabel));
-  assert.match(html, /インタビュー収録を進めています/);
-  assert.match(html, /12月4日（告示日）以降、立候補届出順に公開します/);
   assert.match(html, /候補者と同じ質問/);
+  // 入口の2択：01 は /diagnosis（同じタブ）、02 は YouTube（別タブ・UTM付き）。並びは 01 → 02。
+  assert.match(html, /まず、どっちから知る？/);
+  assert.match(html, /どちらから見ても、あとでもう一方に移れます。/);
+  const voteCard = html.indexOf("</i>政策で比べる");
+  const videoCard = html.indexOf("</i>人柄を知る");
+  assert.ok(voteCard > 0 && videoCard > voteCard, "01 comes before 02");
+  assert.match(html, /ボートマッチ/);
+  assert.match(
+    html,
+    /<a\b[^>]*href="https:\/\/www\.youtube\.com\/[^"]*utm_source=oshisen&amp;utm_medium=site&amp;utm_campaign=ibaraki2026"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/,
+  );
+  // ヒーローは見出しとステータスだけ。旧ヒーローの大きなロゴ・公式マスコットの枠は出さない。
+  assert.match(html, /2026 茨城県議選/);
+  assert.match(html, /投票日 12月13日（日）/);
+  assert.doesNotMatch(html, /公式マスコット/);
+  // 候補者一覧：届出順・未回答／動画なしもそのまま表示。
+  assert.match(html, /掲載は届出順/);
+  assert.match(html, /Phase 0 公開中/);
+  assert.match(html, /候補者の回答を掲載しています/);
+  assert.doesNotMatch(html, /プロトタイプ|Phase 0 準備中|12月4日から|収録中/);
   if (isDemoData) {
     assert.match(html, /デモ表示中/);
+    assert.match(html, /未回答/);
+    assert.match(html, /動画なし/);
   } else {
-    assert.match(html, /12月4日から掲載/);
+    assert.doesNotMatch(html, /デモ/);
+    // 上部の告示帯は出さない（2026-12-04 運営判断で削除）。
+    assert.doesNotMatch(html, /12\/4 告示/);
+    if (hasPublishedCandidates) {
+      assert.match(
+        html,
+        new RegExp(`${candidates2026.length}(?:<!-- -->)?人`),
+        "status shows the number of listed candidates",
+      );
+    }
   }
+  // 誘導する言い方は使わない（仕様 第6章）。告示帯の「おすすめ」はしていません、は除く。
+  assert.doesNotMatch(html, /あなたに合う候補|一致度ランキング/);
   assert.match(html, /インタビュー動画/);
   assert.doesNotMatch(html, /Podcast/);
   assert.match(html, /一問ずつ/);
@@ -130,7 +160,7 @@ test("all current public routes render without fictional candidates or match sco
   }
 });
 
-test("question pages serve the sent wording, level switching and the 12/4 notice", async () => {
+test("question pages serve the sent wording, level switching and the filing-order answers", async () => {
   for (const question of sentQuestions) {
     const pathname = questionPath(question);
     const response = await render(pathname);
@@ -142,15 +172,16 @@ test("question pages serve the sent wording, level switching and the 12/4 notice
     assert.match(html, /候補者が答えた原文を見る/, pathname);
     assert.match(html, /候補者にも、この文のまま聞いています（7段階＋理由400〜600字）/, pathname);
     assert.match(html, /あなたならどう答える？/, pathname);
-    if (isDemoData) {
+    if (hasPublishedCandidates) {
       assert.match(html, /候補者の回答（届出順）/, pathname);
     } else {
       assert.match(
         html,
-        /候補者の回答は12月4日（告示日）以降、届出順にここに並びます/,
+        /候補者の回答は、立候補届出の確認後に届出順でここに並びます/,
         pathname,
       );
     }
+    assert.doesNotMatch(html, /12月4日（告示日）以降/, pathname);
     assert.ok(
       html.includes(`/share/q-${question.slug}.png`),
       `${pathname}: per-question share image`,
@@ -191,7 +222,8 @@ test("both district hubs and the questionnaire reflect the sent version", async 
     assert.equal(response.status, 200, hubPath);
     const html = await response.text();
     assert.ok(html.includes(districtLabel), hubPath);
-    assert.match(html, /インタビュー収録を進めています/, hubPath);
+    assert.match(html, /立候補届出順に掲載しています/, hubPath);
+    assert.doesNotMatch(html, /収録を進めています|12月4日（告示日）以降/, hubPath);
     assert.match(html, /候補者送付版（2026年10月30日）/, hubPath);
     assert.doesNotMatch(html, /Podcast/, hubPath);
     assert.ok(html.includes('href="/q/p01"'), hubPath);
@@ -200,7 +232,8 @@ test("both district hubs and the questionnaire reflect the sent version", async 
   }
   const diagnosis = await (await render("/diagnosis")).text();
   assert.match(diagnosis, /7段階（候補者と同じ）/);
-  assert.match(diagnosis, /候補者にも同じ質問をしています。回答は12月4日から並びます。/);
+  assert.match(diagnosis, /候補者にも同じ質問をしています。候補者の回答は、質問ごとに届出順で並べています。/);
+  assert.doesNotMatch(diagnosis, /12月4日から/);
   assert.doesNotMatch(diagnosis, /全8問は確認中の草案です/);
   const register = await (await render("/policy-register")).text();
   assert.match(register, /候補者送付版（2026年10月30日）/);
@@ -264,9 +297,18 @@ test("Sites serves a crawlable robots file and a sitemap that excludes personal 
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => match[1],
   );
+  // 実データの候補者を掲載しているあいだは、候補者一覧と候補者ページも検索に載せる。
+  // 架空データ（デモ）・0人のあいだは載せない。
+  const candidatesIndexable = hasPublishedCandidates && !isDemoData;
   const expectedPaths = [
     ...publicPagePaths,
     ...sentQuestions.map((question) => questionPath(question)),
+    ...(candidatesIndexable
+      ? [
+          "/candidates",
+          ...candidates2026.map((candidate) => `/candidates/${candidate.id}`),
+        ]
+      : []),
   ];
   assert.equal(urls.length, new Set(urls).size, "no duplicate sitemap URLs");
   assert.deepEqual(
@@ -277,7 +319,7 @@ test("Sites serves a crawlable robots file and a sitemap that excludes personal 
   );
 
   for (const pathname of [
-    "/candidates",
+    ...(candidatesIndexable ? [] : ["/candidates"]),
     "/compare",
     "/diagnosis",
     "/questions",
@@ -370,8 +412,9 @@ test("Sites renders election guides with readable content, breadcrumbs and crawl
 
 test("research preparation and interview pages stay transparent about recording", async () => {
   const stories = await (await render("/stories")).text();
-  assert.match(stories, /取材・掲載の準備状況/);
-  assert.match(stories, /インタビューの収録を進めています/);
+  assert.match(stories, /取材・掲載の状況/);
+  assert.match(stories, /動画は立候補届出順に掲載しています/);
+  assert.doesNotMatch(stories, /収録を進めています|準備状況/);
   assert.match(stories, /仮の発言は掲載しません/);
   assert.match(stories, /共通11問/);
   assert.doesNotMatch(stories, /共通20問/);
@@ -382,7 +425,10 @@ test("research preparation and interview pages stay transparent about recording"
   assert.doesNotMatch(stories, /<iframe/);
   const talk = await (await render("/talk")).text();
   assert.match(talk, /オシセン！トーク/);
-  assert.match(talk, /12月4日（告示日）以降、選挙区ごとに立候補届出順で公開します/);
+  assert.match(talk, /選挙区ごとの立候補届出順に並べています/);
+  // 対談動画はサイトに埋め込まない（YouTubeを別タブで開く）。動画がない枠は「動画なし」。
+  if (hasPublishedCandidates) assert.match(talk, /動画なし|↗/);
+  assert.doesNotMatch(talk, /公開準備中|12月4日/);
   assert.doesNotMatch(talk, /<iframe/);
 });
 
@@ -438,7 +484,8 @@ test("operator profiles and self-reported Q&A render on Sites without client-sid
   assert.match(html, /<details\b/);
   assert.match(html, /もう少し深く、聞いてみる/);
   assert.match(html, /本人の回答を準備中/);
-  assert.match(html, /インタビュー収録を進めています/);
+  assert.match(html, /立候補届出順に掲載しています/);
+  assert.doesNotMatch(html, /インタビュー収録を進めています/);
   assert.doesNotMatch(html, /運営主体・責任者<\/dt>\s*<dd>未確定/);
   const home = await (await render("/")).text();
   assert.match(home, /href="\/about#team"/);

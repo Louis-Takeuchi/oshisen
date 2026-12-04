@@ -10,7 +10,7 @@ const steps = [
     title: "政策の比較",
     description:
       "政策の質問に答え、候補者の回答と一問ずつ比較します。賛否だけでなく、理由や条件も確認できます。",
-    note: "候補者と同じ共通6問＋選挙区2問（計8問）に答えられます。候補者の回答は12月4日（告示日）から並びます。",
+    note: "候補者と同じ共通6問＋選挙区2問（計8問）に答えられます。候補者の回答を掲載しています。",
     href: "/diagnosis",
     link: "政策の質問へ",
   },
@@ -18,7 +18,7 @@ const steps = [
     title: "本人の話",
     description:
       "共通のインタビューで、本人の経験や判断の理由を紹介します。政策を考える背景を知ることができます。",
-    note: "共通インタビュー6問を公開中です。動画インタビューの収録を進めています。",
+    note: "共通インタビュー6問と、動画インタビューを公開中です。",
     href: "/stories",
     link: "インタビュー項目へ",
   },
@@ -82,7 +82,7 @@ function InterviewDiagram() {
             ),
           )}
         </div>
-        <span className={styles.recordingNote}>動画インタビュー・収録中</span>
+        <span className={styles.recordingNote}>動画インタビュー・公開中</span>
       </div>
       <div className={styles.interviewTopics}>
         <div className={styles.node}>
@@ -297,7 +297,7 @@ export function ServiceIntroduction() {
           unoptimized
         />
         <p>
-          政策への考え方や、本人が語る経験を紹介する準備を進めています。
+          政策への考え方や、本人が語る経験を紹介しています。
           <br className={styles.mobileBreak} />
           情報をもとに、利用者自身が判断できます。
         </p>

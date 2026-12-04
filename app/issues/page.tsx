@@ -13,7 +13,7 @@ import styles from "./issues-list.module.css";
 export const metadata = pageMetadata("/issues", {
   title: "政策の質問一覧｜2026年茨城県議選・つくば市選挙区・土浦市選挙区",
   description:
-    "2026年茨城県議選・つくば市選挙区・土浦市選挙区の候補者に送った政策の質問（共通6問＋選挙区2問）の一覧です。候補者にも同じ質問をしています。回答は12月4日（告示日）以降、届出順に並びます。",
+    "2026年茨城県議選・つくば市選挙区・土浦市選挙区の候補者に送った政策の質問（共通6問＋選挙区2問）の一覧です。候補者にも同じ質問をしています。候補者の回答は、質問ごとに届出順で並べています。",
   index: true,
 });
 
@@ -39,7 +39,7 @@ export default function Page() {
       <div className="notice">
         <span className="outline-label">{SENT_QUESTION_VERSION_LABEL}</span>
         <p>
-          候補者にも同じ質問をしています（7段階＋理由400〜600字）。候補者の回答は12月4日（告示日）以降、立候補届出順に各質問のページへ並びます。
+          候補者にも同じ質問をしています（7段階＋理由400〜600字）。候補者の回答は、立候補届出順に各質問のページへ並べています。
         </p>
       </div>
       {groups.map((group) => (

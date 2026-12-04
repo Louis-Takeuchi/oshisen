@@ -296,37 +296,114 @@ export function videosFor(candidateId: string): readonly CandidateVideo[] {
   return candidateVideos.filter((video) => video.candidateId === candidateId);
 }
 
+/**
+ * 動画種別の表示名（シートの video_type は main／本編／フル動画、flash／1分間フラッシュ、
+ * 人となり、政策 など）。
+ */
+export function videoTypeLabel(videoType: string): string {
+  if (videoType === "main" || videoType === "本編" || videoType === "フル動画")
+    return "本編";
+  if (videoType === "flash" || videoType.includes("フラッシュ"))
+    return "1分間フラッシュ";
+  if (videoType === "clip" || videoType.includes("切り抜き")) return "切り抜き";
+  return videoType;
+}
+
+/**
+ * 候補者ごとに並べる動画の種別（2026-12-04 公開分：1人につき4本）。
+ * 全員この順で並べ、ない種別は出さない。
+ */
+export const VIDEO_TYPE_ORDER: readonly string[] = [
+  "本編",
+  "1分間フラッシュ",
+  "人となり",
+  "政策",
+];
+
+/** 候補者の動画を、決まった種別の順に並べたもの（順に入らない種別は後ろへ）。 */
+export function orderedVideosFor(candidateId: string): readonly CandidateVideo[] {
+  const rank = (video: CandidateVideo) => {
+    const index = VIDEO_TYPE_ORDER.indexOf(videoTypeLabel(video.videoType));
+    return index < 0 ? VIDEO_TYPE_ORDER.length : index;
+  };
+  return [...videosFor(candidateId)].sort((a, b) => rank(a) - rank(b));
+}
+
 export function mainVideoFor(candidateId: string): CandidateVideo | undefined {
   return videosFor(candidateId).find(
-    (video) => video.videoType === "main" || video.videoType === "本編",
+    (video) => videoTypeLabel(video.videoType) === "本編",
   );
 }
 
-/** 候補者情報が1人でも公開されているか（12/4以降の一斉公開後に true になる）。 */
+export function flashVideoFor(candidateId: string): CandidateVideo | undefined {
+  return videosFor(candidateId).find(
+    (video) => videoTypeLabel(video.videoType) === "1分間フラッシュ",
+  );
+}
+
+/**
+ * 政策の質問に1問でも回答（7段階または「判断材料が足りない」などの選択）があるか。
+ * 1行もなければ、一覧では「未回答」とそのまま表示する（行は消さない）。
+ */
+export function hasPolicyAnswers(candidateId: string): boolean {
+  return candidatePolicyAnswers.some(
+    (answer) =>
+      answer.candidateId === candidateId &&
+      (answer.value !== null || answer.nonAnswer !== ""),
+  );
+}
+
+/** 公開中の対談動画（本編）の本数。公開状況の表示に使う。 */
+export const publishedMainVideoCount = candidates2026.filter((candidate) =>
+  Boolean(mainVideoFor(candidate.id)),
+).length;
+
+/** 候補者情報が1人でも掲載されているか（届出確認後の取り込みで true になる）。 */
 export const hasPublishedCandidates = candidates2026.length > 0;
 
 /**
  * 架空データ（候補者A〜D）を表示するデモ状態か。
  * true のあいだは全ページにデモ表示バナーを出し、候補者ページは noindex・
  * サイトマップ除外にする（実在の候補者と誤解させない・検索に載せないため）。
+ * `npm run data:import` で実データを取り込むと false になる。
  */
 export const isDemoData = generatedDataSource === "fixtures";
 
 export const DEMO_DATA_BANNER_TEXT =
-  "機能紹介のためのデモ表示中：いま掲載している候補者A〜Dは架空のデータで、実在の候補者ではありません。実際の候補者情報・回答・動画は、12月4日（告示日）以降に立候補届出順で掲載します。";
+  "機能紹介のためのデモ表示中：いま掲載している候補者A〜Dは架空のデータで、実在の候補者ではありません。実際の候補者情報・回答・動画は、立候補届出の確認後に届出順で掲載します。";
 
 /**
  * 経験と判断の背景（H01〜H04）と最優先にすること（F01）の設問。
- * 設問文は候補者送付版の質問票の原文を転記する（転記までは見出しのみ表示）。
+ * 見出しと設問文は、候補者送付版の質問票（回答用｜2026年10月30日版）の原文のまま。
  */
 export const backgroundItems: readonly {
   readonly id: string;
   readonly title: string;
   readonly text: string;
 }[] = [
-  { id: "H01", title: "経験と判断の背景 1", text: "" },
-  { id: "H02", title: "経験と判断の背景 2", text: "" },
-  { id: "H03", title: "経験と判断の背景 3", text: "" },
-  { id: "H04", title: "経験と判断の背景 4", text: "" },
-  { id: "F01", title: "最優先にすること", text: "" },
+  {
+    id: "H01",
+    title: "取り組みの原点",
+    text: "県政で取り組みたい課題につながった経験を一つ教えてください。そのとき、何に問題を感じ、自分で何をしましたか。",
+  },
+  {
+    id: "H02",
+    title: "意見が分かれたときの判断",
+    text: "仕事・学業・地域活動などで、立場の違う人たちの意見が分かれた経験を一つ教えてください。何を確かめ、何を基準に判断し、どのように説明しましたか。",
+  },
+  {
+    id: "H03",
+    title: "考え方や進め方の見直し",
+    text: "当初の考えや進め方を見直した経験を一つ教えてください。何がきっかけで、何を変え、その後をどう確かめましたか。",
+  },
+  {
+    id: "H04",
+    title: "接点のない住民との関わり",
+    text: "これまで接点のない住民の意見を、どのように受け取り、県政への提案に反映するか判断しますか。その判断の理由と活動の進み具合を、どこで、どの程度の頻度で伝えますか。",
+  },
+  {
+    id: "F01",
+    title: "最優先にすること",
+    text: "今回の質問に含まれていない課題も含め、次の任期で最優先に取り組みたい県政課題を一つ挙げてください。その課題を県全体の中で優先する理由と、県議として最初に行う働きかけは何ですか。いつまでに、何をもって進み具合を確かめますか。また、今回の回答で追加の県費が必要になる取り組みを含め、必要額の見通しと財源をどう考えますか。既存事業の見直しや他の政策への影響も説明してください。金額が未算定の場合は、その旨と算定に必要な情報を教えてください。",
+  },
 ];

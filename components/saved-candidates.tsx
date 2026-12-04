@@ -49,7 +49,7 @@ export function SavedCandidates() {
             <div className="empty-notice">
               <h2>保存した候補者：0人</h2>
               <p>
-                候補者カードの「気になる」から保存できます。候補者情報は12月4日（告示日）以降、届出順に掲載します。
+                候補者カードの「気になる」から保存できます。候補者は届出順に掲載しています。
               </p>
               <Link className="button primary" href="/candidates">
                 候補者を見る →

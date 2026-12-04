@@ -49,6 +49,25 @@ requireColumns(
   "questions.csv",
 );
 
+/** short_video_id は動画IDでもURL（youtu.be／shorts／watch?v=）でも受け付け、IDにそろえる。 */
+function youtubeIdFrom(value) {
+  const raw = String(value ?? "").trim();
+  if (/^[\w-]{11}$/.test(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.replace(/^(?:www|m)\./, "");
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.slice(1);
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (url.pathname === "/watch") id = url.searchParams.get("v") ?? "";
+      else id = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] ?? "";
+    }
+    return /^[\w-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 const questions = questionRows.map((row) => {
   const questionId = row.question_id.toUpperCase();
   if (!/^[PTU]\d{2}$/.test(questionId))
@@ -60,6 +79,27 @@ const questions = questionRows.map((row) => {
   for (const key of ["theme_label", "text", "version", "text_normal", "text_easy"]) {
     if (!row[key]) fail(`questions.csv の ${questionId} に ${key} がありません。`);
   }
+  // 設問ごとの解説ショート動画（仕様 v1.1 第4章）。short_approved=TRUE の設問だけ出力する。
+  // 列がまだ無い・FALSE・動画IDが空のときは空のまま（画面では行ごと出さない）。
+  let shortVideoId = "";
+  let shortSeconds = null;
+  let shortTranscript = "";
+  if (isApproved(row.short_approved) && row.short_video_id) {
+    const id = youtubeIdFrom(row.short_video_id);
+    if (!id)
+      fail(
+        `questions.csv の ${questionId} の short_video_id がYouTubeの動画IDとして読めません: ${row.short_video_id}`,
+      );
+    shortVideoId = id;
+    shortSeconds = toInt(row.short_seconds);
+    if (shortSeconds !== null && (shortSeconds < 1 || shortSeconds > 600))
+      fail(`questions.csv の ${questionId} の short_seconds が不正です: ${row.short_seconds}`);
+    if (shortSeconds !== null && shortSeconds > 60)
+      console.warn(
+        `import-sheet-data: ${questionId} のショート動画が ${shortSeconds} 秒です（決まりは60秒以内）。`,
+      );
+    shortTranscript = row.short_transcript ?? "";
+  }
   return {
     questionId,
     scope: row.scope,
@@ -69,6 +109,9 @@ const questions = questionRows.map((row) => {
     version: row.version,
     textNormal: row.text_normal,
     textEasy: row.text_easy,
+    shortVideoId,
+    shortSeconds,
+    shortTranscript,
   };
 });
 if (questions.length !== 10)
@@ -168,6 +211,13 @@ let source = "sheet";
 if (useFixtures) {
   const fixtures = await import("./fixtures/fixture-election-data.mjs");
   source = "fixtures";
+  // ショート動画の行と再生シートをローカルで確かめるときだけ `--fixtures --shorts`。
+  if (process.argv.includes("--shorts")) {
+    for (const question of questions) {
+      const short = fixtures.fixtureQuestionShorts[question.questionId];
+      if (short) Object.assign(question, short);
+    }
+  }
   candidates = fixtures.fixtureCandidates;
   policyAnswers = fixtures.fixturePolicyAnswers;
   backgroundAnswers = fixtures.fixtureBackgroundAnswers;
@@ -222,6 +272,10 @@ export interface GeneratedQuestion {
   readonly version: string;
   readonly textNormal: string;
   readonly textEasy: string;
+  /** 設問解説ショートのYouTube動画ID。short_approved=TRUE の設問だけ入る（なければ空）。 */
+  readonly shortVideoId: string;
+  readonly shortSeconds: number | null;
+  readonly shortTranscript: string;
 }
 
 export interface GeneratedExplainer {
@@ -297,7 +351,7 @@ export const generatedQuestions: readonly GeneratedQuestion[] = ${rowsToTs(quest
 // explainers タブ：approved=TRUE の行のみ。
 export const generatedExplainers: readonly GeneratedExplainer[] = ${rowsToTs(explainers)};
 
-// candidates タブ：approved=TRUE の行のみ（告示前は実在の候補者情報を公開しません）。
+// candidates タブ：approved=TRUE の行のみ。
 export const generatedCandidates: readonly GeneratedCandidate[] = ${rowsToTs(candidates)};
 
 // policy_answers タブ：approved=TRUE の行のみ。
@@ -315,5 +369,5 @@ export const generatedVideos: readonly GeneratedVideo[] = ${rowsToTs(videos)};
 
 writeFileSync(outputPath, output);
 console.log(
-  `import-sheet-data: lib/generated/sheet-data.ts を更新しました（source=${source}, questions=${questions.length}, explainers=${explainers.length}, candidates=${candidates.length}, policy_answers=${policyAnswers.length}, background_answers=${backgroundAnswers.length}, corrections=${corrections.length}, videos=${videos.length}）。`,
+  `import-sheet-data: lib/generated/sheet-data.ts を更新しました（source=${source}, questions=${questions.length}, shorts=${questions.filter((question) => question.shortVideoId).length}, explainers=${explainers.length}, candidates=${candidates.length}, policy_answers=${policyAnswers.length}, background_answers=${backgroundAnswers.length}, corrections=${corrections.length}, videos=${videos.length}）。`,
 );

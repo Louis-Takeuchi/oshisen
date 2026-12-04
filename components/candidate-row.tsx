@@ -5,6 +5,8 @@ import {
   mainVideoFor,
 } from "../lib/candidates2026.ts";
 import { districtLabels } from "../lib/election2026.ts";
+import { trackSiteEvent } from "../lib/site-events";
+import { withYouTubeUtm } from "../lib/talk-links";
 import { CandidatePhoto } from "./candidate-photo";
 import { CandidateSaveButton } from "./candidate-actions";
 import styles from "./candidates2026.module.css";
@@ -20,7 +22,7 @@ export function CandidateRow({
   candidate: Candidate2026;
   showDistrict?: boolean;
 }) {
-  const hasVideo = Boolean(mainVideoFor(candidate.id));
+  const video = mainVideoFor(candidate.id);
   return (
     <article className={styles.card} aria-label={candidate.name}>
       <div className={styles.cardHead}>
@@ -64,9 +66,24 @@ export function CandidateRow({
         >
           回答を見る →
         </Link>
-        <Link href={`/talk#${candidate.id}`}>
-          動画を見る{hasVideo ? "" : "（公開準備中）"} →
-        </Link>
+        {video ? (
+          <a
+            href={withYouTubeUtm(video.youtubeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackSiteEvent({
+                name: "candidate_video_click",
+                district: candidate.district,
+              })
+            }
+          >
+            動画を見る ↗
+            <span className="sr-only">（YouTubeを新しいタブで開きます）</span>
+          </a>
+        ) : (
+          <span className={styles.noLink}>動画なし</span>
+        )}
         <CandidateSaveButton candidate={candidate} />
       </div>
     </article>

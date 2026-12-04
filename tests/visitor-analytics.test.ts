@@ -104,7 +104,13 @@ test("every event loses queries, hash, candidate IDs and extra fields before sen
     for (const url of ["not a URL", "javascript:alert(1)", "https://other.test/results", "https://name:secret@www.oshisen.com/results", "https://www.oshisen.com/private?token=secret"]) {
       assert.equal(beforeSendVisitorAnalytics(pageview(url)), null);
     }
-    assert.equal(beforeSendVisitorAnalytics({ type: "event", url: "https://www.oshisen.com/" }), null);
+    // 操作イベント（入口の2択・ショート動画）は、ページ閲覧と同じ規則でURLを丸めて通す。
+    assert.deepEqual(
+      beforeSendVisitorAnalytics({ type: "event", url: "https://www.oshisen.com/candidates/sato-misaki?answer=4#private", extra: "x" } as { type: string; url: string }),
+      { type: "event", url: "https://www.oshisen.com/candidates/[id]" },
+    );
+    assert.equal(beforeSendVisitorAnalytics({ type: "event", url: "https://www.oshisen.com/private" }), null);
+    assert.equal(beforeSendVisitorAnalytics({ type: "identify", url: "https://www.oshisen.com/" }), null);
   });
 });
 

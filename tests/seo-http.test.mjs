@@ -2,6 +2,11 @@
 import assert from "node:assert/strict";
 import { get } from "node:http";
 import { test } from "node:test";
+import {
+  candidates2026,
+  hasPublishedCandidates,
+  isDemoData,
+} from "../lib/candidates2026.ts";
 
 const publicOrigin = "https://www.oshisen.com";
 const districtPaths = ["/ibaraki-2026/tsukuba", "/ibaraki-2026/tsuchiura"];
@@ -39,6 +44,15 @@ const publicPaths = [
   ...guidePaths,
   ...questionPaths,
 ];
+// 実データの候補者を掲載しているあいだは、候補者一覧と候補者ページも検索に載せる。
+// 架空データ（デモ）・0人のあいだは載せない。
+const candidatesIndexable = hasPublishedCandidates && !isDemoData;
+const candidatePaths = candidatesIndexable
+  ? [
+      "/candidates",
+      ...candidates2026.map((candidate) => `/candidates/${candidate.id}`),
+    ]
+  : [];
 const excludedPaths = [
   "/research",
   "/interests",
@@ -47,7 +61,7 @@ const excludedPaths = [
   "/results",
   "/compare",
   "/saved",
-  "/candidates",
+  ...(candidatesIndexable ? [] : ["/candidates"]),
 ];
 
 function decodeEntities(value) {
@@ -320,8 +334,10 @@ export function registerSeoHttpTests({ getOrigin, startServer }) {
     );
     assert.deepEqual(
       urls.map((url) => new URL(url).href).sort(),
-      publicPaths.map((path) => new URL(path, publicOrigin).href).sort(),
-      "only public information pages enter the sitemap while the candidate registry is empty",
+      [...publicPaths, ...candidatePaths]
+        .map((path) => new URL(path, publicOrigin).href)
+        .sort(),
+      "public information pages, plus candidate pages only while real candidates are listed",
     );
     for (const url of urls) {
       const canonicalUrl = new URL(url);

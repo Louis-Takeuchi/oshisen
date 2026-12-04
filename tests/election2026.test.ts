@@ -36,7 +36,7 @@ test("公開データはシート由来か、架空と明示できるデモデ�
       assert.match(candidate.candidateId, /^(?:tsukuba|tsuchiura)-\d{2}$/);
     }
   } else {
-    // 通常運用：シート由来のみ。12/4前は候補者0件のはず。
+    // 通常運用：シート由来のみ。仮ID・架空の名前のまま掲載しない。
     assert.equal(generatedDataSource, "sheet");
     for (const candidate of generatedCandidates) {
       assert.doesNotMatch(candidate.name, /候補者[A-ZＡ-Ｚ]/u);
@@ -121,9 +121,8 @@ test("7段階の文言と非回答の区別（候補者と同じ）", () => {
   assert.ok(SCALE_VERSION.includes("7"));
 });
 
-test("告示前は候補者を1人も公開しない（approved行が入るまで空）", () => {
-  // 12/4の一斉公開まで、生成データに候補者が入らないことが前提。
-  // 入った場合はこのテストを12/4に更新する（データ側の検証は candidates2026 が行う）。
+test("取り込んだ候補者の行は、検証で1人も落とさずに掲載する（届出順の位置を空けない）", () => {
+  // 選挙区・届出番号・氏名が不正な行は candidates2026 から外れるため、件数の差で気づけるようにする。
   assert.equal(candidates2026.length, generatedCandidates.length);
 });
 

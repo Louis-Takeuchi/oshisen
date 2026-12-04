@@ -7,7 +7,7 @@
  */
 export type SitePhase = "pre" | "live" | "archive";
 
-export const sitePhase: SitePhase = "pre";
+export const sitePhase: SitePhase = "live";
 
 export const ARCHIVE_BANNER_TEXT =
   "この情報は、2026年12月13日投票の茨城県議会議員選挙の時点のものです（アーカイブ）。";

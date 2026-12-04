@@ -1,0 +1,223 @@
+/* 閉じた状態：質問文のすぐ下に置く1行のボタン（高さ88px前後）。 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 88px;
+  margin-top: 12px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--yellow);
+  border-radius: 20px;
+  background: var(--yellow-soft);
+  color: var(--ink);
+  text-align: left;
+}
+
+.row:hover {
+  border-color: var(--ink);
+}
+
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ink);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbPlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.rowText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.rowLabel {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.rowTitle {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.rowMeta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rowAction {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* 開いた状態：スマホは下から出るシート、PCは画面中央の縦長の窓。 */
+.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 94dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+.sheet[open] {
+  animation: sheetUp 0.22s ease-out;
+}
+
+.sheet::backdrop {
+  background: rgb(16 23 54 / 55%);
+}
+
+.sheetInner {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+}
+
+.sheetHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheetTag {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sheetTitle {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.closeButton {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: white;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* 9:16。幅は画面幅まで。高さは画面の70%以内で、見出し・「質問に戻る」と一緒に1画面へ収まる55%にする。 */
+.player {
+  width: min(100%, calc(55dvh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--ink);
+}
+
+.player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.playerMeta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.transcript {
+  margin-top: 10px;
+  border-block: 1px solid var(--line);
+}
+
+.transcript summary {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.transcriptText {
+  white-space: pre-wrap;
+  line-height: 1.9;
+}
+
+.backButton {
+  min-height: 52px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    width: min(440px, calc(100% - 40px));
+    max-height: 92dvh;
+    margin: auto;
+    border-radius: 28px;
+  }
+  .player {
+    width: min(100%, calc(60dvh * 9 / 16));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}

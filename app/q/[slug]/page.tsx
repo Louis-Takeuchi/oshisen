@@ -29,7 +29,7 @@ export async function generateMetadata({
   if (!question) notFound();
   return pageMetadata(questionPath(question), {
     title: `${question.themeLabel}の質問｜${scopeLabels[question.scope]}・2026年茨城県議選`,
-    description: `${question.textNormal} あなたならどう答える？ 候補者にも同じ質問をしています（7段階）。回答は12月4日（告示日）以降、立候補届出順に並びます。`,
+    description: `${question.textNormal} あなたならどう答える？ 候補者にも同じ質問をしています（7段階）。候補者の回答は、立候補届出順に並べています。`,
     index: true,
     image: questionShareImagePath(question),
   });

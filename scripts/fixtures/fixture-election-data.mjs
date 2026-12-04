@@ -149,3 +149,17 @@ export const fixtureVideos = [
     publishAt: "2026-12-04 18:00",
   },
 ];
+
+/**
+ * 設問解説ショートの表示確認用（`node scripts/import-sheet-data.mjs --fixtures --shorts` のときだけ入る）。
+ * 動画は候補者の架空動画と同じ公開サンプルで、実際のショートではない。確認後は `npm run data:fixtures` か
+ * `npm run data:import` で戻すこと。
+ */
+export const fixtureQuestionShorts = {
+  P01: {
+    shortVideoId: "aqz-KE-bpKQ",
+    shortSeconds: 58,
+    shortTranscript:
+      "（架空データ）ショート動画で話した内容の文字起こしの表示例です。実際の解説ではありません。",
+  },
+};

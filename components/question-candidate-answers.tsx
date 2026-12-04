@@ -19,7 +19,7 @@ import { ScaleSevenDots } from "./scale-seven";
 import styles from "./question-candidate-answers.module.css";
 
 export const PRE_ANNOUNCEMENT_ROW_NOTICE =
-  "候補者の回答は12月4日（告示日）以降、届出順にここに並びます";
+  "候補者の回答は、立候補届出の確認後に届出順でここに並びます";
 
 /** 理由の冒頭は全員同じ80字で切る。 */
 export function truncateReason(text: string, limit = 80): string {
@@ -99,6 +99,21 @@ export function QuestionCandidateAnswers({
           {list.map((candidate) => {
             const answer = getCandidatePolicyAnswer(candidate.id, question.id);
             const stateLabel = candidateAnswerStateLabel(answer);
+            // 理由は、7段階の回答でも「判断材料が足りない」などの回答でも同じ形で出す。
+            const excerpt = answer?.reason ? truncateReason(answer.reason) : "";
+            const reason = !answer?.reason ? null : excerpt.endsWith("…") ||
+              answer.reason.includes("\n") ? (
+              <details className={styles.reason}>
+                <summary>
+                  <span className={styles.reasonExcerpt}>{excerpt}</span>
+                  <span className={styles.readAll}>全文を読む</span>
+                </summary>
+                <p className={styles.reasonFull}>{answer.reason}</p>
+              </details>
+            ) : (
+              // 80字以内で全文が見えている理由には「全文を読む」を出さない。
+              <p className={styles.reasonExcerpt}>{excerpt}</p>
+            );
             return (
               <li key={candidate.id} className={styles.row}>
                 <div className={styles.rowHead}>
@@ -124,20 +139,13 @@ export function QuestionCandidateAnswers({
                         {scaleLabels[answer.value]}（{answer.value}）
                       </span>
                     </div>
-                    {answer.reason && (
-                      <details className={styles.reason}>
-                        <summary>
-                          <span className={styles.reasonExcerpt}>
-                            {truncateReason(answer.reason)}
-                          </span>
-                          <span className={styles.readAll}>全文を読む</span>
-                        </summary>
-                        <p className={styles.reasonFull}>{answer.reason}</p>
-                      </details>
-                    )}
+                    {reason}
                   </div>
                 ) : (
-                  <p className={styles.nonAnswer}>{stateLabel}</p>
+                  <div className={styles.answerBody}>
+                    <p className={styles.nonAnswer}>{stateLabel}</p>
+                    {reason}
+                  </div>
                 )}
               </li>
             );

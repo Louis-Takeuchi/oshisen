@@ -37,10 +37,10 @@ export function CandidateList() {
         <div className="empty-notice">
           <KikumaruNote panel>
             <div>
-              <span className="outline-label">12月4日から掲載</span>
-              <h2>候補者情報の掲載準備</h2>
+              <span className="outline-label">届出の確認後に掲載</span>
+              <h2>候補者情報は届出の確認後に掲載します</h2>
               <p>
-                候補者の情報と回答は、12月4日（告示日）の立候補届出の確認後、立候補届出順に一斉公開します。今は、候補者と同じ政策の質問を試せます。
+                候補者の情報と回答は、立候補届出の確認後に、立候補届出順で掲載します。候補者と同じ政策の質問は、いまも試せます。
               </p>
             </div>
           </KikumaruNote>
@@ -65,7 +65,7 @@ export function CandidateList() {
             ))}
           </div>
           <p className={styles.orderNote}>
-            選挙区ごとの立候補届出順に表示しています。届出をした候補者は、オシセンへの回答がない方も全員掲載します。
+            掲載は届出順です。届出をした候補者は、オシセンへの回答や動画がない方も全員掲載します。
           </p>
           {list.length ? (
             list.map((candidate) => (

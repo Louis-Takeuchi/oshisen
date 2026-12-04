@@ -19,6 +19,16 @@
   letter-spacing: 0.08em;
 }
 
+/* トップの候補者一覧（円形・小さい枠）。写真なしは同じ大きさの淡い円。 */
+.photoRound {
+  border-radius: 50%;
+}
+
+.photoPlaceholder.photoRound {
+  border: 1px solid var(--line);
+  background: var(--yellow-soft);
+}
+
 /* 候補者カード（一覧・保存・動画で共用） */
 .card {
   border: 2px solid var(--ink);
@@ -142,6 +152,17 @@
 
 .cardButtons .primaryAction:hover {
   background: #073ac0;
+}
+
+/* リンクを出さない項目（動画なし など）。ボタンと同じ高さで、文字だけを出す。 */
+.cardButtons .noLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .savedActive {
@@ -359,6 +380,11 @@
 @media (max-width: 680px) {
   .cardHead {
     flex-wrap: wrap;
+  }
+  /* 375px幅でも4〜5文字の氏名が途中で折り返さない大きさにする。 */
+  .cardName {
+    font-size: 20px;
+    line-height: 1.45;
   }
   .detailHero {
     flex-direction: column;

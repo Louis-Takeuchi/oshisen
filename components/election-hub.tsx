@@ -48,15 +48,15 @@ export function ElectionHub({ district }: { district: District }) {
       </h1>
       <p className="lead">
         オシセンは、{label}
-        を対象に、候補者の政策への回答と、その理由や経験を知るための情報を準備しています。
-        いまは候補者に送った政策の質問（共通6問＋{name}
-        の2問）と、情報をどのように確認・掲載するかを公開しています。
+        を対象に、候補者の政策への回答と、その理由や経験を知るための情報を掲載しています。
+        候補者に送った政策の質問（共通6問＋{name}
+        の2問）と、情報をどのように確認・掲載するかもあわせて公開しています。
       </p>
 
       <div className={styles.status}>
         <strong className={styles.statusLabel}>{project.status}</strong>
         <p>
-          候補者の皆さんへのインタビュー収録を進めています。候補者情報・本人回答・動画は、12月4日（告示日）以降、立候補届出順に公開します。
+          候補者情報・本人回答・インタビュー動画を、立候補届出順に掲載しています。
           政策の質問は{SENT_QUESTION_VERSION_LABEL}で、候補者に送った文のままです。
         </p>
       </div>
@@ -64,7 +64,7 @@ export function ElectionHub({ district }: { district: District }) {
       <section className={styles.section} aria-labelledby="scope-heading">
         <h2 id="scope-heading">対象としている選挙・地域</h2>
         <p>
-          オシセンの実証プロジェクトは、2026年の茨城県議会議員選挙・つくば市選挙区と土浦市選挙区の両地域を対象に準備を進めています。
+          オシセンの実証プロジェクトは、2026年の茨城県議会議員選挙・つくば市選挙区と土浦市選挙区の両地域を対象にしています。
           このページでは、{label}
           でのオシセンの取り組みを紹介しています。投票日や立候補者の確定情報は、選挙管理委員会の公式発表をご確認ください。
         </p>
@@ -81,7 +81,7 @@ export function ElectionHub({ district }: { district: District }) {
           </div>
           <div>
             <dt>公開している情報</dt>
-            <dd>政策の質問（候補者送付版）、質問台帳、回答の見方、掲載・公平性の方針</dd>
+            <dd>候補者の回答・インタビュー動画（届出順）、政策の質問（候補者送付版）、質問台帳、回答の見方、掲載・公平性の方針</dd>
           </div>
         </dl>
         <p>
@@ -96,7 +96,7 @@ export function ElectionHub({ district }: { district: District }) {
       <section className={styles.section} aria-labelledby="issues-heading">
         <h2 id="issues-heading">政策の質問（共通6問＋{name}の2問）</h2>
         <p>
-          候補者の皆さんに送った質問と同じ文です。1問ずつ開いて、自分でも答えられます。候補者の回答は12月4日（告示日）以降、立候補届出順に各質問のページへ並びます。
+          候補者の皆さんに送った質問と同じ文です。1問ずつ開いて、自分でも答えられます。候補者の回答は、立候補届出順に各質問のページへ並べています。
         </p>
         <ul className={styles.themeList}>
           {questions.map((question) => (
@@ -117,9 +117,9 @@ export function ElectionHub({ district }: { district: District }) {
       </section>
 
       <section className={styles.section} aria-labelledby="preparation-heading">
-        <h2 id="preparation-heading">候補者情報の公開準備</h2>
+        <h2 id="preparation-heading">候補者情報の掲載</h2>
         <p>
-          候補者へ共通の質問を行い、本人の回答と、その理由を確認してから掲載します。
+          候補者へ共通の質問を行い、本人の回答と、その理由を確認してから掲載しています。
           本人の立場と確認状況が混同されないよう、本人回答・公開資料・未回答を区別して掲載します。
         </p>
         <ul>
@@ -129,7 +129,7 @@ export function ElectionHub({ district }: { district: District }) {
           <li>公式情報へのリンク、出典・確認日</li>
         </ul>
         <p>
-          利用者が自分で投票について考えられるよう、本人の政策回答を一問ずつ、その理由とともに見比べられる形で掲載します。
+          利用者が自分で投票について考えられるよう、本人の政策回答を一問ずつ、その理由とともに見比べられる形で掲載しています。
         </p>
         <div className={styles.relatedLinks}>
           <Link href="/talk">インタビュー動画「オシセン！トーク」 →</Link>

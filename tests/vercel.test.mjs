@@ -1,5 +1,6 @@
 // Run after `npm run build:vercel`; starts a local server, never deploys.
 import assert from "node:assert/strict";
+import { withoutCandidateText } from "./helpers/candidate-text.mjs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
@@ -8,6 +9,7 @@ import { project, projectLabel } from "../lib/project.ts";
 import { candidates as candidateRegistry } from "../lib/data.ts";
 import {
   DEMO_DATA_BANNER_TEXT,
+  hasPublishedCandidates,
   isDemoData,
 } from "../lib/candidates2026.ts";
 import { registerSeoHttpTests } from "./seo-http.test.mjs";
@@ -100,8 +102,9 @@ function assertNoCandidateFixturesOrScores(html, pathname) {
   if (!isDemoData) {
     assert.doesNotMatch(content, /候補者[ＡＢＣＤABCD]/, pathname);
   }
+  // 点数・一致度の検査はオシセン側の文言が対象。本人の回答文（「77％」など）は除いて調べる。
   assert.doesNotMatch(
-    content,
+    withoutCandidateText(content),
     /一致度\s*[:：]?\s*\d|\d+\s*[%％]|近い候補者が見つかり/,
     pathname,
   );
@@ -315,9 +318,11 @@ test("sent questions and empty candidate registry survive production rendering",
   } else {
     assert.match(
       question,
-      /候補者の回答は12月4日（告示日）以降、届出順にここに並びます/,
+      hasPublishedCandidates
+        ? /候補者の回答（届出順）/
+        : /候補者の回答は、立候補届出の確認後に届出順でここに並びます/,
     );
-    assert.doesNotMatch(question, /サンプル回答|href="\/candidates\//);
+    assert.doesNotMatch(question, /サンプル回答/);
   }
   const candidates = await (await fetch(`${origin}/candidates`)).text();
   assertNoCandidateFixturesOrScores(candidates, "/candidates");
@@ -325,14 +330,21 @@ test("sent questions and empty candidate registry survive production rendering",
     assert.ok(candidates.includes(DEMO_DATA_BANNER_TEXT), "demo banner");
     assert.match(candidates, /href="\/candidates\//);
   } else {
-    assert.match(candidates, /候補者情報の掲載準備/);
-    assert.doesNotMatch(candidates, /href="\/candidates\//);
+    if (hasPublishedCandidates) {
+      assert.match(candidates, /掲載は届出順です/);
+      assert.match(candidates, /href="\/candidates\//);
+    } else {
+      assert.match(candidates, /候補者情報は届出の確認後に掲載します/);
+      assert.doesNotMatch(candidates, /href="\/candidates\//);
+    }
   }
   const home = await (await fetch(origin)).text();
   assert.match(home, /つくば市選挙区/);
   assert.ok(home.includes(projectLabel));
-  assert.match(home, /インタビュー収録を進めています/);
-  assert.match(home, /12月4日（告示日）以降、立候補届出順に公開します/);
+  assert.match(home, /まず、どっちから知る？/);
+  assert.match(home, /掲載は届出順/);
+  assert.match(home, /Phase 0 公開中/);
+  assert.doesNotMatch(home, /インタビュー収録を進めています|12月4日から|プロトタイプ/);
   assert.doesNotMatch(home, /Podcast/);
   for (const href of [
     "/compare",
@@ -356,8 +368,8 @@ test("new research entrances preserve the sent-version and pre-publication bound
   }
   assert.doesNotMatch(register, /question-ledger-2026-09-18-v1/);
   const stories = await (await fetch(`${origin}/stories`)).text();
-  assert.match(stories, /取材・掲載の準備状況/);
-  assert.match(stories, /インタビューの収録を進めています/);
+  assert.match(stories, /取材・掲載の状況/);
+  assert.match(stories, /動画は立候補届出順に掲載しています/);
   assert.match(stories, /仮の発言は掲載しません/);
   assert.match(stories, /共通11問/);
   for (let index = 1; index <= 6; index++) {

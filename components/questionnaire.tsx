@@ -11,11 +11,13 @@ import {
   type ScaleValue,
 } from "../lib/election2026.ts";
 import { trackEvent } from "../lib/analytics";
+import { trackSiteEvent } from "../lib/site-events";
 import { KikumaruLoading, KikumaruNote } from "./kikumaru";
 import { useQuestionSession } from "./question-session";
 import { QuestionLevelSwitch, useQuestionLevel } from "./question-level";
 import { QuestionText } from "./question-text";
 import { QuestionExplainer } from "./question-explainer";
+import { QuestionShort } from "./question-short";
 import { ScaleSevenInput } from "./scale-seven";
 import styles from "./questionnaire.module.css";
 
@@ -46,6 +48,8 @@ export function Questionnaire({ urlLevel }: { urlLevel?: string | null }) {
   const { level, setLevel } = useQuestionLevel(urlLevel);
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
+  /** このタブでショート動画を開いた設問（「次へ」の計測用。答えの中身は含まない）。 */
+  const openedShorts = useRef(new Set<string>());
   const [notice, setNotice] = useState("");
   const flow = state.district ? questionsForDistrict(state.district) : [];
   const index = Math.min(state.index, Math.max(flow.length - 1, 0));
@@ -141,6 +145,11 @@ export function Questionnaire({ urlLevel }: { urlLevel?: string | null }) {
       answer.status === "non-answer" ? "diagnosis_skip" : "diagnosis_answer",
       { questionId: question.id },
     );
+    trackSiteEvent({
+      name: "question_answered",
+      questionId: question.id,
+      shortOpened: openedShorts.current.has(question.id),
+    });
     if (index === flow.length - 1) {
       save({ ...state, index, complete: true });
       trackEvent("diagnosis_complete");
@@ -171,6 +180,11 @@ export function Questionnaire({ urlLevel }: { urlLevel?: string | null }) {
         <p className="eyebrow">{questionTagLabel(question)}</p>
         <QuestionLevelSwitch level={level} onChange={setLevel} />
         <QuestionText question={question} level={level} headingRef={heading} />
+        <QuestionShort
+          question={question}
+          level={level}
+          onOpen={(questionId) => openedShorts.current.add(questionId)}
+        />
         <p className={styles.sameQuestionNote}>
           候補者にも、この文のまま聞いています（7段階＋理由400〜600字）
         </p>

@@ -45,7 +45,7 @@ export function DiagnosisStart() {
       <div className="notice">
         <span className="outline-label">候補者と同じ質問</span>
         <p>
-          候補者にも同じ質問をしています。回答は12月4日から並びます。はじめに選挙区（つくば市／土浦市）を選びます。
+          候補者にも同じ質問をしています。候補者の回答は、質問ごとに届出順で並べています。はじめに選挙区（つくば市／土浦市）を選びます。
         </p>
       </div>
       <div className="start-actions">

@@ -21,6 +21,7 @@
     "icons:generate": "node scripts/generate-icons.mjs",
     "data:import": "node scripts/import-sheet-data.mjs",
     "data:fixtures": "node scripts/import-sheet-data.mjs --fixtures",
+    "photo:import": "node scripts/import-candidate-photo.mjs",
     "share-images:generate": "node scripts/generate-share-images.mjs",
     "test": "node --test tests/*.test.ts && node --test tests/routes.test.mjs",
     "typecheck": "next typegen && tsc --noEmit",

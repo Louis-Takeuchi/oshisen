@@ -53,9 +53,9 @@ export function CandidateComparison() {
       </p>
       {!hasPublishedCandidates ? (
         <div className="empty-notice">
-          <h2>候補者回答の掲載準備</h2>
+          <h2>候補者の回答は届出の確認後に掲載します</h2>
           <p>
-            候補者の回答は12月4日（告示日）以降、立候補届出順に掲載します。そろった選挙区から、ここで2人ずつ見比べられます。
+            候補者の回答は、立候補届出の確認後に届出順で掲載します。掲載した選挙区から、ここで2人ずつ見比べられます。
           </p>
           <Link href="/diagnosis" className="text-link">
             先に自分の回答を試す →
@@ -145,9 +145,16 @@ export function CandidateComparison() {
                             )}
                           </>
                         ) : (
-                          <p className={styles.policyNonAnswer}>
-                            {candidateAnswerStateLabel(answer)}
-                          </p>
+                          <>
+                            <p className={styles.policyNonAnswer}>
+                              {candidateAnswerStateLabel(answer)}
+                            </p>
+                            {answer?.reason && (
+                              <p className="caption">
+                                {truncateReason(answer.reason)}
+                              </p>
+                            )}
+                          </>
                         )}
                         <Link
                           href={`/candidates/${candidate.id}#policy-${question.id}`}

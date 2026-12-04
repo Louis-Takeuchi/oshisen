@@ -5,7 +5,13 @@ import { HomeTitle } from "../components/home-title";
 import { ServiceIntroduction } from "../components/service-introduction";
 import { NewsSection } from "../components/news-section";
 import { projectLabel } from "../lib/project";
-import { isDemoData } from "../lib/candidates2026";
+import { HomeEntry } from "../components/home-entry";
+import { HomeCandidates } from "../components/home-candidates";
+import {
+  candidates2026,
+  isDemoData,
+  publishedMainVideoCount,
+} from "../lib/candidates2026";
 import styles from "./home-pop.module.css";
 
 export const metadata = pageMetadata("/", {
@@ -19,6 +25,8 @@ export default function Home() {
     <main id="main" className={styles.home}>
       <OrganizationData website />
       <HomeTitle />
+      <HomeEntry />
+      <HomeCandidates />
       <NewsSection />
       <section
         className={`${styles.menuSection} ${styles.guideSection}`}
@@ -172,11 +180,11 @@ export default function Home() {
       </section>
       <section className={styles.statusSection} aria-labelledby="status-title">
         <div className={styles.statusIntro}>
-          <span className={styles.statusLabel}>プロトタイプ</span>
+          <span className={styles.statusLabel}>公開中</span>
           <h2 id="status-title">公開状況</h2>
           <p>{projectLabel}</p>
           <p>
-            候補者の皆さんへのインタビュー収録を進めています。候補者の回答と動画は、12月4日（告示日）以降、立候補届出順に公開します。
+            候補者の回答と対談動画を、選挙区ごとの立候補届出順に掲載しています。回答や動画がない方も、同じ順でそのまま掲載しています。
           </p>
           <Link href="/about#project" className={styles.moreLink}>
             つくば市・土浦市での取り組みの詳細 <span aria-hidden="true">→</span>
@@ -193,24 +201,15 @@ export default function Home() {
           <div>
             <dt>候補者情報</dt>
             <dd>
-              {isDemoData ? (
-                <>
-                  <strong>デモ表示中</strong>
-                  <span>架空データ・実データは12月4日から</span>
-                </>
-              ) : (
-                <>
-                  <strong>0件</strong>
-                  <span>12月4日から掲載</span>
-                </>
-              )}
+              <strong>{candidates2026.length}人</strong>
+              <span>{isDemoData ? "デモ表示（架空）" : "掲載中"}</span>
             </dd>
           </div>
           <div>
-            <dt>インタビュー動画</dt>
+            <dt>対談動画</dt>
             <dd>
-              <strong>収録中</strong>
-              <span>12月4日から公開</span>
+              <strong>{publishedMainVideoCount}本</strong>
+              <span>{isDemoData ? "デモ表示（架空）" : "公開中"}</span>
             </dd>
           </div>
         </dl>

@@ -6,8 +6,8 @@ import {
   correctionsFor,
   getBackgroundAnswer,
   getCandidatePolicyAnswer,
-  videosFor,
-  youtubeVideoId,
+  videoTypeLabel,
+  orderedVideosFor,
   type Candidate2026,
 } from "../lib/candidates2026.ts";
 import {
@@ -20,16 +20,9 @@ import {
 import { CandidatePhoto } from "./candidate-photo";
 import { CandidateSaveButton } from "./candidate-actions";
 import { ScaleSevenDots } from "./scale-seven";
-import { YouTubeEmbed } from "./youtube-embed";
+import { trackSiteEvent } from "../lib/site-events";
+import { withYouTubeUtm } from "../lib/talk-links";
 import styles from "./candidates2026.module.css";
-
-function videoTypeLabel(videoType: string): string {
-  if (videoType === "main" || videoType === "本編") return "本編";
-  if (videoType === "flash" || videoType.includes("フラッシュ"))
-    return "1分間フラッシュ";
-  if (videoType === "clip" || videoType.includes("切り抜き")) return "切り抜き";
-  return videoType;
-}
 
 const officialLinkLabels = [
   ["official", "公式サイト"],
@@ -42,9 +35,8 @@ const officialLinkLabels = [
 /** 候補者ページ（P3-2）。全員同じ構成・同じ並び順。 */
 export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
   const questions = questionsForDistrict(candidate.district);
-  const videos = videosFor(candidate.id);
+  const videos = orderedVideosFor(candidate.id);
   const mainVideo = videos.find((video) => videoTypeLabel(video.videoType) === "本編");
-  const otherVideos = videos.filter((video) => video !== mainVideo);
   const corrections = correctionsFor(candidate.id);
   const officialLinks: { key: string; label: string; href: string }[] = [];
   for (const [key, label] of officialLinkLabels) {
@@ -119,9 +111,15 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
                   )}
                 </>
               ) : (
-                <p className={styles.policyNonAnswer}>
-                  {candidateAnswerStateLabel(answer)}
-                </p>
+                <>
+                  <p className={styles.policyNonAnswer}>
+                    {candidateAnswerStateLabel(answer)}
+                  </p>
+                  {/* 7段階以外を選んだ場合も、本人が書いた理由はそのまま掲載する。 */}
+                  {answer?.reason && (
+                    <p className={styles.reasonFull}>{answer.reason}</p>
+                  )}
+                </>
               )}
               <Link
                 href={questionPath(question)}
@@ -170,35 +168,44 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
       <section className="detail-section" id="video">
         <p className="eyebrow">インタビュー動画</p>
         <h2>オシセン！トーク</h2>
-        {mainVideo ? (
-          <YouTubeEmbed
-            videoId={youtubeVideoId(mainVideo.youtubeUrl)!}
-            title={mainVideo.title || `${candidate.name}（本編）`}
-            chapters={mainVideo.chapters}
-          />
+        {videos.length > 0 ? (
+          <>
+            <p>
+              動画はYouTubeの「オシセン公式チャンネル」で開きます（新しいタブ）。
+            </p>
+            <div className={styles.officialLinks}>
+              {videos.map(
+                (video) => (
+                  <a
+                    key={`${video.videoType}-${video.youtubeUrl}`}
+                    href={withYouTubeUtm(video.youtubeUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackSiteEvent({
+                        name: "candidate_video_click",
+                        district: candidate.district,
+                      })
+                    }
+                  >
+                    {videoTypeLabel(video.videoType)}
+                    {video.title ? `：${video.title}` : ""} ↗
+                  </a>
+                ),
+              )}
+            </div>
+            {mainVideo && mainVideo.chapters.length > 0 && (
+              <ul className={styles.corrections} aria-label="本編の章">
+                {mainVideo.chapters.map((chapter) => (
+                  <li key={`${chapter.time}-${chapter.label}`}>
+                    <strong>{chapter.time}</strong> {chapter.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
-          <p className={styles.policyNonAnswer}>
-            この候補者の動画は公開準備中です。公開済みの動画は
-            <Link href="/talk" className="inline-link">
-              インタビュー動画の一覧
-            </Link>
-            で確認できます。
-          </p>
-        )}
-        {otherVideos.length > 0 && (
-          <div className={styles.officialLinks}>
-            {otherVideos.map((video) => (
-              <a
-                key={video.youtubeUrl}
-                href={video.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {videoTypeLabel(video.videoType)}
-                {video.title ? `：${video.title}` : ""} ↗
-              </a>
-            ))}
-          </div>
+          <p className={styles.policyNonAnswer}>動画なし</p>
         )}
       </section>
 

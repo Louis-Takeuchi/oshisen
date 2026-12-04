@@ -1,28 +1,25 @@
 import {
   EXPLAINER_FOOTNOTE,
   getApprovedExplainer,
+  type QuestionExplainerContent,
 } from "../lib/explainers.ts";
 import { explainerLevel, type QuestionLevel } from "../lib/question-levels.ts";
 import styles from "./question-explainer.module.css";
 
 /**
- * 「この質問の解説」（開閉式）。
- * explainers タブで approved=TRUE の質問だけ表示し、それ以外は欄ごと非表示。
- * 見出しの文言と並び順は固定（P1-7）。
+ * 解説の中身（見出しの文言と並び順は固定：何を聞いている？／今どうなっている？／
+ * よい点／心配な点／ことば／出典）。「この質問の解説」とショート動画の「文字で読む」で共用する。
  */
-export function QuestionExplainer({
-  questionId,
+export function QuestionExplainerBody({
+  explainer,
   level,
 }: {
-  questionId: string;
+  explainer: QuestionExplainerContent;
   level: QuestionLevel;
 }) {
-  const explainer = getApprovedExplainer(questionId);
-  if (!explainer) return null;
   const textLevel = explainerLevel(level);
   return (
-    <details className={`question-context ${styles.explainer}`}>
-      <summary>この質問の解説</summary>
+    <>
       <h3 className={styles.heading}>何を聞いている？</h3>
       <p className={styles.body}>{explainer.summary[textLevel]}</p>
       <h3 className={styles.heading}>今どうなっている？</h3>
@@ -78,6 +75,27 @@ export function QuestionExplainer({
         </>
       )}
       <p className={styles.footnote}>{EXPLAINER_FOOTNOTE}</p>
+    </>
+  );
+}
+
+/**
+ * 「この質問の解説」（開閉式）。
+ * explainers タブで approved=TRUE の質問だけ表示し、それ以外は欄ごと非表示。
+ */
+export function QuestionExplainer({
+  questionId,
+  level,
+}: {
+  questionId: string;
+  level: QuestionLevel;
+}) {
+  const explainer = getApprovedExplainer(questionId);
+  if (!explainer) return null;
+  return (
+    <details className={`question-context ${styles.explainer}`}>
+      <summary>この質問の解説</summary>
+      <QuestionExplainerBody explainer={explainer} level={level} />
     </details>
   );
 }

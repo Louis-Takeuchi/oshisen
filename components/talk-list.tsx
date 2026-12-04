@@ -3,30 +3,24 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   candidatesInDistrict,
-  mainVideoFor,
-  videosFor,
-  youtubeVideoId,
+  orderedVideosFor,
+  videoTypeLabel,
 } from "../lib/candidates2026.ts";
 import {
   districtLabels,
   districts,
   type District,
 } from "../lib/election2026.ts";
+import { trackSiteEvent } from "../lib/site-events";
+import { talkPlaylistUrl, withYouTubeUtm } from "../lib/talk-links";
 import { useSavedDistrictDefault } from "./question-session";
-import { YouTubeEmbed } from "./youtube-embed";
 import styles from "./candidates2026.module.css";
 
-function videoTypeLabel(videoType: string): string {
-  if (videoType === "flash" || videoType.includes("フラッシュ"))
-    return "1分間フラッシュ";
-  if (videoType === "clip" || videoType.includes("切り抜き")) return "切り抜き";
-  if (videoType === "main" || videoType === "本編") return "本編";
-  return videoType;
-}
-
 /**
- * 告示後のインタビュー動画一覧（P3-5）。選挙区の切り替え＋届出順のカード。
- * 動画がまだない候補者のカードも出し、「公開準備中」と表示する（届出順の位置を空けない）。
+ * インタビュー動画一覧（P3-5、仕様 v1.1 第5章）。選挙区の切り替え＋届出順のカード。
+ * 動画はサイトに埋め込まず、候補者ごとに「本編」「1分間フラッシュ」「人となり」「政策」を
+ * YouTubeへのリンク（別タブ）として並べる。動画が1本もない候補者は「動画なし」と
+ * そのまま表示し、候補者のカードは消さない（届出順の位置を空けない）。
  */
 export function TalkList() {
   const defaultDistrict = useSavedDistrictDefault();
@@ -54,7 +48,18 @@ export function TalkList() {
         ))}
       </div>
       <p className={styles.orderNote}>
-        選挙区ごとの立候補届出順に表示しています。
+        掲載は届出順です。動画はYouTubeの「オシセン公式チャンネル」で開きます。
+      </p>
+      <p>
+        <a
+          href={talkPlaylistUrl(district)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link"
+        >
+          {districtLabels[district]}の再生リスト（本編・届出順）をYouTubeで開く
+          ↗<span className="sr-only">（新しいタブで開きます）</span>
+        </a>
       </p>
       {list.length === 0 ? (
         <div className="empty-notice">
@@ -62,11 +67,7 @@ export function TalkList() {
         </div>
       ) : (
         list.map((candidate) => {
-          const main = mainVideoFor(candidate.id);
-          const links = videosFor(candidate.id).filter(
-            (video) => video !== main,
-          );
-          const mainId = main ? youtubeVideoId(main.youtubeUrl) : null;
+          const videos = orderedVideosFor(candidate.id);
           return (
             <article
               key={candidate.id}
@@ -83,32 +84,33 @@ export function TalkList() {
                 </span>
                 <div className={styles.cardBody}>
                   <p className={styles.kana}>
-                    {candidate.nameKana || " "}
+                    {candidate.nameKana || " "}
                   </p>
                   <h2 className={styles.cardName}>{candidate.name}</h2>
                 </div>
               </div>
-              {main && mainId ? (
-                <div style={{ marginTop: 16 }}>
-                  <YouTubeEmbed
-                    videoId={mainId}
-                    title={main.title || `${candidate.name}（本編）`}
-                    chapters={main.chapters}
-                  />
-                </div>
-              ) : (
-                <p className={styles.policyNonAnswer}>公開準備中</p>
-              )}
               <div className={styles.cardButtons}>
-                {links.map((video) => (
+                {videos.length === 0 && (
+                  <span className={styles.noLink}>動画なし</span>
+                )}
+                {videos.map((video) => (
                   <a
-                    key={video.youtubeUrl}
-                    href={video.youtubeUrl}
+                    key={`${video.videoType}-${video.youtubeUrl}`}
+                    href={withYouTubeUtm(video.youtubeUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackSiteEvent({
+                        name: "candidate_video_click",
+                        district: candidate.district,
+                      })
+                    }
                   >
                     {videoTypeLabel(video.videoType)}
-                    {video.title ? `：${video.title}` : ""} ↗
+                    {video.duration ? `（${video.duration}）` : ""} ↗
+                    <span className="sr-only">
+                      （YouTubeを新しいタブで開きます）
+                    </span>
                   </a>
                 ))}
                 <Link

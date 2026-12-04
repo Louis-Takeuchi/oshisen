@@ -3,7 +3,7 @@ import { Results } from "../../components/results";
 export const metadata = pageMetadata("/results", {
   title: "あなたの政策回答",
   description:
-    "このタブで回答した政策の質問を一問ずつ見直します。候補者の回答は12月4日（告示日）以降、質問ごとに並びます。",
+    "このタブで回答した政策の質問を一問ずつ見直します。候補者の回答は、質問ごとに立候補届出順で並べています。",
   index: false,
 });
 export default async function Page({
