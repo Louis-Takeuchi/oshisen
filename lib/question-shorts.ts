@@ -23,7 +23,13 @@ export interface QuestionShort {
   readonly transcript: string;
 }
 
-export const QUESTION_SHORT_SPEAKER = "大屋（オシセン代表）";
+/**
+ * 行とシートに出す、動画の出どころの表示。
+ * 公開された解説ショートは図解中心で、話し手を動画から確認できていないため、
+ * 「話す人：大屋（オシセン代表）」ではなく、誰の解説かだけを書く。
+ * 話し手を明記する場合は、ここを「話す人：大屋（オシセン代表）」に戻す。
+ */
+export const QUESTION_SHORT_CREDIT = "オシセンの解説";
 
 const youtubeIdPattern = /^[\w-]{11}$/;
 

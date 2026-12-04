@@ -4,7 +4,7 @@ import { questionTagLabel, type SentQuestion } from "../lib/election2026.ts";
 import { getApprovedExplainer } from "../lib/explainers.ts";
 import type { QuestionLevel } from "../lib/question-levels.ts";
 import {
-  QUESTION_SHORT_SPEAKER,
+  QUESTION_SHORT_CREDIT,
   getQuestionShort,
   questionShortEmbedUrl,
   questionShortThumbnailUrl,
@@ -127,7 +127,7 @@ export function QuestionShort({
           <span className={styles.rowLabel}>60秒でわかる</span>
           <strong className={styles.rowTitle}>この質問のポイント</strong>
           <span className={styles.rowMeta}>
-            話す人：{QUESTION_SHORT_SPEAKER}
+            {QUESTION_SHORT_CREDIT}
             {lengthLabel}
           </span>
         </span>
@@ -163,7 +163,7 @@ export function QuestionShort({
             {open && (
               <iframe
                 src={questionShortEmbedUrl(short.videoId)}
-                title={`${tag}：この質問のポイント（話す人：${QUESTION_SHORT_SPEAKER}）`}
+                title={`${tag}：この質問のポイント（${QUESTION_SHORT_CREDIT}）`}
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 referrerPolicy="origin"
@@ -171,7 +171,7 @@ export function QuestionShort({
             )}
           </div>
           <p className={styles.playerMeta}>
-            話す人：{QUESTION_SHORT_SPEAKER}
+            {QUESTION_SHORT_CREDIT}
             {lengthLabel}
           </p>
           {(explainer || short.transcript) && (
