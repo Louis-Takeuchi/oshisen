@@ -99,6 +99,7 @@ export function TalkList() {
                     href={withYouTubeUtm(video.youtubeUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    className={styles.videoAction}
                     onClick={() =>
                       trackSiteEvent({
                         name: "candidate_video_click",

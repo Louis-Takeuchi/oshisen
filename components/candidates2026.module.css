@@ -144,14 +144,28 @@
   text-decoration: none;
 }
 
+/* トップの候補者一覧と同じ色分け：回答＝黄色に紺の文字、動画＝青に白の文字。 */
 .cardButtons .primaryAction {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+
+.cardButtons .primaryAction:hover {
+  background: var(--yellow);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cardButtons .videoAction {
   background: var(--blue);
   border-color: var(--blue);
   color: white;
 }
 
-.cardButtons .primaryAction:hover {
+.cardButtons .videoAction:hover {
   background: #073ac0;
+  border-color: #073ac0;
 }
 
 /* リンクを出さない項目（動画なし など）。ボタンと同じ高さで、文字だけを出す。 */
