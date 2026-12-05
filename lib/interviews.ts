@@ -1,4 +1,9 @@
-import type { PublicationSeo } from "./data.ts";
+export interface PublicationSeo {
+  readonly title?: string;
+  readonly description?: string;
+  /** A root-relative asset path or an absolute HTTPS URL. */
+  readonly ogImage?: string;
+}
 
 /** Common interview guide (オシセン！トーク 共通基本質問). These are questions, never invented answers. */
 export const interviewGuide = [

@@ -1,5 +1,5 @@
 import { generatedExplainers } from "./generated/sheet-data.ts";
-import { isSafeResourceUrl } from "./resources.ts";
+import { isSafeResourceUrl } from "./safe-url.ts";
 
 /**
  * 「この質問の解説」。シートの explainers タブで approved=TRUE の質問だけ表示する。

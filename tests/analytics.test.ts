@@ -12,6 +12,8 @@ import {
   type AnalyticsEventName,
   type AnalyticsMetadata,
 } from "../lib/analytics.ts";
+import { candidateIds2026 } from "../lib/candidates2026.ts";
+import { sentQuestions } from "../lib/election2026.ts";
 
 function withBrowser(
   run: (browser: {
@@ -85,6 +87,28 @@ test("normal browsing ignores legacy experiment URLs and never assigns a study a
   });
 });
 
+test("ids of published candidates and sent questions are kept, unknown ids are dropped", () => {
+  withBrowser(() => {
+    setAnalyticsConsent(true);
+    const candidateId = candidateIds2026[0];
+    const questionId = sentQuestions[0].id;
+    assert.ok(candidateId, "a published candidate is needed for this check");
+    trackEvent("candidate_save", { candidateId });
+    trackEvent("diagnosis_answer", { questionId });
+    trackEvent("candidate_save", { candidateId: "nobody-99" });
+    trackEvent("diagnosis_answer", { questionId: "transport" });
+    assert.deepEqual(
+      events().map((event) => [event.candidateId, event.questionId]),
+      [
+        [candidateId, undefined],
+        [undefined, questionId],
+        [undefined, undefined],
+        [undefined, undefined],
+      ],
+    );
+  });
+});
+
 test("no answer, score, URL or free-text field is accepted even at runtime", () => {
   withBrowser(() => {
     setAnalyticsConsent(true);
@@ -127,7 +151,7 @@ test("malformed and tampered stored events are sanitized when exported", () => {
           event: "diagnosis_answer",
           timestamp: "2026-01-01T00:00:00.000Z",
           variant: "standard",
-          questionId: "transport",
+          questionId: "P01",
           answer: 4,
           score: 100,
         },
@@ -147,7 +171,7 @@ test("event history is bounded and revoking consent removes experiment and event
   withBrowser(({ stored }) => {
     setAnalyticsConsent(true);
     for (let index = 0; index < 510; index++)
-      trackEvent("diagnosis_answer", { questionId: "transport" });
+      trackEvent("diagnosis_answer", { questionId: "P01" });
     assert.equal(events().length, 500);
     stored.set("oshisen:diagnosis:v1", "unrelated diagnosis state");
     setAnalyticsConsent(false);

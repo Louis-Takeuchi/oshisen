@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { candidateResources } from "../lib/resources.ts";
+import { candidates2026 } from "../lib/candidates2026.ts";
 import {
   contactEmail,
   contactMailto,
@@ -49,10 +49,12 @@ test("official channels use the exact supplied accounts without sharing paramete
   );
 });
 
-test("project social accounts are not inserted into candidate resources", () => {
-  for (const resources of Object.values(candidateResources)) {
-    assert.deepEqual(resources.links, []);
-    assert.equal(resources.interview, null);
+test("project social accounts are not inserted into candidate links", () => {
+  const projectLinks = new Set<string>(officialSocialLinks.map(({ href }) => href));
+  for (const candidate of candidates2026) {
+    for (const url of Object.values(candidate.urls)) {
+      assert.equal(projectLinks.has(url), false, `${candidate.id}: ${url}`);
+    }
   }
 });
 

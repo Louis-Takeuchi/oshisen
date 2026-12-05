@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { candidates } from "../lib/data.ts";
+import { candidates2026 } from "../lib/candidates2026.ts";
 import {
   getTeamAnswer,
   teamMembers,
@@ -75,20 +75,15 @@ test("blank answers stay unpublished, and provided answers retain their wording"
   assert.equal(getTeamAnswer(draft, "decision"), null);
 });
 
-test("operators are separate from electoral candidate and policy-matching data", () => {
-  const candidateIds = new Set<string>(candidates.map(({ id }) => id));
+test("operators are separate from electoral candidate data", () => {
+  const candidateIds = new Set<string>(candidates2026.map(({ id }) => id));
   for (const member of teamMembers) {
     assert.equal(candidateIds.has(member.id), false);
     assert.equal(
-      candidates.some(
+      candidates2026.some(
         ({ name }) => name === member.fullName || name === member.name,
       ),
       false,
     );
   }
-  assert.equal(
-    candidates.length,
-    0,
-    "candidate publication awaits real verified records",
-  );
 });

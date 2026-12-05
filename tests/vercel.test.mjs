@@ -6,7 +6,6 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { project, projectLabel } from "../lib/project.ts";
-import { candidates as candidateRegistry } from "../lib/data.ts";
 import {
   DEMO_DATA_BANNER_TEXT,
   hasPublishedCandidates,
@@ -302,10 +301,9 @@ test("client navigation receives React payloads and loadable JavaScript", async 
   }
 });
 
-test("sent questions and empty candidate registry survive production rendering", async () => {
+test("sent questions survive production rendering", async () => {
   assert.equal(project.electionYear, 2026);
   assert.deepEqual(project.districts, ["つくば市選挙区", "土浦市選挙区"]);
-  assert.equal(candidateRegistry.length, 0);
   const issues = await (await fetch(`${origin}/issues`)).text();
   assert.match(issues, /候補者送付版（2026年10月30日）/);
   assert.ok(issues.includes('href="/q/p01"'));

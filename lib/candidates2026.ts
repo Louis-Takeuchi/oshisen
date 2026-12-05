@@ -14,7 +14,7 @@ import {
   type District,
   type ScaleValue,
 } from "./election2026.ts";
-import { isSafeResourceUrl } from "./resources.ts";
+import { isSafeResourceUrl } from "./safe-url.ts";
 
 /**
  * 2026年茨城県議選の候補者データ（シートの approved=TRUE 行のみが元データ）。

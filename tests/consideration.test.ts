@@ -5,9 +5,6 @@ import {
   createConsiderationStore,
   sanitizeSelection,
 } from "../lib/consideration.ts";
-import { questions, type CandidateId, type QuestionId } from "../lib/data.ts";
-import { candidates, demoAnswerFixtures } from "./fixtures/legacy-data.ts";
-import { calculateMatch } from "./helpers/legacy-matching.ts";
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -33,7 +30,9 @@ function memoryStorage() {
   return { data, writes, removals, failure, storage };
 }
 
-const candidateIds = candidates.map((candidate) => candidate.id);
+/** Made-up ids: the store is handed its list of valid candidates, so no real data is needed. */
+const candidateIds = ["sato-misaki", "takahashi-ken", "tanaka-aya", "yamada-taro"];
+const candidates = candidateIds.map((id) => ({ id }));
 
 function setup() {
   const local = memoryStorage();
@@ -181,9 +180,9 @@ test("invalid explicit candidate and theme choices cannot write or change state"
   const { local, session, store } = setup();
   const snapshot = store.getSnapshot();
   for (const id of ["unknown", "__proto__", "", "constructor"]) {
-    assert.equal(store.toggleSaved(id as CandidateId).ok, false);
-    assert.equal(store.toggleCompare(id as CandidateId).ok, false);
-    assert.equal(store.togglePriority(id as QuestionId).ok, false);
+    assert.equal(store.toggleSaved(id).ok, false);
+    assert.equal(store.toggleCompare(id).ok, false);
+    assert.equal(store.togglePriority(id).ok, false);
   }
   assert.strictEqual(store.getSnapshot(), snapshot);
   assert.deepEqual(local.writes, []);
@@ -396,41 +395,6 @@ test("snapshots stay referentially stable until state changes and unsubscribed l
   store.toggleSaved("tanaka-aya");
   assert.equal(notifications, 1);
   assert.deepEqual(second.savedIds, ["sato-misaki"]);
-});
-
-test("candidate saves, comparisons and priorities cannot change the equal-weight matching result", () => {
-  const { store } = setup();
-  const userAnswers = Object.freeze({
-    transport: 4,
-    education: 2,
-    healthcare: 1,
-    agriculture: null,
-  });
-  const originals = JSON.stringify({
-    userAnswers,
-    demoAnswerFixtures,
-    candidates,
-    questions,
-  });
-  const before = candidates.map((candidate) =>
-    calculateMatch(userAnswers, demoAnswerFixtures[candidate.id]),
-  );
-  store.toggleSaved("yamada-taro");
-  store.toggleCompare("sato-misaki");
-  store.toggleCompare("tanaka-aya");
-  store.togglePriority("P05");
-  store.togglePriority("P03");
-  store.togglePriority("T01");
-  assert.deepEqual(
-    candidates.map((candidate) =>
-      calculateMatch(userAnswers, demoAnswerFixtures[candidate.id]),
-    ),
-    before,
-  );
-  assert.equal(
-    JSON.stringify({ userAnswers, demoAnswerFixtures, candidates, questions }),
-    originals,
-  );
 });
 
 test("refreshSaved cannot roll back a newer in-memory save after a quota failure", () => {

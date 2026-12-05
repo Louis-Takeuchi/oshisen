@@ -1,5 +1,6 @@
 "use client";
-import { candidates, questions } from "./data.ts";
+import { candidateIds2026 } from "./candidates2026.ts";
+import { sentQuestions } from "./election2026.ts";
 
 /** Opt-in, tab-local prototype event recording. This module makes no requests. */
 export const analyticsEvents = [
@@ -40,8 +41,9 @@ const EVENTS_KEY = "oshisen.analytics.events.v2";
 const VARIANT_KEY = "oshisen.analytics.variant.v2";
 const MAX_EVENTS = 500;
 let consentRevokedInMemory = false;
-const candidateIds = new Set(candidates.map((c) => c.id));
-const questionIds = new Set(questions.map((q) => q.id));
+// Only ids of published candidates and sent questions are kept; anything else is dropped.
+const candidateIds = new Set(candidateIds2026);
+const questionIds = new Set(sentQuestions.map((question) => question.id));
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") return null;
