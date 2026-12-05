@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Breadcrumbs } from "../../../components/breadcrumbs";
-import { electionHubPaths } from "../../../components/election-hub";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { electionHubPaths } from "@/components/elections/election-hub";
 
 const electionHubPath = electionHubPaths.tsukuba;
-import { project, projectDistrictLabel } from "../../../lib/project";
-import { pageMetadata } from "../../../lib/seo";
-import { teamMembers } from "../../../lib/team";
+import { project, projectDistrictLabel } from "@/lib/project";
+import { pageMetadata } from "@/lib/seo";
+import { teamMembers } from "@/lib/team";
 import styles from "./guide.module.css";
 
 export const metadata = pageMetadata("/guides/high-school-election", {

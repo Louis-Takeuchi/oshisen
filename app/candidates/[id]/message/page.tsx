@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCandidate2026 } from "../../../../lib/candidates2026";
+import { getCandidate2026 } from "@/lib/candidates2026";
 import {
   isMessageReceptionOpen,
   isReceptionPausedAt,
-} from "../../../../lib/messages/config";
+} from "@/lib/messages/config";
 import {
   initialThemeFor,
   type RecipientStatus,
-} from "../../../../lib/messages/fields";
-import { getMessageRuntime } from "../../../../lib/messages/runtime";
-import { recipientStatusOf } from "../../../../lib/messages/service";
-import { pageMetadata } from "../../../../lib/seo";
+} from "@/lib/messages/fields";
+import { getMessageRuntime } from "@/lib/messages/runtime";
+import { recipientStatusOf } from "@/lib/messages/service";
+import { pageMetadata } from "@/lib/seo";
 import {
   MessageForm,
   type MessageFormState,
-} from "../../../../components/message-form";
+} from "@/components/messages/message-form";
 
 type Props = {
   params: Promise<{ id: string }>;

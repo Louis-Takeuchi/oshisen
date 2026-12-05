@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Breadcrumbs } from "../../components/breadcrumbs";
-import { formatNewsDate, newsItems } from "../../lib/news";
-import { pageMetadata } from "../../lib/seo";
-import styles from "../../components/news.module.css";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { formatNewsDate, newsItems } from "@/lib/news";
+import { pageMetadata } from "@/lib/seo";
+import styles from "@/components/home/news.module.css";
 
 export const metadata = pageMetadata("/news", {
   title: "News・お知らせ",

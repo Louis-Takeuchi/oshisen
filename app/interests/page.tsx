@@ -1,5 +1,5 @@
-import { pageMetadata } from "../../lib/seo";
-import { InformationNeeds } from "../../components/information-needs";
+import { pageMetadata } from "@/lib/seo";
+import { InformationNeeds } from "@/components/questions/information-needs";
 export const metadata = pageMetadata("/interests", {
   title: "知りたいことから選ぶ",
   description:

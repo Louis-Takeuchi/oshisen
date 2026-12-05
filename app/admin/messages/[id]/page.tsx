@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCandidate2026 } from "../../../../lib/candidates2026";
-import { districtLabels } from "../../../../lib/election2026";
+import { getCandidate2026 } from "@/lib/candidates2026";
+import { districtLabels } from "@/lib/election2026";
 import {
   MASK_MARK,
   REPLY_FORWARD_DAYS,
   jstDateTimeLabel,
   jstParts,
   replyDeadlineOf,
-} from "../../../../lib/messages/config";
-import { decryptText } from "../../../../lib/messages/crypto";
+} from "@/lib/messages/config";
+import { decryptText } from "@/lib/messages/crypto";
 import {
   ageBandLabel,
   areaLabel,
@@ -17,10 +17,10 @@ import {
   rejectReasonLabel,
   rejectReasons,
   themeLabel,
-} from "../../../../lib/messages/fields";
-import { displayNickname } from "../../../../lib/messages/validate";
-import { AdminHeader, adminMetadata, requireAdmin } from "../access";
-import styles from "../admin.module.css";
+} from "@/lib/messages/fields";
+import { displayNickname } from "@/lib/messages/validate";
+import { AdminHeader, adminMetadata, requireAdmin } from "@/app/admin/messages/access";
+import styles from "@/app/admin/messages/admin.module.css";
 
 export const metadata = adminMetadata;
 

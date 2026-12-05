@@ -1,13 +1,13 @@
-import { candidatesInDistrict } from "../../../../lib/candidates2026";
-import { districtLabels, districts } from "../../../../lib/election2026";
-import { jstParts } from "../../../../lib/messages/config";
+import { candidatesInDistrict } from "@/lib/candidates2026";
+import { districtLabels, districts } from "@/lib/election2026";
+import { jstParts } from "@/lib/messages/config";
 import {
   DEFAULT_RECIPIENT_STATUS,
   recipientStatusLabels,
   recipientStatuses,
-} from "../../../../lib/messages/fields";
-import { AdminHeader, adminMetadata, requireAdmin } from "../access";
-import styles from "../admin.module.css";
+} from "@/lib/messages/fields";
+import { AdminHeader, adminMetadata, requireAdmin } from "@/app/admin/messages/access";
+import styles from "@/app/admin/messages/admin.module.css";
 
 export const metadata = adminMetadata;
 

@@ -2,11 +2,11 @@ import {
   currentAdmin,
   isAdminFormPost,
   seeOther,
-} from "../../../../../lib/messages/admin-auth";
-import { getMailer } from "../../../../../lib/messages/runtime";
-import { runDelivery } from "../../../../../lib/messages/service";
-import { publicSiteOrigin } from "../../../../../lib/seo";
-import { contactEmail } from "../../../../../lib/site-contact";
+} from "@/lib/messages/admin-auth";
+import { getMailer } from "@/lib/messages/runtime";
+import { runDelivery } from "@/lib/messages/service";
+import { publicSiteOrigin } from "@/lib/seo";
+import { contactEmail } from "@/lib/site-contact";
 
 /** 候補者ごとに1通ずつ順に送るため、時間に余裕を持たせる。 */
 export const maxDuration = 60;

@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { pageMetadata, siteDescription, siteTitle } from "../lib/seo";
-import { OrganizationData } from "../components/organization-data";
-import { HomeTitle } from "../components/home-title";
-import { ServiceIntroduction } from "../components/service-introduction";
-import { NewsSection } from "../components/news-section";
-import { projectLabel } from "../lib/project";
-import { HomeEntry } from "../components/home-entry";
-import { HomeCandidates } from "../components/home-candidates";
+import { pageMetadata, siteDescription, siteTitle } from "@/lib/seo";
+import { OrganizationData } from "@/components/site/organization-data";
+import { HomeTitle } from "@/components/home/home-title";
+import { ServiceIntroduction } from "@/components/home/service-introduction";
+import { NewsSection } from "@/components/home/news-section";
+import { projectLabel } from "@/lib/project";
+import { HomeEntry } from "@/components/home/home-entry";
+import { HomeCandidates } from "@/components/home/home-candidates";
 import {
   candidates2026,
   isDemoData,
   publishedMainVideoCount,
-} from "../lib/candidates2026";
+} from "@/lib/candidates2026";
 import styles from "./home-pop.module.css";
 
 export const metadata = pageMetadata("/", {

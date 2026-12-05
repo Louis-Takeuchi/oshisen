@@ -1,6 +1,6 @@
-import { pageMetadata } from "../../lib/seo";
-import { hasPublishedCandidates, isDemoData } from "../../lib/candidates2026";
-import { CandidateList } from "../../components/candidate-list";
+import { pageMetadata } from "@/lib/seo";
+import { hasPublishedCandidates, isDemoData } from "@/lib/candidates2026";
+import { CandidateList } from "@/components/candidates/candidate-list";
 export function generateMetadata() {
   return pageMetadata("/candidates", {
     title: "候補者情報｜2026年茨城県議選・つくば市選挙区・土浦市選挙区",

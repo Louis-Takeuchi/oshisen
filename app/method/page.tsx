@@ -1,6 +1,6 @@
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import publicationRules from "../../lib/publication-rules.json";
+import publicationRules from "@/lib/publication-rules.json";
 
 export const metadata = pageMetadata("/method", {
   title: "政策回答の照合と情報の見方",

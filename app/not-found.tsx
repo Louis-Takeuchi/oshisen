@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KikumaruNote } from "../components/kikumaru";
+import { KikumaruNote } from "@/components/site/kikumaru";
 export default function NotFound() {
   return (
     <main id="main" className="container empty-page">

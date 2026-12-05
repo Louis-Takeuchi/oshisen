@@ -53,7 +53,7 @@ test("every route receives the POP theme after the existing base styles", async 
   const theme = layout.indexOf('import "./pop-theme.css"');
   assert.ok(base >= 0 && theme > base);
   const shell = await readFile(
-    new URL("../components/site-shell.tsx", import.meta.url),
+    new URL("../components/site/site-shell.tsx", import.meta.url),
     "utf8",
   );
   assert.equal(Array.from(shell.matchAll(/src="\/brand-logo.png"/g)).length, 2);

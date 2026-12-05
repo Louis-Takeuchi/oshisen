@@ -1,6 +1,6 @@
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { projectLabel } from "../../lib/project";
+import { projectLabel } from "@/lib/project";
 
 export const metadata = pageMetadata("/sources", {
   title: "情報源・掲載状況",

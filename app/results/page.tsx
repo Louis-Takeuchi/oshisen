@@ -1,5 +1,5 @@
-import { pageMetadata } from "../../lib/seo";
-import { Results } from "../../components/results";
+import { pageMetadata } from "@/lib/seo";
+import { Results } from "@/components/questions/results";
 export const metadata = pageMetadata("/results", {
   title: "あなたの政策回答",
   description:

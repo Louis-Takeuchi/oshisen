@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Breadcrumbs } from "../../../components/breadcrumbs";
-import { electionHubPaths } from "../../../components/election-hub";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { electionHubPaths } from "@/components/elections/election-hub";
 
 const electionHubPath = electionHubPaths.tsukuba;
-import { pageMetadata } from "../../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import styles from "./guide.module.css";
 
 const official = {

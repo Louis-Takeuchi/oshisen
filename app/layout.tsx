@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { SiteShell } from "../components/site-shell";
-import { VisitorAnalytics } from "../components/visitor-analytics";
+import { SiteShell } from "@/components/site/site-shell";
+import { VisitorAnalytics } from "@/components/privacy/visitor-analytics";
 import {
   isSearchIndexingEnabled,
   publicSiteOrigin,
   siteDescription,
   siteTitle,
-} from "../lib/seo";
-import { isVisitorAnalyticsDeployment } from "../lib/visitor-analytics";
+} from "@/lib/seo";
+import { isVisitorAnalyticsDeployment } from "@/lib/visitor-analytics";
 import "./globals.css";
 import "./pop-theme.css";
 export const viewport: Viewport = {

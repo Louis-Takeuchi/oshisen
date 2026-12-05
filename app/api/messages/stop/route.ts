@@ -1,7 +1,7 @@
-import { isMessageReceptionOpen } from "../../../../lib/messages/config";
-import { verifyStopToken } from "../../../../lib/messages/crypto";
-import { getMessageRuntime, isSameOrigin } from "../../../../lib/messages/runtime";
-import { stopReceiving } from "../../../../lib/messages/service";
+import { isMessageReceptionOpen } from "@/lib/messages/config";
+import { verifyStopToken } from "@/lib/messages/crypto";
+import { getMessageRuntime, isSameOrigin } from "@/lib/messages/runtime";
+import { stopReceiving } from "@/lib/messages/service";
 
 /**
  * 配信メール末尾の「受け取りを止める」ページから呼ばれる。

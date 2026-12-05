@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
-import { getCandidate2026 } from "../../../lib/candidates2026";
-import { isMessageReceptionOpen } from "../../../lib/messages/config";
-import { verifyStopToken } from "../../../lib/messages/crypto";
-import { getMessageRuntime } from "../../../lib/messages/runtime";
-import { pageMetadata } from "../../../lib/seo";
-import { contactEmail, contactMailto } from "../../../lib/site-contact";
+import { getCandidate2026 } from "@/lib/candidates2026";
+import { isMessageReceptionOpen } from "@/lib/messages/config";
+import { verifyStopToken } from "@/lib/messages/crypto";
+import { getMessageRuntime } from "@/lib/messages/runtime";
+import { pageMetadata } from "@/lib/seo";
+import { contactEmail, contactMailto } from "@/lib/site-contact";
 
 export const metadata = pageMetadata("/messages/stop", {
   title: "メッセージの受け取りを止める",

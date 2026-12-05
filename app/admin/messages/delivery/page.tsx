@@ -1,4 +1,4 @@
-import { candidates2026, getCandidate2026 } from "../../../../lib/candidates2026";
+import { candidates2026, getCandidate2026 } from "@/lib/candidates2026";
 import {
   BATCH_DELIVERY_FROM,
   REPLY_FORWARD_DAYS,
@@ -6,10 +6,10 @@ import {
   jstDateLabel,
   jstDateTimeLabel,
   replyDeadlineOf,
-} from "../../../../lib/messages/config";
-import { getMailer } from "../../../../lib/messages/runtime";
-import { AdminHeader, adminMetadata, requireAdmin } from "../access";
-import styles from "../admin.module.css";
+} from "@/lib/messages/config";
+import { getMailer } from "@/lib/messages/runtime";
+import { AdminHeader, adminMetadata, requireAdmin } from "@/app/admin/messages/access";
+import styles from "@/app/admin/messages/admin.module.css";
 
 export const metadata = adminMetadata;
 

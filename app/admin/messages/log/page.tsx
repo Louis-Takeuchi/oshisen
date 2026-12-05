@@ -1,14 +1,14 @@
-import { getCandidate2026 } from "../../../../lib/candidates2026";
+import { getCandidate2026 } from "@/lib/candidates2026";
 import {
   BATCH_DELIVERY_FROM,
   isMessageReceptionOpen,
   jstDateTimeLabel,
   jstParts,
-} from "../../../../lib/messages/config";
-import { getMailer } from "../../../../lib/messages/runtime";
-import type { CounterKind } from "../../../../lib/messages/store";
-import { AdminHeader, adminMetadata, requireAdmin } from "../access";
-import styles from "../admin.module.css";
+} from "@/lib/messages/config";
+import { getMailer } from "@/lib/messages/runtime";
+import type { CounterKind } from "@/lib/messages/store";
+import { AdminHeader, adminMetadata, requireAdmin } from "@/app/admin/messages/access";
+import styles from "@/app/admin/messages/admin.module.css";
 
 export const metadata = adminMetadata;
 

@@ -2,11 +2,11 @@ import {
   currentAdmin,
   isAdminFormPost,
   seeOther,
-} from "../../../../../lib/messages/admin-auth";
-import { getMailer } from "../../../../../lib/messages/runtime";
-import { approveMessage, rejectMessage } from "../../../../../lib/messages/service";
-import { publicSiteOrigin } from "../../../../../lib/seo";
-import { contactEmail } from "../../../../../lib/site-contact";
+} from "@/lib/messages/admin-auth";
+import { getMailer } from "@/lib/messages/runtime";
+import { approveMessage, rejectMessage } from "@/lib/messages/service";
+import { publicSiteOrigin } from "@/lib/seo";
+import { contactEmail } from "@/lib/site-contact";
 
 /** 確認の操作（確認済みにする／届けない）。成人の責任者のログインが要る。 */
 export async function POST(request: Request) {

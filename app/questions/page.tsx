@@ -1,5 +1,5 @@
-import { pageMetadata } from "../../lib/seo";
-import { Questionnaire } from "../../components/questionnaire";
+import { pageMetadata } from "@/lib/seo";
+import { Questionnaire } from "@/components/questions/questionnaire";
 export const metadata = pageMetadata("/questions", {
   title: "政策の質問に答える",
   description:

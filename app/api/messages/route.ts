@@ -1,13 +1,13 @@
-import { isMessageReceptionOpen } from "../../../lib/messages/config";
-import { recipientStatusLabels } from "../../../lib/messages/fields";
+import { isMessageReceptionOpen } from "@/lib/messages/config";
+import { recipientStatusLabels } from "@/lib/messages/fields";
 import {
   clientIp,
   getMessageRuntime,
   isSameOrigin,
   verifyTurnstile,
-} from "../../../lib/messages/runtime";
-import { submitMessage } from "../../../lib/messages/service";
-import { messageErrorText } from "../../../lib/messages/validate";
+} from "@/lib/messages/runtime";
+import { submitMessage } from "@/lib/messages/service";
+import { messageErrorText } from "@/lib/messages/validate";
 
 /**
  * 送信API。画面側と同じ検査（文字数・URL・連投・ボット）をサーバーでも行う。

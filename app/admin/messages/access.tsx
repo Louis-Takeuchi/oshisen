@@ -4,7 +4,7 @@ import {
   adminRuntime,
   currentAdmin,
   type AdminAccess,
-} from "../../../lib/messages/admin-auth";
+} from "@/lib/messages/admin-auth";
 import styles from "./admin.module.css";
 
 /** ログイン済みの成人の責任者だけを通す。管理者が未登録の環境では、画面そのものを出さない。 */

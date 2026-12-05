@@ -1,6 +1,6 @@
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { ResearchWorkbench } from "../../components/research-workbench";
+import { ResearchWorkbench } from "@/components/research/research-workbench";
 
 export const metadata = pageMetadata("/research", {
   title: "研究の準備・表示確認",

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { pageMetadata } from "../../lib/seo";
-import { hasPublishedCandidates } from "../../lib/candidates2026";
-import { TalkList } from "../../components/talk-list";
+import { pageMetadata } from "@/lib/seo";
+import { hasPublishedCandidates } from "@/lib/candidates2026";
+import { TalkList } from "@/components/candidates/talk-list";
 
 export const metadata = pageMetadata("/talk", {
   title: "インタビュー動画「オシセン！トーク」",

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { isMessageReceptionOpen } from "../../../../lib/messages/config";
-import { getMessageRuntime } from "../../../../lib/messages/runtime";
-import { runRetention } from "../../../../lib/messages/service";
+import { isMessageReceptionOpen } from "@/lib/messages/config";
+import { getMessageRuntime } from "@/lib/messages/runtime";
+import { runRetention } from "@/lib/messages/service";
 
 /**
  * 1日1回、Vercel Cron が呼び出す（vercel.json）。保存期間が来たメッセージを消すだけ。

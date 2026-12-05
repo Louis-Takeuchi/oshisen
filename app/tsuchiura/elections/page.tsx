@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Breadcrumbs } from "../../../components/breadcrumbs";
-import { pageMetadata } from "../../../lib/seo";
-import styles from "../../tsukuba/elections/guide.module.css";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { pageMetadata } from "@/lib/seo";
+import styles from "@/app/tsukuba/elections/guide.module.css";
 
 const official = {
   city: "https://www.city.tsuchiura.lg.jp/shisei/senkyo/",

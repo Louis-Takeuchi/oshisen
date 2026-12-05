@@ -1,5 +1,5 @@
-import { pageMetadata } from "../../../lib/seo";
-import { ElectionHub, electionHubPaths } from "../../../components/election-hub";
+import { pageMetadata } from "@/lib/seo";
+import { ElectionHub, electionHubPaths } from "@/components/elections/election-hub";
 
 export const metadata = pageMetadata(electionHubPaths.tsukuba, {
   title: "2026年 茨城県議会議員選挙 つくば市選挙区",

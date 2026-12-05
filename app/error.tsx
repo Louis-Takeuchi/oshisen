@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { KikumaruNote } from "../components/kikumaru";
+import { KikumaruNote } from "@/components/site/kikumaru";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (

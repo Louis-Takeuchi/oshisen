@@ -1,6 +1,6 @@
-import { isMessageReceptionOpen } from "../../../../lib/messages/config";
-import { getMessageRuntime, isSameOrigin } from "../../../../lib/messages/runtime";
-import { recordButtonClick } from "../../../../lib/messages/service";
+import { isMessageReceptionOpen } from "@/lib/messages/config";
+import { getMessageRuntime, isSameOrigin } from "@/lib/messages/runtime";
+import { recordButtonClick } from "@/lib/messages/service";
 
 /**
  * メッセージのボタンが押された数を、出どころ（結果画面／候補者ページ）別に数える。

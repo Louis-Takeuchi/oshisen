@@ -1,5 +1,5 @@
-import { pageMetadata } from "../../lib/seo";
-import { CandidateComparison } from "../../components/candidate-comparison";
+import { pageMetadata } from "@/lib/seo";
+import { CandidateComparison } from "@/components/candidates/candidate-comparison";
 
 export const metadata = pageMetadata("/compare", {
   title: "2人の政策回答を比較する",

@@ -1,5 +1,5 @@
-import { pageMetadata } from "../../lib/seo";
-import { DiagnosisStart } from "../../components/diagnosis-start";
+import { pageMetadata } from "@/lib/seo";
+import { DiagnosisStart } from "@/components/questions/diagnosis-start";
 export const metadata = pageMetadata("/diagnosis", {
   title: "政策の質問をはじめる",
   description:

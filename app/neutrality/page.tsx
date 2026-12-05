@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { pageMetadata } from "../../lib/seo";
-import { contactEmail, contactMailto } from "../../lib/site-contact";
-import publicationRules from "../../lib/publication-rules.json";
+import { pageMetadata } from "@/lib/seo";
+import { contactEmail, contactMailto } from "@/lib/site-contact";
+import publicationRules from "@/lib/publication-rules.json";
 import styles from "./neutrality.module.css";
-import { isMessageReceptionOpen } from "../../lib/messages/config";
+import { isMessageReceptionOpen } from "@/lib/messages/config";
 
 export const metadata = pageMetadata("/neutrality", {
   title: "中立性ポリシー",

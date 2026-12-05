@@ -1,11 +1,11 @@
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   flashChallengeSeconds,
   getPublicInterviewBlocks,
-} from "../../lib/interviews";
-import { publishedInterviewDocument } from "../../lib/published-interviews";
-import { InterviewStories } from "../../components/interview-stories";
+} from "@/lib/interviews";
+import { publishedInterviewDocument } from "@/lib/published-interviews";
+import { InterviewStories } from "@/components/research/interview-stories";
 
 export const metadata = pageMetadata("/stories", {
   title: "本人インタビュー動画と共通質問",

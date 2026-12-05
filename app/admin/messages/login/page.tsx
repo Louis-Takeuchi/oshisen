@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
-import { adminRuntime, currentAdmin } from "../../../../lib/messages/admin-auth";
-import { adminMetadata } from "../access";
-import styles from "../admin.module.css";
+import { adminRuntime, currentAdmin } from "@/lib/messages/admin-auth";
+import { adminMetadata } from "@/app/admin/messages/access";
+import styles from "@/app/admin/messages/admin.module.css";
 
 export const metadata = adminMetadata;
 

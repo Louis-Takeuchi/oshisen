@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCandidate2026 } from "../../../lib/candidates2026";
-import { jstDateTimeLabel } from "../../../lib/messages/config";
+import { getCandidate2026 } from "@/lib/candidates2026";
+import { jstDateTimeLabel } from "@/lib/messages/config";
 import {
   isMessageStatus,
   messageStatusLabels,
   messageStatuses,
   themeLabel,
   type MessageStatus,
-} from "../../../lib/messages/fields";
-import { normalizeMessageNumber } from "../../../lib/messages/service";
+} from "@/lib/messages/fields";
+import { normalizeMessageNumber } from "@/lib/messages/service";
 import { AdminHeader, adminMetadata, requireAdmin } from "./access";
 import styles from "./admin.module.css";
 

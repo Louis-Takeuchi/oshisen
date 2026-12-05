@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import {
   SENT_QUESTION_VERSION_LABEL,
   commonQuestions,
@@ -7,7 +7,7 @@ import {
   districtQuestions,
   questionPath,
   scopeLabels,
-} from "../../lib/election2026";
+} from "@/lib/election2026";
 import styles from "./issues-list.module.css";
 
 export const metadata = pageMetadata("/issues", {

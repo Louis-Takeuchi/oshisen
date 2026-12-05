@@ -2,8 +2,8 @@ import {
   currentAdmin,
   isAdminFormPost,
   seeOther,
-} from "../../../../../lib/messages/admin-auth";
-import { updateRecipient } from "../../../../../lib/messages/service";
+} from "@/lib/messages/admin-auth";
+import { updateRecipient } from "@/lib/messages/service";
 
 /** 候補者の受信設定（状態・届け先・同意の記録）の変更。成人の責任者のログインが要る。 */
 export async function POST(request: Request) {

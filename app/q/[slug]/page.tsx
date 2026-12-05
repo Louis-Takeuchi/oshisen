@@ -6,9 +6,9 @@ import {
   questionShareImagePath,
   scopeLabels,
   sentQuestions,
-} from "../../../lib/election2026";
-import { pageMetadata } from "../../../lib/seo";
-import { QuestionPage } from "../../../components/question-page";
+} from "@/lib/election2026";
+import { pageMetadata } from "@/lib/seo";
+import { QuestionPage } from "@/components/questions/question-page";
 
 type Props = {
   params: Promise<{ slug: string }>;

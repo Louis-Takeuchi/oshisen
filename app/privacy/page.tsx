@@ -1,14 +1,14 @@
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { PrivacyControls } from "../../components/privacy-controls";
-import { VisitorAnalyticsControls } from "../../components/visitor-analytics-controls";
-import { contactEmail, contactMailto } from "../../lib/site-contact";
+import { PrivacyControls } from "@/components/privacy/privacy-controls";
+import { VisitorAnalyticsControls } from "@/components/privacy/visitor-analytics-controls";
+import { contactEmail, contactMailto } from "@/lib/site-contact";
 import {
   DELIVERED_RETENTION_DAYS,
   REPLY_FORWARD_DAYS,
   UNDELIVERED_RETENTION_DAYS,
   isMessageReceptionOpen,
-} from "../../lib/messages/config";
+} from "@/lib/messages/config";
 
 export const metadata = pageMetadata("/privacy", {
   title: "プライバシーとデータの扱い",

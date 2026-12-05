@@ -260,7 +260,7 @@ test("erasing tab-local events never erases the visitor opt-out", () => {
 
 test("client integration masks SDK route AND path; distinct candidate visits still remount", () => {
   // Evaluate the real component with hook/JSX stubs. No browser or network SDK runs.
-  const filename = new URL("../components/visitor-analytics.tsx", import.meta.url);
+  const filename = new URL("../components/privacy/visitor-analytics.tsx", import.meta.url);
   const compiled = ts.transpileModule(readFileSync(filename, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
@@ -278,7 +278,7 @@ test("client integration masks SDK route AND path; distinct candidate visits sti
         case "react/jsx-runtime": return { jsx: (type: unknown, props: unknown, key: string) => ({ type, props, key }) };
         case "@vercel/analytics/react": return { Analytics };
         case "next/navigation": return { usePathname: () => pathname };
-        case "../lib/visitor-analytics": return { visitorAnalyticsPath, beforeSendVisitorAnalytics };
+        case "@/lib/visitor-analytics": return { visitorAnalyticsPath, beforeSendVisitorAnalytics };
         case "./use-visitor-analytics": return { useCanSendVisitorAnalytics: () => allowed };
         default: throw new Error(`Unexpected dependency: ${name}`);
       }

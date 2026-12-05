@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCandidate2026, isDemoData } from "../../../lib/candidates2026";
-import { districtLabels } from "../../../lib/election2026";
-import { CandidateDetail } from "../../../components/candidate-detail";
-import { pageMetadata } from "../../../lib/seo";
+import { getCandidate2026, isDemoData } from "@/lib/candidates2026";
+import { districtLabels } from "@/lib/election2026";
+import { CandidateDetail } from "@/components/candidates/candidate-detail";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ id: string }> };
 

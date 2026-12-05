@@ -2,7 +2,7 @@ import {
   isAdminFormPost,
   login,
   seeOther,
-} from "../../../../../lib/messages/admin-auth";
+} from "@/lib/messages/admin-auth";
 
 export async function POST(request: Request) {
   if (!isAdminFormPost(request)) return new Response(null, { status: 403 });

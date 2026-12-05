@@ -8,7 +8,7 @@ import {
   sanitizeQuestionSession,
   writeQuestionSession,
   type QuestionSessionState,
-} from "../components/question-session.ts";
+} from "../components/questions/question-session.ts";
 import {
   SCALE_VERSION,
   createUserAnswerRecord,

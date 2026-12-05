@@ -1,12 +1,12 @@
-import { OrganizationData } from "../../components/organization-data";
-import { pageMetadata } from "../../lib/seo";
+import { OrganizationData } from "@/components/site/organization-data";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { TeamSection } from "../../components/team-section";
-import { OfficialContacts } from "../../components/official-contacts";
-import { contactEmail, contactMailto } from "../../lib/site-contact";
-import { teamMembers } from "../../lib/team";
-import { projectLabel } from "../../lib/project";
-import publicationRules from "../../lib/publication-rules.json";
+import { TeamSection } from "@/components/about/team-section";
+import { OfficialContacts } from "@/components/site/official-contacts";
+import { contactEmail, contactMailto } from "@/lib/site-contact";
+import { teamMembers } from "@/lib/team";
+import { projectLabel } from "@/lib/project";
+import publicationRules from "@/lib/publication-rules.json";
 import styles from "./about.module.css";
 
 export const metadata = pageMetadata("/about", {

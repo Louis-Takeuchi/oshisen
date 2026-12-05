@@ -1,4 +1,4 @@
-import { pageMetadata } from "../../lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   SCALE_VERSION,
@@ -7,7 +7,7 @@ import {
   questionPath,
   questionTagLabel,
   sentQuestions,
-} from "../../lib/election2026";
+} from "@/lib/election2026";
 
 export const metadata = pageMetadata("/policy-register", {
   title: "政策の質問台帳・候補者送付版",

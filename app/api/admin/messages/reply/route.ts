@@ -2,10 +2,10 @@ import {
   currentAdmin,
   isAdminFormPost,
   seeOther,
-} from "../../../../../lib/messages/admin-auth";
-import { getMailer } from "../../../../../lib/messages/runtime";
-import { forwardReply } from "../../../../../lib/messages/service";
-import { contactEmail } from "../../../../../lib/site-contact";
+} from "@/lib/messages/admin-auth";
+import { getMailer } from "@/lib/messages/runtime";
+import { forwardReply } from "@/lib/messages/service";
+import { contactEmail } from "@/lib/site-contact";
 
 /**
  * 候補者からの返信を、送信者がフォームに書いたメールアドレスへ転送する。

@@ -7,10 +7,10 @@ import {
   REPLY_FORWARD_DAYS,
   UNDELIVERED_RETENTION_DAYS,
   isMessageReceptionOpen,
-} from "../../lib/messages/config";
-import { rejectReasons } from "../../lib/messages/fields";
-import { pageMetadata } from "../../lib/seo";
-import { contactEmail, contactMailto } from "../../lib/site-contact";
+} from "@/lib/messages/config";
+import { rejectReasons } from "@/lib/messages/fields";
+import { pageMetadata } from "@/lib/seo";
+import { contactEmail, contactMailto } from "@/lib/site-contact";
 
 export const metadata = pageMetadata("/message-rules", {
   title: "メッセージ送信ルール",
