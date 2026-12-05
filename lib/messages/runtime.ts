@@ -8,6 +8,7 @@ import { MemoryMessageStore, type MessageStore } from "./store.ts";
  *
  * 必要な環境変数（docs/messages.md）：
  * - MESSAGE_DATABASE_URL（なければ POSTGRES_URL、DATABASE_URL）: Postgres の接続文字列
+ * - MESSAGE_DATABASE_CA   : 接続先のTLS検証に使うCA証明書（PEM、任意）
  * - MESSAGE_SECRET        : 32文字以上のランダムな文字列
  * - MESSAGE_ADMINS        : 管理者の一覧（npm run messages:admin で作る）
  * - RESEND_API_KEY / MESSAGE_MAIL_FROM : 一括送信・お知らせ・返信の転送のメール送信
@@ -40,7 +41,9 @@ async function connect(url: string): Promise<MessageStore> {
   const { default: postgres } = await import("postgres");
   // サーバーレスでは接続をためない。プールを挟む接続（Supabase の transaction pooler、
   // Neon の pooled connection）でも動くよう、prepared statement は使わない。
+  const ca = process.env.MESSAGE_DATABASE_CA?.trim();
   const sql = postgres(url, {
+    ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
     max: 1,
     prepare: false,
     idle_timeout: 20,
