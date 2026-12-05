@@ -33,18 +33,6 @@
   background: linear-gradient(transparent 68%, var(--yellow) 68%);
 }
 
-.sticker {
-  flex-shrink: 0;
-  padding: 11px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: white;
-  box-shadow: 3px 4px 0 var(--pink);
-  font-size: 14px;
-  font-weight: 800;
-  transform: rotate(8deg);
-}
-
 .intro {
   margin-top: 20px;
   max-width: 760px;
@@ -396,14 +384,6 @@
 
   .sectionHeading {
     display: block;
-  }
-
-  .sticker {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    transform: rotate(-3deg);
   }
 
   .members {

@@ -248,32 +248,11 @@ h1 {
   color: var(--ink);
   box-shadow: 3px 3px 0 var(--blue);
 }
-.radio-mark {
-  width: 22px;
-  height: 22px;
-  border: 2px solid #7b859f;
-}
-.selected .radio-mark {
-  border-width: 6px;
-}
-.selected-label {
-  font-weight: 750;
-  color: var(--blue);
-}
 .question-actions {
   margin-top: 18px;
 }
 .question-actions .quiet-link {
   padding-inline: 8px;
-}
-.quiz-footer {
-  margin-top: 28px;
-}
-.search-field input {
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding-left: 18px;
-  background: white;
 }
 .candidate-row,
 .candidate-row:last-child {
@@ -284,32 +263,9 @@ h1 {
   margin-top: 18px;
   box-shadow: 5px 5px 0 var(--yellow);
 }
-.candidate-row .portrait-placeholder {
-  border-radius: 14px;
-}
-.portrait-placeholder {
-  border: 1px dashed #8c9ac0;
-  background: var(--blue-soft);
-  color: var(--muted);
-  border-radius: 18px;
-}
 .candidate-summary h2 {
   color: var(--ink);
 }
-.theme-tags > span {
-  background: var(--blue-soft);
-  border-color: #c5d0f1;
-  color: #334573;
-}
-.theme-tags > .plain-tag {
-  background: transparent;
-  color: var(--muted);
-}
-.match-display strong {
-  font-weight: 800;
-  color: var(--blue);
-}
-.results-links,
 .exploration-links {
   gap: 12px 24px;
   flex-wrap: wrap;
@@ -319,21 +275,6 @@ h1 {
   display: inline-flex;
   align-items: center;
   color: var(--blue);
-}
-.question-teasers {
-  display: grid;
-  gap: 16px;
-  border: 0;
-}
-.question-teasers > a {
-  background: var(--pink-soft);
-  border: 2px solid var(--ink);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 4px 4px 0 var(--yellow);
-}
-.question-teasers > a:hover {
-  background: var(--yellow-soft);
 }
 .candidate-hero {
   margin-top: 20px;
@@ -356,12 +297,6 @@ h1 {
   text-decoration: none;
   background: var(--yellow-soft);
 }
-.profile-section {
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  background: white;
-  padding: 24px;
-}
 .detail-section > h2,
 .document-section > h2 {
   color: var(--blue);
@@ -378,74 +313,14 @@ h1 {
   background: white;
   gap: 24px;
 }
-.theme-label {
-  color: var(--blue);
-  font-weight: 750;
-}
-.comparison-status {
-  border-radius: 999px;
-  background: #f4f5f9;
-}
-.comparison-status.close {
-  color: #183fb7;
-  background: var(--blue-soft);
-}
 .policy-theme-link {
   color: var(--blue);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
-.interview-questions {
-  border-top: 0;
-  display: grid;
-  gap: 16px;
-}
-.interview-questions article {
-  padding: 24px;
-  border: 2px solid var(--ink);
-  border-radius: 20px;
-  background: var(--pink-soft);
-}
-.interview-questions .small-index {
-  color: var(--blue);
-  font-weight: 800;
-}
-.video-placeholder {
-  background: var(--blue-soft);
-  border: 2px solid var(--ink);
-  border-radius: 22px;
-  box-shadow: 5px 5px 0 var(--yellow);
-}
-.video-placeholder strong {
-  color: var(--blue);
-}
-.video-thumbnail {
-  border-radius: 18px;
-}
-.source-links {
-  gap: 12px 24px;
-}
-.source-links > div,
-.source-link {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px;
-}
-.detail-source {
-  background: var(--yellow-soft);
-  border: 1px solid #d9c56c;
-  border-radius: 18px;
-  padding: 24px;
-}
 .document-section {
   border-top: 1px solid var(--line);
-}
-.method-formula {
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  box-shadow: 4px 4px 0 var(--yellow);
 }
 .privacy-controls {
   border: 2px solid var(--ink);
@@ -554,35 +429,12 @@ h1 {
   .candidate-row-end .text-link {
     gap: 12px;
   }
-  .list-tools {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .search-field input {
-    width: 210px;
-  }
-  .profile-section,
-  .policy-row,
-  .interview-questions article,
-  .detail-source {
+  .policy-row {
     padding: 20px;
-  }
-  .profile-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .question-teasers > a {
-    padding: 20px;
-    gap: 18px;
   }
   .policy-row {
     grid-template-columns: minmax(0, 1fr) 64px;
     gap: 18px;
-  }
-  .source-links {
-    gap: 12px;
-  }
-  .results-links {
-    align-items: flex-start;
   }
   .empty-notice {
     padding: 22px;
@@ -631,15 +483,8 @@ h1 {
     padding: 16px;
     column-gap: 14px;
   }
-  .profile-section,
-  .policy-row,
-  .interview-questions article,
-  .detail-source {
+  .policy-row {
     padding: 16px;
-  }
-  .profile-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
   }
   .candidate-anchor-nav a {
     padding-inline: 12px;
@@ -654,9 +499,6 @@ h1 {
     box-shadow: none;
   }
   .answer-option.selected {
-    border-color: Highlight;
-  }
-  .selected .radio-mark {
     border-color: Highlight;
   }
   .desktop-nav > a[aria-current="page"] {
