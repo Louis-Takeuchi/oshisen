@@ -48,13 +48,13 @@
 
 次のものは、オシセン運営チームまたはそれぞれの権利者のものです。利用を許諾していません。
 
-| 対象                                   | 場所                                                                                     |
-| -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| 政策の質問文・解説                     | `data/sheet/questions.csv`、`lib/generated/sheet-data.ts`、`lib/question-ledger.ts` など |
-| 中立性ポリシー、候補者向け掲載規約     | `app/neutrality/`、`documents/publication-rules/`、`public/documents/`                   |
-| 選挙ガイド、各ページの説明文、お知らせ | `app/` 各ページの本文、`lib/news.ts`、`public/news/`                                     |
-| 運営メンバーの写真・プロフィール       | `public/team/`、`lib/team.ts`                                                            |
-| 企画・取材・研究の資料                 | `docs/` のうち企画・取材・研究の内容を記した部分                                         |
+| 対象                                   | 場所                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| 政策の質問文・解説                     | `data/sheet/questions.csv`、`lib/generated/sheet-data.ts` など         |
+| 中立性ポリシー、候補者向け掲載規約     | `app/neutrality/`、`documents/publication-rules/`、`public/documents/` |
+| 選挙ガイド、各ページの説明文、お知らせ | `app/` 各ページの本文、`lib/news.ts`、`public/news/`                   |
+| 運営メンバーの写真・プロフィール       | `public/team/`、`lib/team.ts`                                          |
+| 企画・取材・研究の資料                 | `docs/` のうち企画・取材・研究の内容を記した部分                       |
 
 著作権法で認められる引用や、ページへのリンクは自由です。それを超える利用はご相談ください。
 
@@ -67,7 +67,7 @@
 
 ソースコードの利用許可を受けた場合も、公開する前に次を行ってください。
 
-1. 名称を変える：`lib/project.ts`、`lib/site-contact.ts`、`lib/site-origin.ts`、`app/layout.tsx`、`public/site.webmanifest`、`components/organization-data.tsx` と、各ページ内の「オシセン」の表記
+1. 名称を変える：`lib/project.ts`、`lib/site-contact.ts`、`lib/site-origin.ts`、`app/layout.tsx`、`public/site.webmanifest`、`components/site/organization-data.tsx` と、各ページ内の「オシセン」の表記
 2. ロゴ・アイコン・共有画像・きくまるを差し替え、配色や見出しの意匠を公式サイトと見分けがつくように変える
 3. 候補者の写真とデータを削除し、ご自身で許諾を得たデータに差し替える
 4. 運営メンバー、お知らせ、中立性ポリシー、掲載規約、問い合わせ先をご自身のものに差し替える

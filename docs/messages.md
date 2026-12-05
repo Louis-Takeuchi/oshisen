@@ -139,7 +139,7 @@ Vercel の Preview で先に見たいときも、Preview だけに `NEXT_PUBLIC_
 | `lib/messages/service.ts` | 受付・確認・受信設定・一括送信・返信の転送・保存期間 |
 | `lib/messages/store*.ts`・`db/messages.sql` | 保存先 |
 | `lib/messages/mail.ts` | 配信メール・お知らせメール・返信の転送メールの文面 |
-| `components/message-form.tsx`・`message-button.tsx` | 送信フォームとボタン |
+| `components/messages/message-form.tsx`・`message-button.tsx` | 送信フォームとボタン |
 | `app/candidates/[id]/message`・`app/message-rules`・`app/messages/stop` | 画面 |
 | `app/api/messages`・`app/api/cron/messages` | 送信API・保存期間の削除 |
 | `app/admin/messages`・`app/api/admin/messages` | 管理画面（確認・受信設定・一括送信・返信の転送） |

@@ -1,23 +1,12 @@
-# 候補者・Podcast公開時のSEOデータ
-
-現時点では `lib/data.ts` の候補者、`lib/published-interviews.ts` の取材ブロック・エピソードは空です。SEO実装のための架空の候補者・回答・動画は追加しません。
+# 候補者ページ・インタビューのSEOデータ
 
 ## 候補者
 
-既存の `Candidate.id` が `/candidates/[id]` の固定URLです。名前の変更に合わせてIDを変更しないでください。`seo` は任意で、`title`、`description`、`ogImage` を指定できます。
+候補者ページ（`/candidates/[id]`）は、入力シートで `approved=TRUE` になった行から生成します。`candidate_id` がそのまま固定URLになるので、名前の変更に合わせてIDを変えないでください。
 
-`candidateSeo(candidate)` は `{ title, description, image? }` を返します。タイトル・説明文の指定が空なら氏名・選挙・選挙区から生成します。画像は同一サイト内の `/` で始まるパス、またはHTTPS URLを受け付けます。指定がなければページ側の共通画像を使います。文言は実際の掲載内容に合わせ、未収録のインタビューや未掲載の経歴が読めるとは約束しません。
+タイトルと説明文は `app/candidates/[id]/page.tsx` で、氏名・選挙区・選挙名から作ります。共有画像は `public/share/candidate-<id>.png` です（`npm run share-images:generate -- --candidates`）。
 
-`isCandidateIndexable(candidate)` は次をすべて満たすときだけ `true` を返します。
-
-- `publication.status` が `published`。編集担当者が実在する人物の掲載を承認した後で設定します。
-- `publication.profileSourceUrl` が本人・選挙管理委員会などの確認済み一次資料のHTTPS URL。
-- `publication.verifiedAt` と `publication.publishedAt` が過去または当日の実在する日付（`YYYY-MM-DD`）で、確認日が公開日以前。
-- 安定した英数字・ハイフン・アンダースコアのIDと、空でない氏名がある。
-
-この関数はURLの構文と公開状態を確認します。URLに実際に書かれた内容の確認や本人の同定を代行しません。候補者の新規追加時・訂正時には一次資料を確認し、必要な承認後に日付と状態を更新してください。情報の再確認が必要になった場合は `draft` に戻します。`publication` のない既存形式のレコードは自動でindex対象になりません。
-
-候補者ページのrobots設定とサイトマップの両方で同じ関数を使います。政策回答の公開可否は引き続き `lib/policy.ts` の確認条件に従い、候補者プロフィールの承認で未確認回答を公開しないでください。
+架空データ（`npm run data:fixtures`）で動かしている間は、候補者ページを検索に載せず、候補者用の共有画像も使いません。SEOのために架空の候補者・回答・動画を追加することはしません。
 
 ## Podcast・本人インタビュー
 
@@ -35,16 +24,16 @@
 | `blockIds`                          | 承認済みの取材ブロックへの参照           |
 | `seo`                               | 任意のタイトル・説明・共有画像の上書き   |
 
-`interviewSeo(episode)` は `{ title, description, image? }` を返すメタデータ生成用関数です。公開承認や検索対象化は行いません。`publishedInterviewEpisodes` への登録だけでページは生成されません。
+エピソードごとのページはまだありません。`publishedInterviewEpisodes` に登録するだけではページは生成されません。
 
 将来エピソードページを実装するときは、既存の `getPublishableInterviewBlocks()` による原音・文脈・本人・公開の確認を維持し、全文文字起こしとチャプターも実際の録音に照合してください。研究ファイルの検証と公開エピソードの編集は別です。
 
 現時点で `VideoObject` は出力しません。一般公開され、ページ上で実際に視聴できる動画と確認済みの公開日・サムネイルが揃ってから実装します。未収録・非公開動画用のダミーURLや構造化データは使いません。
 
-検証：`node --test tests/publication-seo.test.ts tests/interviews.test.ts tests/research-study.test.ts`
+検証：`node --test tests/interviews.test.ts tests/research-study.test.ts`
 
 ## ロゴの配信サイズ
 
-`components/brand-logo.tsx` は共有ヘッダー・フッターとトップのロゴを `<picture>` で表示します。対応ブラウザでは `public/brand-logo.webp` を使い、PNGをフォールバックとして残します。元画像・アイコン・表示寸法・alt・CSSは変更しません。優先する画像は eager/high priority で読み込み、PNGを別途preloadして二重取得しないようにします。
+`components/site/brand-logo.tsx` は共有ヘッダー・フッターとトップのロゴを `<picture>` で表示します。対応ブラウザでは `public/brand-logo.webp` を使い、PNGをフォールバックとして残します。元画像・アイコン・表示寸法・alt・CSSは変更しません。優先する画像は eager/high priority で読み込み、PNGを別途preloadして二重取得しないようにします。
 
 再生成は `node scripts/generate-logo-webp.mjs`。承認済みの `public/brand-logo.png` 全体を縦横比・透明部分を維持して幅1080px、WebP品質90で変換します。切り抜き・再描画・元ファイルの上書きは行いません。
