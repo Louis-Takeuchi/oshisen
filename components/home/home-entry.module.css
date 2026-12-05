@@ -36,7 +36,7 @@
   min-height: 236px;
   padding: 28px 30px 26px;
   border-radius: 28px;
-  transition: transform 0.2s;
+  transition: transform var(--duration-fast);
 }
 
 a.card:hover {

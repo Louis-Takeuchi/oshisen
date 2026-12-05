@@ -56,8 +56,8 @@
   font-weight: 750;
   color: var(--muted);
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--duration-fast),
+    border-color var(--duration-fast);
 }
 
 .dotSelected .dot {

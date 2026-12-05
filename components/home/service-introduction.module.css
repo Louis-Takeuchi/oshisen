@@ -53,8 +53,8 @@
   font-weight: 750;
   text-align: left;
   transition:
-    background 0.2s,
-    color 0.2s;
+    background var(--duration-fast),
+    color var(--duration-fast);
 }
 .stepMenu button > span:first-child {
   font-size: 11px;

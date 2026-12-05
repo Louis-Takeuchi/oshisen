@@ -50,9 +50,9 @@ h1 {
   border-radius: var(--radius-pill);
   box-shadow: none;
   transition:
-    background-color 160ms,
-    box-shadow 160ms,
-    transform 160ms;
+    background-color var(--duration-fast),
+    box-shadow var(--duration-fast),
+    transform var(--duration-fast);
 }
 .button.primary {
   border-color: var(--blue);
