@@ -1,0 +1,17 @@
+.fullAnswers {
+  margin-top: 1rem;
+}
+.fullAnswers > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: white;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fullAnswers[open] > summary {
+  background: var(--blue-soft);
+}

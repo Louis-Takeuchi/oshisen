@@ -1,0 +1,101 @@
+.strip {
+  margin: 1.2rem 0 0.6rem;
+  max-width: 46rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: white;
+  overflow: hidden;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 92px;
+  padding: 8px 3px 6px;
+  border-left: 1px solid var(--line);
+}
+.column:first-child {
+  border-left: 0;
+}
+.yourColumn {
+  background: var(--yellow-soft);
+}
+.chips {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.you,
+.chip {
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.you {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.chip {
+  background: white;
+  color: var(--ink);
+}
+.gap0 {
+  background: var(--blue);
+  color: white;
+}
+.gap1 {
+  background: #b9ccff;
+}
+.gap2 {
+  background: var(--blue-soft);
+}
+.gap3 {
+  background: white;
+}
+.tick {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (max-width: 480px) {
+  .column {
+    padding-inline: 2px;
+  }
+  .you,
+  .chip {
+    padding: 2px;
+    border-radius: var(--radius-xs);
+    font-size: 10.5px;
+  }
+}

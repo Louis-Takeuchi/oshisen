@@ -1,0 +1,247 @@
+.overview {
+  margin: 2.2rem 0 1rem;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+}
+.districtSwitch {
+  display: flex;
+  gap: 8px;
+}
+.districtSwitch button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: white;
+  color: var(--ink);
+  font-weight: 750;
+  cursor: pointer;
+}
+.districtSwitch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.lead {
+  margin: 0.9rem 0 1rem;
+  max-width: 46rem;
+  line-height: 1.8;
+}
+.scroll {
+  overflow-x: auto;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: white;
+  box-shadow: var(--shadow-pop-md);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  padding: 0;
+  height: 48px;
+  min-width: 40px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+}
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table thead th {
+  height: auto;
+  padding: 8px 2px;
+  background: var(--blue-soft);
+  vertical-align: bottom;
+}
+.table thead a {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+.number {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+  font-size: 13px;
+}
+.theme {
+  max-width: 5.5em;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.table .nameCol {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 8.5em;
+  max-width: 11em;
+  padding: 6px 10px;
+  border-left: 0;
+  border-right: 2px solid var(--ink);
+  background: white;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.table thead .nameCol {
+  background: var(--blue-soft);
+  font-size: 12px;
+  vertical-align: middle;
+}
+.nameCol a {
+  color: var(--ink);
+}
+.nameInner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filingOrder {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow-soft);
+  font-size: 12px;
+}
+.you th,
+.you td,
+.table .you .nameCol {
+  background: var(--yellow-soft);
+  border-bottom: 2px solid var(--ink);
+}
+.gap0 {
+  background: var(--blue);
+  color: white;
+}
+.gap1 {
+  background: #b9ccff;
+  color: var(--ink);
+}
+.gap2 {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+.gap3 {
+  background: white;
+  color: var(--ink);
+}
+.noValue {
+  color: var(--muted);
+}
+.table .noAnswers {
+  padding: 0 14px;
+  color: var(--muted);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 650;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 650;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+}
+.dash {
+  width: 18px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 800;
+}
+.questionIndex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+  font-size: 13px;
+}
+.questionIndex li {
+  margin-right: 12px;
+}
+.note {
+  margin: 14px 0 0;
+  max-width: 46rem;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (min-width: 720px) {
+  .questionIndex {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  .theme {
+    display: none;
+  }
+  .table {
+    table-layout: fixed;
+  }
+  .table th,
+  .table td {
+    min-width: 0;
+    height: 44px;
+    font-size: 16px;
+  }
+  .table .nameCol {
+    width: 88px;
+    min-width: 0;
+    max-width: none;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .nameInner {
+    gap: 4px;
+  }
+  .filingOrder {
+    width: 19px;
+    height: 19px;
+    border-width: 1.5px;
+    font-size: 11px;
+  }
+  .number {
+    width: 24px;
+    height: 24px;
+  }
+}

@@ -41,10 +41,13 @@ export function QuestionCandidateAnswers({
   question,
   headingLevel = "h2",
   messageSource,
+  preferredDistrict,
 }: {
   question: SentQuestion;
   headingLevel?: "h2" | "h3";
   messageSource?: MessageSource;
+  /** 共通の質問で最初に見せる選挙区。利用者がこの部品の中で切り替えたら、そちらを優先する。 */
+  preferredDistrict?: District;
 }) {
   const showMessageButtons = Boolean(messageSource) && isMessageReceptionOpen;
   const { state } = useQuestionSession();
@@ -52,9 +55,8 @@ export function QuestionCandidateAnswers({
   const defaultDistrict: District =
     question.scope !== "common"
       ? question.scope
-      : state.district === "tsuchiura"
-        ? "tsuchiura"
-        : "tsukuba";
+      : (preferredDistrict ??
+        (state.district === "tsuchiura" ? "tsuchiura" : "tsukuba"));
   const district = selected ?? defaultDistrict;
   const setDistrict = setSelected;
   const Heading = headingLevel;
