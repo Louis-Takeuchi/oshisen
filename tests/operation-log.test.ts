@@ -11,7 +11,7 @@ import {
   type AnalyticsEvent,
   type AnalyticsEventName,
   type AnalyticsMetadata,
-} from "../lib/analytics.ts";
+} from "../lib/operation-log.ts";
 import { candidateIds2026 } from "../lib/candidates2026.ts";
 import { sentQuestions } from "../lib/election2026.ts";
 

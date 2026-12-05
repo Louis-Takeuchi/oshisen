@@ -1,11 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
-import {
-  questionPath,
-  questionTagLabel,
-  sentQuestions,
-} from "@/lib/election2026.ts";
+import { questionTagLabel, sentQuestions } from "@/lib/election2026.ts";
 import { useConsideration } from "@/components/candidates/use-consideration";
 import styles from "@/components/candidates/consideration.module.css";
 export function PriorityThemePicker() {
@@ -46,38 +41,5 @@ export function PriorityThemePicker() {
         {message}
       </p>
     </section>
-  );
-}
-export function PriorityThemeSummary({
-  candidateId,
-  onNavigate,
-}: {
-  candidateId?: string;
-  onNavigate?: () => void;
-}) {
-  const { priorityIds, ready } = useConsideration();
-  if (!ready || !priorityIds.length) return null;
-  return (
-    <div className={styles.prioritySummary}>
-      <p>知りたい質問へ</p>
-      <ul>
-        {sentQuestions
-          .filter((question) => priorityIds.includes(question.id))
-          .map((question) => (
-            <li key={question.id}>
-              <Link
-                href={
-                  candidateId
-                    ? `/candidates/${candidateId}#policy-${question.id}`
-                    : questionPath(question)
-                }
-                onClick={onNavigate}
-              >
-                {question.themeLabel} →
-              </Link>
-            </li>
-          ))}
-      </ul>
-    </div>
   );
 }

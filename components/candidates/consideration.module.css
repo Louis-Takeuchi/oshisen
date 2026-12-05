@@ -77,45 +77,6 @@
   width: 18px;
   height: 18px;
 }
-.prioritySummary {
-  margin-top: 16px;
-  font-size: 13px;
-  max-width: 420px;
-  padding: 12px 14px;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  background: var(--blue-soft);
-}
-.prioritySummary p {
-  color: var(--muted);
-}
-.prioritySummary small {
-  margin-left: 8px;
-}
-.prioritySummary ul {
-  list-style: none;
-  padding: 0;
-  margin-top: 6px;
-}
-.prioritySummary li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding-block: 2px;
-  border-bottom: 1px solid var(--line);
-}
-.prioritySummary a {
-  text-decoration: underline;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--blue);
-}
-.prioritySummary li span {
-  flex-shrink: 0;
-  font-weight: 650;
-}
 .savedTools {
   margin-top: 30px;
   display: flex;

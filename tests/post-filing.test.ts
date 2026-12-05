@@ -17,7 +17,7 @@ import {
   getQuestionShort,
   questionShortEmbedUrl,
 } from "../lib/question-shorts.ts";
-import { siteEventProperties, trackSiteEvent } from "../lib/site-events.ts";
+import { siteEventProperties, trackSiteEvent } from "../lib/visitor-events.ts";
 import {
   OFFICIAL_YOUTUBE_CHANNEL_URL,
   talkPlaylistUrl,

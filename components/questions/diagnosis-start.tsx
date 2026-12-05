@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { KikumaruNote } from "@/components/site/kikumaru";
 import { useRouter } from "next/navigation";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent } from "@/lib/operation-log";
 import {
   emptyQuestionSession,
   useQuestionSession,

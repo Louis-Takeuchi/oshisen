@@ -11,7 +11,7 @@ import {
   districts,
   type District,
 } from "@/lib/election2026.ts";
-import { trackSiteEvent } from "@/lib/site-events";
+import { trackSiteEvent } from "@/lib/visitor-events";
 import { talkPlaylistUrl, withYouTubeUtm } from "@/lib/talk-links";
 import { useSavedDistrictDefault } from "@/components/questions/question-session";
 import styles from "./candidates2026.module.css";

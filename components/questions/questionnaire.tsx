@@ -10,8 +10,8 @@ import {
   type NonAnswerKind,
   type ScaleValue,
 } from "@/lib/election2026.ts";
-import { trackEvent } from "@/lib/analytics";
-import { trackSiteEvent } from "@/lib/site-events";
+import { trackEvent } from "@/lib/operation-log";
+import { trackSiteEvent } from "@/lib/visitor-events";
 import { KikumaruLoading, KikumaruNote } from "@/components/site/kikumaru";
 import { useQuestionSession } from "./question-session";
 import { QuestionLevelSwitch, useQuestionLevel } from "./question-level";

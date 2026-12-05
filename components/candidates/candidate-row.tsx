@@ -5,7 +5,7 @@ import {
   mainVideoFor,
 } from "@/lib/candidates2026.ts";
 import { districtLabels } from "@/lib/election2026.ts";
-import { trackSiteEvent } from "@/lib/site-events";
+import { trackSiteEvent } from "@/lib/visitor-events";
 import { withYouTubeUtm } from "@/lib/talk-links";
 import { CandidatePhoto } from "./candidate-photo";
 import { CandidateSaveButton } from "./candidate-actions";

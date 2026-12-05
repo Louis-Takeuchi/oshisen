@@ -13,7 +13,7 @@ import {
   districts,
   type District,
 } from "@/lib/election2026.ts";
-import { trackSiteEvent } from "@/lib/site-events";
+import { trackSiteEvent } from "@/lib/visitor-events";
 import { withYouTubeUtm } from "@/lib/talk-links";
 import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import { useSavedDistrictDefault } from "@/components/questions/question-session";

@@ -8,7 +8,7 @@ import {
   type NonAnswerKind,
   type ScaleValue,
 } from "@/lib/election2026.ts";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent } from "@/lib/operation-log";
 import {
   saveSingleAnswer,
   useQuestionSession,

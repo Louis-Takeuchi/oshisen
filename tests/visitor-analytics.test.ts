@@ -15,7 +15,7 @@ import {
   visitorAnalyticsSearch,
   VISITOR_PREFERENCE_KEY,
 } from "../lib/visitor-analytics.ts";
-import { eraseAnalytics } from "../lib/analytics.ts";
+import { eraseAnalytics } from "../lib/operation-log.ts";
 
 function withBrowser(run: (browser: {
   stored: Map<string, string>;

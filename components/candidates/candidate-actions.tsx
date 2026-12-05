@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Candidate2026 } from "@/lib/candidates2026.ts";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent } from "@/lib/operation-log";
 import { useConsideration } from "./use-consideration";
 import styles from "./candidates2026.module.css";
 import considerationStyles from "./consideration.module.css";

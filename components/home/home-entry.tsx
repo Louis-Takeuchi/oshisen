@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { districtLabels, districts } from "@/lib/election2026.ts";
-import { currentDevice, trackSiteEvent } from "@/lib/site-events";
+import { currentDevice, trackSiteEvent } from "@/lib/visitor-events";
 import { talkPlaylistUrl } from "@/lib/talk-links";
 import styles from "./home-entry.module.css";
 

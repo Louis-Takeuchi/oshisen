@@ -5,7 +5,7 @@ import {
   exportAnalytics,
   getAnalyticsConsent,
   setAnalyticsConsent,
-} from "@/lib/analytics";
+} from "@/lib/operation-log";
 import { clearQuestionSession as clearDiagnosis } from "@/components/questions/question-session";
 import { useConsent, notifySettingsChange } from "./use-local-settings";
 import { useConsideration } from "@/components/candidates/use-consideration";

@@ -9,7 +9,7 @@ import {
   questionShortEmbedUrl,
   questionShortThumbnailUrl,
 } from "@/lib/question-shorts";
-import { trackSiteEvent } from "@/lib/site-events";
+import { trackSiteEvent } from "@/lib/visitor-events";
 import { QuestionExplainerBody } from "./question-explainer";
 import styles from "./question-short.module.css";
 
