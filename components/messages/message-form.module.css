@@ -27,7 +27,7 @@
   border: 2px solid var(--ink);
   border-radius: 18px;
   background: white;
-  box-shadow: 4px 4px 0 var(--yellow);
+  box-shadow: var(--shadow-pop-md);
 }
 
 .recipientLabel {
@@ -54,7 +54,7 @@
   align-items: center;
   margin-top: 4px;
   padding: 3px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink);
   color: white;
   font-size: 12px;
@@ -66,7 +66,7 @@
   margin-top: 22px;
   padding: 16px 18px;
   border: 1px solid #d9c56c;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--yellow-soft);
 }
 
@@ -85,7 +85,7 @@
 .levelSwitch {
   display: inline-flex;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   background: white;
 }
@@ -160,7 +160,7 @@
   min-height: 48px;
   padding: 10px 14px;
   border: 1.5px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: white;
   color: var(--ink);
   font: inherit;
@@ -218,7 +218,7 @@
   min-height: 48px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: white;
   font-size: 13px;
   font-weight: 700;
@@ -249,7 +249,7 @@
 .rules {
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: white;
 }
 
@@ -333,7 +333,7 @@
 .confirmCard,
 .deliveryCard {
   border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--yellow);
+  box-shadow: var(--shadow-pop-md);
 }
 
 .privateCard,
@@ -389,7 +389,7 @@
   margin-top: 14px;
   padding: 12px 14px;
   border: 1px solid var(--pink);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--pink-soft);
   font-size: 13px;
   line-height: 1.8;
@@ -454,7 +454,7 @@
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 3px 12px;
   font-size: 12px;
   font-weight: 750;

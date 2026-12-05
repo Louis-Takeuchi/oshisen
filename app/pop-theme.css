@@ -12,6 +12,11 @@
   --pink-soft: #fff0f6;
   --yellow-soft: #fff8d5;
   --shadow-pop: none;
+
+  /* 黄色のずらし影。数字はずらす幅（3・4・5px）。 */
+  --shadow-pop-sm: 3px 3px 0 var(--yellow);
+  --shadow-pop-md: 4px 4px 0 var(--yellow);
+  --shadow-pop-lg: 5px 5px 0 var(--yellow);
 }
 
 body {
@@ -37,12 +42,12 @@ h1 {
 }
 .skip-link {
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-pop);
 }
 .button {
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-shadow: none;
   transition:
     background-color 160ms,
@@ -112,7 +117,7 @@ h1 {
   object-fit: contain;
 }
 .desktop-nav > a:not(.button) {
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   padding-inline: 4px;
   text-decoration: none;
 }
@@ -147,7 +152,7 @@ h1 {
 .notice {
   border: 1px solid #d9c56c;
   background: var(--yellow-soft);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
 }
 .notice .outline-label {
   background: white;
@@ -161,10 +166,10 @@ h1 {
 .diagnosis-start > .eyebrow {
   display: inline-block;
   border: 2px solid var(--blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 5px 17px;
   background: white;
-  box-shadow: 3px 3px 0 var(--yellow);
+  box-shadow: var(--shadow-pop-sm);
 }
 .start-facts {
   border: 0;
@@ -178,7 +183,7 @@ h1 {
   border: 2px solid var(--ink);
   border-radius: 18px;
   padding: 18px;
-  box-shadow: 4px 4px 0 var(--yellow);
+  box-shadow: var(--shadow-pop-md);
 }
 .start-facts > div:nth-child(2) {
   background: var(--blue-soft);
@@ -201,11 +206,11 @@ h1 {
 .progress-track {
   height: 12px;
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: white;
 }
 .progress-track > span {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--blue);
 }
 .question-content {
@@ -228,14 +233,14 @@ h1 {
 }
 .question-context p {
   background: var(--blue-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 .answer-options {
   gap: 12px;
 }
 .answer-option {
   border: 2px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   min-height: 62px;
 }
 .answer-option:hover {
@@ -261,7 +266,7 @@ h1 {
   border-radius: 22px;
   background: white;
   margin-top: 18px;
-  box-shadow: 5px 5px 0 var(--yellow);
+  box-shadow: var(--shadow-pop-lg);
 }
 .candidate-summary h2 {
   color: var(--ink);
@@ -289,7 +294,7 @@ h1 {
 .candidate-anchor-nav a {
   border: 1px solid var(--blue);
   color: var(--blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 6px 16px;
   background: white;
 }
@@ -324,8 +329,8 @@ h1 {
 }
 .privacy-controls {
   border: 2px solid var(--ink);
-  border-radius: 20px;
-  box-shadow: 5px 5px 0 var(--yellow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop-lg);
 }
 .delete-confirmation {
   border: 2px solid #ab285c;
@@ -334,7 +339,7 @@ h1 {
 }
 .empty-notice {
   border: 2px dashed #a4afd0;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 28px;
   background: white;
 }
@@ -367,7 +372,7 @@ h1 {
   }
   .menu-button {
     border: 1px solid var(--ink);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 8px 12px;
     background: var(--yellow-soft);
     font-weight: 700;
@@ -408,7 +413,7 @@ h1 {
     padding: 20px;
     margin-top: 25px;
     border-radius: 22px;
-    box-shadow: 5px 5px 0 var(--yellow);
+    box-shadow: var(--shadow-pop-lg);
   }
   .answer-option {
     padding: 13px;

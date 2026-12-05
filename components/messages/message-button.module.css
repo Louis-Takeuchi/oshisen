@@ -8,7 +8,7 @@
   min-width: 44px;
   padding: 8px 18px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: white;
   color: var(--ink);
   font-size: 13px;

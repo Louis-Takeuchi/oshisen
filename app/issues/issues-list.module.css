@@ -20,8 +20,8 @@
   padding: 20px 22px;
   background: white;
   border: 2px solid var(--ink);
-  border-radius: 20px;
-  box-shadow: 4px 4px 0 var(--yellow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop-md);
 }
 
 .card:hover {
@@ -35,7 +35,7 @@
   font-weight: 750;
   color: var(--blue);
   border: 1px solid var(--blue);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 2px 12px;
   background: white;
 }

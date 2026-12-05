@@ -85,7 +85,7 @@ a.card:hover {
 .cardBadge {
   flex-shrink: 0;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 800;
   line-height: 1.6;
@@ -134,7 +134,7 @@ a.card:hover {
 
 .chips span {
   padding: 3px 11px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 800;
   line-height: 1.6;
@@ -191,7 +191,7 @@ a.card:hover {
   gap: 8px;
   min-height: 48px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--yellow);
   color: var(--ink);
   font-size: 14px;
@@ -236,7 +236,7 @@ a.card:hover {
   .card {
     min-height: 0;
     padding: 16px 18px;
-    border-radius: 24px;
+    border-radius: var(--radius-xl);
   }
   .cardNumber {
     font-size: 11px;

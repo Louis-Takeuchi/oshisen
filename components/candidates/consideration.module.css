@@ -19,7 +19,7 @@
   margin-block: 30px;
   padding: 28px;
   border: 2px solid var(--ink);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   background: var(--pink-soft);
   box-shadow: var(--shadow-pop);
 }
@@ -44,7 +44,7 @@
   margin-left: 16px;
   padding: 3px 10px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--yellow);
   font-weight: 700;
 }
@@ -57,7 +57,7 @@
   padding: 9px 12px;
   min-height: 44px;
   border: 2px solid var(--ink);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--white);
   box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
@@ -89,7 +89,7 @@
   padding: 20px;
   background: var(--paper);
   border: 2px dashed var(--ink);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
 }
 .clearSaved p {
   margin-bottom: 12px;

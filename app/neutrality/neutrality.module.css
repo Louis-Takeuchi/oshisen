@@ -24,8 +24,8 @@
   color: var(--ink);
   background: var(--yellow-soft);
   border: 2px solid var(--ink);
-  border-radius: 16px;
-  box-shadow: 4px 4px 0 var(--yellow);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop-md);
 }
 
 .fundingStatement p {

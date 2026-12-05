@@ -23,7 +23,7 @@
   min-width: 44px;
   cursor: pointer;
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .dotCell:hover .dot {
@@ -104,7 +104,7 @@
   min-height: 44px;
   padding: 6px 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: white;
   font-size: 12px;
   font-weight: 650;

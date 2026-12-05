@@ -84,7 +84,7 @@
   left: 21px;
   padding: 4px 16px;
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--yellow);
   color: var(--ink);
   font-size: 14px;
@@ -212,7 +212,7 @@
   padding: 8px 14px;
   margin-top: 18px;
   border: 2px solid var(--blue);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   color: var(--blue);
   font-size: 14px;
   font-weight: 800;
@@ -267,7 +267,7 @@
 .question {
   min-width: 0;
   border: 1px solid var(--ink);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: white;
   overflow: hidden;
 }
@@ -379,7 +379,7 @@
     padding: 22px 18px;
     margin-block: 40px 48px;
     border-radius: 22px;
-    box-shadow: 5px 5px 0 var(--yellow);
+    box-shadow: var(--shadow-pop-lg);
   }
 
   .sectionHeading {

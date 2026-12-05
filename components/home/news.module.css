@@ -52,7 +52,7 @@
   align-items: center;
   gap: 24px;
   padding: 26px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .row:hover {
@@ -76,7 +76,7 @@
 .category {
   display: inline-flex;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--yellow-soft);
   color: var(--ink);
   font-size: 11px;
@@ -123,7 +123,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
 }
 
 .figure figcaption {

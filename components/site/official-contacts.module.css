@@ -26,10 +26,10 @@
   min-width: 0;
   padding: 16px 20px;
   border: 2px solid var(--ink);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   color: var(--ink);
   background: white;
-  box-shadow: 3px 3px 0 var(--yellow);
+  box-shadow: var(--shadow-pop-sm);
 }
 
 .socialLinks a[data-channel="instagram"] {
@@ -80,7 +80,7 @@
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: white;
   color: var(--ink);
   font-size: 13px;

@@ -22,7 +22,7 @@
   min-height: 64px;
   padding: 14px 20px;
   border: 2px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: white;
   transition:
     border-color 0.15s,

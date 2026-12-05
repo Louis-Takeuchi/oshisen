@@ -22,6 +22,6 @@
 
 .originalText {
   background: var(--blue-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
 }
