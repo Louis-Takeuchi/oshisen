@@ -1,0 +1,484 @@
+.page {
+  max-width: 640px;
+  padding-block: 28px 80px;
+}
+
+.page :global(.eyebrow) {
+  margin: 10px 0 6px;
+  font-size: 12px;
+}
+
+.title {
+  font-size: 32px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.recipient {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 4px 4px 0 var(--yellow);
+}
+
+.recipientLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.recipientName {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.recipientDistrict {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.7;
+}
+
+.notes {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border: 1px solid #d9c56c;
+  border-radius: 16px;
+  background: var(--yellow-soft);
+}
+
+.notesHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notesHead .pill {
+  margin-top: 0;
+}
+
+.levelSwitch {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: white;
+}
+
+.levelSwitch button {
+  min-height: 44px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.levelSwitch button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+
+.notes ul {
+  margin-top: 10px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.notes li + li {
+  margin-top: 4px;
+}
+
+.form {
+  margin-top: 26px;
+  display: grid;
+  gap: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.field > label,
+.field > legend {
+  font-size: 15px;
+  font-weight: 800;
+  padding: 0;
+}
+
+.field > legend {
+  margin-bottom: 8px;
+}
+
+.optional,
+.required {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.required {
+  color: var(--blue);
+}
+
+.field select,
+.field input[type="text"],
+.field input[type="email"],
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  /* iOSで入力時に画面が拡大しないよう16px以上にする。 */
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.field textarea {
+  min-height: 190px;
+  resize: vertical;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--pink);
+}
+
+.hint,
+.count {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.count {
+  text-align: right;
+}
+
+.countRest:not(:empty) {
+  margin-left: 12px;
+}
+
+.countOver {
+  color: #b80f58;
+  font-weight: 700;
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 700;
+  color: #b80f58;
+  line-height: 1.7;
+}
+
+.radios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.radios label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.radios input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.radios .radioActive {
+  border: 1.5px solid var(--blue);
+  background: var(--blue-soft);
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.rules {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+
+.rules h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.rules p {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.rulesLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.agree input {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.agree label {
+  display: block;
+  line-height: 1.8;
+}
+
+.agree a {
+  /* 文中のリンクも、縦44px以上を押せるようにする。 */
+  display: inline-block;
+  padding-block: 12px;
+  margin-inline: 4px;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.wide {
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+/* 確認画面 */
+.confirmCard,
+.privateCard,
+.statusCard,
+.deliveryCard {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: white;
+}
+
+.confirmCard,
+.deliveryCard {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--yellow);
+}
+
+.privateCard,
+.statusCard {
+  border: 1px solid var(--line);
+}
+
+.confirmCard h2,
+.privateCard h2 {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.confirmCard dl,
+.privateCard dl {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.confirmCard dl > div,
+.privateCard dl > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.confirmCard dt,
+.privateCard dt {
+  color: var(--muted);
+}
+
+.confirmCard dd,
+.privateCard dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.confirmBody {
+  white-space: pre-wrap;
+}
+
+.confirmNote {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.warning {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--pink);
+  border-radius: 12px;
+  background: var(--pink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.turnstile {
+  margin-top: 14px;
+}
+
+/* 完了画面 */
+.doneMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 24px 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.doneLead {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.deliveryLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.deliveryDate {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.deliveryText {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.doneNotes {
+  margin-top: 16px;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+/* 受け付けていない候補者 */
+.statusCard {
+  margin-bottom: 18px;
+}
+
+.statusLabel {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 750;
+  background: var(--paper);
+}
+
+.statusLabel + .statusText {
+  margin-top: 10px;
+}
+
+.statusText {
+  font-size: 15px;
+  line-height: 2;
+}
+
+.statusNote {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+@media (max-width: 680px) {
+  .title {
+    font-size: 26px;
+  }
+}

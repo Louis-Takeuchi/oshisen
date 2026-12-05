@@ -415,3 +415,23 @@
     padding: 16px;
   }
 }
+
+/* 候補者ページ末尾のメッセージ案内（全候補者で同じ形） */
+.messageCard {
+  margin-top: 36px;
+  padding: 20px 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--yellow-soft);
+}
+
+.messageCard h2 {
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+
+.messageCard p {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  line-height: 1.9;
+}

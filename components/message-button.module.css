@@ -1,0 +1,31 @@
+/* 全候補者で同じ見た目。タップできる範囲は縦横44px以上。 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.button:hover {
+  background: var(--yellow-soft);
+  text-decoration: none;
+}
+
+.wide {
+  width: 100%;
+}
+
+.icon {
+  flex-shrink: 0;
+}

@@ -80,7 +80,11 @@ export function Results({ urlLevel }: { urlLevel?: string | null }) {
               あなた：{userAnswerLabel(state.answers[question.id]?.answer)}
             </p>
             <QuestionExplainer questionId={question.id} level={level} />
-            <QuestionCandidateAnswers question={question} headingLevel="h3" />
+            <QuestionCandidateAnswers
+              question={question}
+              headingLevel="h3"
+              messageSource="results"
+            />
             <Link href={questionPath(question)} className="inline-link">
               この質問のページで見る →
             </Link>

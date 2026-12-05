@@ -15,6 +15,7 @@ import {
   isDemoData,
 } from "../lib/candidates2026.ts";
 import { publicPagePaths } from "../lib/seo.ts";
+import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 const { default: worker } = await import("../dist/server/index.js");
 async function render(path) {
   return worker.fetch(
@@ -549,4 +550,49 @@ test("official social and contact links render on Sites with no obsolete closed-
   assert.match(about, /メールアプリが開かない場合/);
   const home = await (await render("/")).text();
   assert.match(home, /@オシセン公式チャンネル/);
+});
+
+test("candidate message feature stays hidden until reception is opened", async () => {
+  const candidate = candidates2026[0];
+  if (!candidate) return;
+  const form = await render(`/candidates/${candidate.id}/message?from=profile`);
+  const rules = await render("/message-rules");
+  const profile = await (await render(`/candidates/${candidate.id}`)).text();
+  const privacy = await (await render("/privacy")).text();
+  const post = await worker.fetch(
+    new Request("http://localhost/api/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        candidateId: candidate.id,
+        body: "公開前に送ってみるテストのメッセージです。",
+        agree: true,
+      }),
+    }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+  // 管理者を登録していない環境では、管理画面そのものを出さない。
+  assert.equal((await render("/admin/messages")).status, 404);
+  assert.equal((await render("/admin/messages/login")).status, 404);
+  if (!isMessageReceptionOpen) {
+    assert.equal(form.status, 404);
+    assert.equal(rules.status, 404);
+    assert.equal(post.status, 404);
+    assert.doesNotMatch(profile, /メッセージを送る/);
+    assert.doesNotMatch(privacy, /id="messages"/);
+    return;
+  }
+  // 受付を始めたあと：全候補者のページに同じボタンが出て、フォームは検索に載せない。
+  assert.equal(form.status, 200);
+  assert.equal(rules.status, 200);
+  assert.match(privacy, /id="messages"/);
+  for (const entry of candidates2026) {
+    const html = await (await render(`/candidates/${entry.id}`)).text();
+    assert.ok(
+      html.includes(`href="/candidates/${entry.id}/message?from=profile"`),
+      entry.id,
+    );
+  }
+  assert.match(await form.text(), /<meta name="robots" content="noindex, follow"/);
 });

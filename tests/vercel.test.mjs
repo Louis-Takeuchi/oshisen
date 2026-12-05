@@ -13,6 +13,8 @@ import {
   isDemoData,
 } from "../lib/candidates2026.ts";
 import { registerSeoHttpTests } from "./seo-http.test.mjs";
+import { isMessageReceptionOpen } from "../lib/messages/config.ts";
+import { candidates2026 } from "../lib/candidates2026.ts";
 
 let server;
 let origin;
@@ -489,6 +491,48 @@ test("official links open safely and contact details remain usable without email
   const about = await (await fetch(`${origin}/about`)).text();
   assert.match(about, /id="contact"/);
   assert.match(about, /アドレスをコピー/);
+});
+
+test("candidate message feature stays hidden until reception is opened", async () => {
+  const candidate = candidates2026[0];
+  if (!candidate) return;
+  const status = async (path, init) => (await fetch(`${origin}${path}`, init)).status;
+  const post = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      candidateId: candidate.id,
+      body: "公開前に送ってみるテストのメッセージです。",
+      agree: true,
+    }),
+  };
+  // 管理者を登録していない環境では、管理画面そのものを出さない。
+  if (!process.env.MESSAGE_ADMINS) {
+    assert.equal(await status("/admin/messages"), 404);
+    assert.equal(await status("/admin/messages/login"), 404);
+  }
+  const profile = await (await fetch(`${origin}/candidates/${candidate.id}`)).text();
+  if (!isMessageReceptionOpen) {
+    assert.equal(await status(`/candidates/${candidate.id}/message`), 404);
+    assert.equal(await status("/message-rules"), 404);
+    assert.equal(await status("/messages/stop"), 404);
+    assert.equal(await status("/api/messages", post), 404);
+    assert.equal(await status("/api/messages/click", post), 404);
+    // 配信の呼び出しは、受付を始めるまで何もしない。
+    const cron = await fetch(`${origin}/api/cron/messages`);
+    assert.deepEqual(await cron.json(), { status: "closed" });
+    assert.doesNotMatch(profile, /メッセージを送る/);
+    return;
+  }
+  assert.equal(await status(`/candidates/${candidate.id}/message`), 200);
+  assert.equal(await status("/message-rules"), 200);
+  assert.equal(await status("/api/cron/messages"), 401);
+  assert.ok(
+    profile.includes(`href="/candidates/${candidate.id}/message?from=profile"`),
+  );
+  // 本番で保存先が未設定なら、送信は受け付けない（保存せずに断る）。
+  if (!process.env.MESSAGE_DATABASE_URL && !process.env.POSTGRES_URL && !process.env.DATABASE_URL)
+    assert.equal(await status("/api/messages", post), 503);
 });
 
 registerSeoHttpTests({ getOrigin: () => origin, startServer });

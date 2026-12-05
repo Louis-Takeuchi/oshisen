@@ -3,6 +3,7 @@ import { pageMetadata } from "../../lib/seo";
 import { contactEmail, contactMailto } from "../../lib/site-contact";
 import publicationRules from "../../lib/publication-rules.json";
 import styles from "./neutrality.module.css";
+import { isMessageReceptionOpen } from "../../lib/messages/config";
 
 export const metadata = pageMetadata("/neutrality", {
   title: "中立性ポリシー",
@@ -305,6 +306,16 @@ export default function NeutralityPage() {
         <p>
           掲載順位、一致度、紹介機会、編集上の評価は、それぞれの公開基準によって決定します。取材への協力や運営との個人的な関係によって扱いに偏りが生じないよう、公開した共通基準に沿って判断します。
         </p>
+        {isMessageReceptionOpen && (
+          <>
+            <h3 id="messages">候補者へのメッセージについて（2026年12月追記）</h3>
+            <p>
+              候補者へメッセージを送るボタンは、回答の有無や受け取りへの同意にかかわらず、全候補者に同じ文言・同じ見た目で表示します。メッセージを届けるのは選挙期間が終わったあとで、全候補者に同じ日にまとめて送ります。候補者ごとの受信件数は公開せず、表示順や紹介機会の判断に使いません。メッセージを届けるかどうかは
+              <Link href="/message-rules">送信ルール</Link>
+              だけで判断し、候補者への賛成・反対などの意見の中身では選びません。
+            </p>
+          </>
+        )}
       </section>
       <section
         className="document-section"

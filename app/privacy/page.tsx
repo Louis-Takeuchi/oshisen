@@ -3,6 +3,12 @@ import Link from "next/link";
 import { PrivacyControls } from "../../components/privacy-controls";
 import { VisitorAnalyticsControls } from "../../components/visitor-analytics-controls";
 import { contactEmail, contactMailto } from "../../lib/site-contact";
+import {
+  DELIVERED_RETENTION_DAYS,
+  REPLY_FORWARD_DAYS,
+  UNDELIVERED_RETENTION_DAYS,
+  isMessageReceptionOpen,
+} from "../../lib/messages/config";
 
 export const metadata = pageMetadata("/privacy", {
   title: "プライバシーとデータの扱い",
@@ -152,6 +158,74 @@ export default function PrivacyPage() {
         </p>
         <PrivacyControls />
       </section>
+
+      {isMessageReceptionOpen && (
+        <section className="document-section" id="messages">
+          <h2>候補者へのメッセージ</h2>
+          <p>
+            候補者宛てのメッセージを送信フォームから送った場合に限り、入力した内容をオシセンのサーバーに保存します。政策の質問への回答・照合の内容・保存した候補・閲覧の履歴は、メッセージに添付せず、サーバーにも送りません。
+          </p>
+          <dl>
+            <div>
+              <dt>取り扱う項目</dt>
+              <dd>
+                宛先の候補者、テーマ、本文、呼び名、年代、住まい（選挙区内かどうかなどの区分）、メールアドレス（書いた場合のみ）、受付日時、事務局が付けるメッセージ番号、どのボタンから送ったか（結果画面／候補者ページ）。連続した送信を防ぐため、接続元のIPアドレスを元に戻せない形（ハッシュ）に変えたものを保存します。IPアドレスそのものは保存しません。
+              </dd>
+            </div>
+            <div>
+              <dt>利用目的</dt>
+              <dd>
+                送信ルールに沿った内容の確認、候補者への配信、届けない場合の理由区分のお知らせ、候補者からの返信の転送、連続送信や自動送信の防止。本文は、オシセンの事務局（運営の成人の責任者）が読みます。
+              </dd>
+            </div>
+            <div>
+              <dt>候補者に渡す項目</dt>
+              <dd>
+                メッセージ番号、受付日時、テーマ、呼び名（空欄なら「匿名」）、年代、選挙区（住まいがこの選挙区内かどうかの区分）、本文。届け先は、候補者本人が登録した連絡先（本人または陣営のメールアドレス）です。選挙期間が終わったあと（2026年12月14日以降）に、候補者ごとに1通のメールにまとめて送ります。個人情報と思われる部分は、事務局が伏せて届けることがあります。
+              </dd>
+            </div>
+            <div>
+              <dt>候補者に渡さない項目</dt>
+              <dd>
+                メールアドレス、IPアドレスに由来する情報、政策の質問への回答。メールアドレスは暗号化して保存し、届けない場合のお知らせと、候補者からの返信の転送だけに使います。
+              </dd>
+            </div>
+            <div>
+              <dt>候補者からの返信</dt>
+              <dd>
+                候補者からの返信は事務局が受け取ります。一括送信から
+                {REPLY_FORWARD_DAYS}
+                日以内に事務局へ届いたものだけ、成人の責任者がメッセージ番号で宛先を確かめ、メールアドレスを書いた人へ、本文を書き換えずに転送します。メールアドレスを書いていない人には転送できません。
+              </dd>
+            </div>
+            <div>
+              <dt>保存期間</dt>
+              <dd>
+                配信したメッセージは、配信から{DELIVERED_RETENTION_DAYS}
+                日で本文と送信者の情報を消し、候補者ごと・日ごとの件数だけを残します。届けなかったメッセージは
+                {UNDELIVERED_RETENTION_DAYS}
+                日で消します。脅迫など、身の安全にかかわる内容は、成人の責任者の判断で記録を保全することがあります。
+              </dd>
+            </div>
+            <div>
+              <dt>件数の扱い</dt>
+              <dd>
+                ボタンが押された数、送信数、確認済みの数を、運営の内部でだけ数えます。質問への回答とは結びつけません。候補者ごとの件数は公開しません。
+              </dd>
+            </div>
+          </dl>
+          <p>
+            送信フォームでは、自動送信を防ぐための確認（Cloudflare
+            Turnstile）を使う場合があります。その際は、確認のために接続の情報がCloudflareに送られます。配信メールの送信には、外部のメール送信サービスを使います。
+          </p>
+          <p>
+            送ったメッセージの削除を希望する場合は、下記の問い合わせ先へ、送った日時と宛先の候補者をお知らせください。配信前であれば配信を止め、配信後は運営の保存分を削除します。
+          </p>
+          <Link href="/message-rules" className="text-link">
+            メッセージ送信ルール →
+          </Link>
+        </section>
+      )}
 
       <section className="document-section">
         <h2>外部サイトのデータ取り扱い</h2>

@@ -193,3 +193,18 @@
   box-shadow: 0 0 0 3px var(--pink);
   display: inline-block;
 }
+
+/* メッセージのボタン：行の下段に右寄せ（375px幅でも収まる）。 */
+.rowAction {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.messageNote {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}

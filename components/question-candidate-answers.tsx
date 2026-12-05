@@ -16,6 +16,9 @@ import {
 } from "../lib/candidates2026.ts";
 import { useQuestionSession } from "./question-session";
 import { ScaleSevenDots } from "./scale-seven";
+import { MessageButton } from "./message-button";
+import { isMessageReceptionOpen } from "../lib/messages/config.ts";
+import type { MessageSource } from "../lib/messages/fields.ts";
 import styles from "./question-candidate-answers.module.css";
 
 export const PRE_ANNOUNCEMENT_ROW_NOTICE =
@@ -32,14 +35,18 @@ export function truncateReason(text: string, limit = 80): string {
  * 質問ごとに候補者の回答を届出順で1行ずつ並べる（P3-3）。
  * 告示前（公開候補者0人）は案内の枠だけを出す。
  * 非回答は丸を出さず文言で表示し、行は消さない。並べ替え機能は作らない。
+ * messageSource を渡した画面（結果画面）では、全候補者の行に同じメッセージのボタンを出す。
  */
 export function QuestionCandidateAnswers({
   question,
   headingLevel = "h2",
+  messageSource,
 }: {
   question: SentQuestion;
   headingLevel?: "h2" | "h3";
+  messageSource?: MessageSource;
 }) {
+  const showMessageButtons = Boolean(messageSource) && isMessageReceptionOpen;
   const { state } = useQuestionSession();
   const [selected, setSelected] = useState<District | null>(null);
   const defaultDistrict: District =
@@ -147,6 +154,16 @@ export function QuestionCandidateAnswers({
                     {reason}
                   </div>
                 )}
+                {showMessageButtons && messageSource && (
+                  // 回答の有無・内容にかかわらず、全員の行に同じ文言・色・大きさで出す。
+                  <div className={styles.rowAction}>
+                    <MessageButton
+                      candidate={candidate}
+                      source={messageSource}
+                      questionId={question.id}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}
@@ -156,6 +173,11 @@ export function QuestionCandidateAnswers({
         <p className={styles.legend}>
           <span className={styles.legendUser} aria-hidden="true" />
           あなたの回答の位置
+        </p>
+      )}
+      {showMessageButtons && list.length > 0 && (
+        <p className={styles.messageNote}>
+          メッセージのボタンは、回答の有無にかかわらず全員に同じ形で出ます。
         </p>
       )}
     </section>

@@ -26,6 +26,7 @@
 | `/talk`                                | インタビュー動画「オシセン！トーク」。告示後は届出順の動画一覧        |
 | `/candidates`・`/candidates/[id]`      | 候補者一覧・候補者ページ。12/4の届出確認後に一斉公開                  |
 | `/compare`・`/saved`                   | 同一選挙区の2人比較、気になる候補のブラウザ内保存                     |
+| `/candidates/[id]/message`・`/message-rules` | 候補者へのメッセージ送信フォームと送信ルール。**未公開**（[設定と運用](docs/messages.md)） |
 | `/interests`                           | 最大3つの質問と知りたい情報の種類から、見る場所を選ぶ                 |
 | `/stories`                             | 共通インタビュー6問と1分間フラッシュ（共通11問）の案内                |
 | `/research`                            | 取材ガイド・研究の準備、手元の情報ブロックの表示確認                  |
@@ -55,7 +56,7 @@
 3. Framework Presetは **Next.js**、Node.js Versionは **24.x** を選ぶ。
 4. Build Commandは `npm run build:vercel`、Install Commandは `npm ci`。`vercel.json` に設定済みです。
 5. Output Directoryは **Next.jsの既定値のまま**。`dist` や `public` に変更しない。
-6. Deployする。追加のAPIキー・DB・環境変数は不要です。
+6. Deployする。追加のAPIキー・DB・環境変数は不要です（候補者へのメッセージ送信機能を公開するときだけ、[docs/messages.md](docs/messages.md) の保存先と環境変数が必要です）。
 
 独自ドメインが決まったら、必要に応じて環境変数 `SITE_URL=https://公開ドメイン` をProductionだけに設定して再デプロイします。
 未設定時の正規URL・共有画像・サイトマップは `https://www.oshisen.com` を使います。Preview URLを正規URLにはせず、Vercel Previewはnoindexを維持します。設定例は `.env.example` にあります。

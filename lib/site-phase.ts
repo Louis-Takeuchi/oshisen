@@ -15,6 +15,8 @@ export const ARCHIVE_BANNER_TEXT =
 /** アーカイブ表示を出す対象（候補者情報・動画・回答のページ）。 */
 export function showsArchiveBanner(pathname: string): boolean {
   if (sitePhase !== "archive") return false;
+  // メッセージの送信フォームは選挙時点の記録ではないため、アーカイブ表示を出さない。
+  if (/^\/candidates\/[^/]+\/message$/.test(pathname)) return false;
   return (
     pathname === "/talk" ||
     pathname === "/compare" ||

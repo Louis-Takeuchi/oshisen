@@ -13,6 +13,8 @@ import titleStyles from "./home-title.module.css";
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const compact = pathname === "/questions";
+  // メッセージの送信フォームでは、入力の途中で別の導線へ誘わない（ロゴとメニューだけ）。
+  const messageForm = /^\/candidates\/[^/]+\/message$/.test(pathname);
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuOpen = menuPath === pathname;
   const closeMenu = () => setMenuPath(null);
@@ -94,18 +96,22 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 >
                   オシセンについて
                 </Link>
-                <Link href="/diagnosis" className="button primary small">
-                  質問に答える →
-                </Link>
+                {!messageForm && (
+                  <Link href="/diagnosis" className="button primary small">
+                    質問に答える →
+                  </Link>
+                )}
               </nav>
               <div className="mobile-navigation">
-                <Link
-                  className="button primary small"
-                  href="/diagnosis"
-                  onClick={closeMenu}
-                >
-                  質問に答える →
-                </Link>
+                {!messageForm && (
+                  <Link
+                    className="button primary small"
+                    href="/diagnosis"
+                    onClick={closeMenu}
+                  >
+                    質問に答える →
+                  </Link>
+                )}
                 <button
                   ref={menuButton}
                   type="button"

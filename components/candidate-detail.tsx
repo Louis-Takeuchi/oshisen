@@ -22,6 +22,9 @@ import { CandidateSaveButton } from "./candidate-actions";
 import { ScaleSevenDots } from "./scale-seven";
 import { trackSiteEvent } from "../lib/site-events";
 import { withYouTubeUtm } from "../lib/talk-links";
+import { MessageButton } from "./message-button";
+import { isMessageReceptionOpen } from "../lib/messages/config.ts";
+import { sitePhase } from "../lib/site-phase.ts";
 import styles from "./candidates2026.module.css";
 
 const officialLinkLabels = [
@@ -74,6 +77,7 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
           </span>
           <div className={styles.cardButtons}>
             <CandidateSaveButton candidate={candidate} />
+            <MessageButton candidate={candidate} source="profile" />
           </div>
         </div>
       </section>
@@ -243,6 +247,20 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {isMessageReceptionOpen && (
+        // 回答と動画を見終わった位置。全候補者のページに同じ文言・同じ形で出す。
+        <section className={styles.messageCard} aria-labelledby="message-title">
+          <h2 id="message-title">この人に伝えたいことはありますか？</h2>
+          <p>
+            政策への意見や、対談動画の感想を送れます。オシセンの運営が確認してから、
+            {sitePhase === "archive"
+              ? "本人へ届けます。"
+              : "選挙が終わったあと（12月14日以降）に本人へ届けます。"}
+          </p>
+          <MessageButton candidate={candidate} source="profile" wide />
         </section>
       )}
 

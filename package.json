@@ -23,6 +23,8 @@
     "data:fixtures": "node scripts/import-sheet-data.mjs --fixtures",
     "photo:import": "node scripts/import-candidate-photo.mjs",
     "share-images:generate": "node scripts/generate-share-images.mjs",
+    "messages:migrate": "node scripts/messages-migrate.mjs",
+    "messages:admin": "node scripts/messages-admin.mjs",
     "test": "node --test tests/*.test.ts && node --test tests/routes.test.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
@@ -32,6 +34,7 @@
     "@vercel/analytics": "2.0.1",
     "drizzle-orm": "0.45.2",
     "next": "16.3.5",
+    "postgres": "3.4.7",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
