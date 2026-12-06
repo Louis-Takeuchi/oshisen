@@ -50,10 +50,15 @@ async function connect(url: string): Promise<MessageStore> {
     connect_timeout: 10,
     onnotice: () => {},
   });
-  const run: SqlRunner = (text, params) =>
-    sql.unsafe(text, params as never[]) as unknown as Promise<
-      Record<string, unknown>[]
-    >;
+  // Transaction pooler では、同じ接続へ次のSQLを先送りしない。
+  const run: SqlRunner = async (text, params) => {
+    const connection = await sql.reserve();
+    try {
+      return await connection.unsafe<Record<string, unknown>[]>(text, params as never[]);
+    } finally {
+      connection.release();
+    }
+  };
   return new PostgresMessageStore(run);
 }
 
