@@ -5,6 +5,11 @@ import { TeamSection } from "@/components/about/team-section";
 import { OfficialContacts } from "@/components/site/official-contacts";
 import { contactEmail, contactMailto } from "@/lib/site-contact";
 import { teamMembers } from "@/lib/team";
+import {
+  operationsStatement,
+  responsibleAdult,
+  responsibleAdultDuties,
+} from "@/lib/operations";
 import { projectLabel } from "@/lib/project";
 import publicationRules from "@/lib/publication-rules.json";
 import styles from "./about.module.css";
@@ -12,7 +17,7 @@ import styles from "./about.module.css";
 export const metadata = pageMetadata("/about", {
   title: "オシセンとは｜2026年茨城県議選での実証プロジェクト",
   description:
-    "オシセンが目指すこと、代表のRyo（大屋諒）と共同代表のLouis（竹内琉瑛）、2026年茨城県議選・つくば市選挙区・土浦市選挙区で準備する実証プロジェクトを紹介します。",
+    "オシセンが目指すこと、運営体制と責任（運営責任者・代表・共同代表）、問い合わせ先、2026年茨城県議選・つくば市選挙区・土浦市選挙区での実証プロジェクトを紹介します。",
   index: true,
 });
 
@@ -38,7 +43,7 @@ export default function AboutPage() {
           サービスの目的 <span aria-hidden="true">↓</span>
         </a>
         <a href="#operations">
-          運営情報 <span aria-hidden="true">↓</span>
+          運営体制と責任 <span aria-hidden="true">↓</span>
         </a>
         <a href="#publication-rules">
           候補者向け掲載規約 <span aria-hidden="true">↓</span>
@@ -156,11 +161,21 @@ export default function AboutPage() {
       </section>
 
       <section className="document-section" id="operations">
-        <h2>運営情報</h2>
+        <h2>運営体制と責任</h2>
+        <p>{operationsStatement}</p>
         <dl>
           <div>
             <dt>プロジェクト</dt>
             <dd>オシセン / Phase 0</dd>
+          </div>
+          <div>
+            <dt>{responsibleAdult.title}</dt>
+            <dd>
+              {responsibleAdult.name}
+              <span className={styles.operationRoles}>
+                担当：{responsibleAdultDuties}
+              </span>
+            </dd>
           </div>
           {teamMembers.map((member) => (
             <div key={member.id}>
@@ -178,7 +193,21 @@ export default function AboutPage() {
           ))}
           <div>
             <dt>法人・団体の情報</dt>
-            <dd>法人・団体としての名称等は未掲載です。</dd>
+            <dd>
+              法人格はありません。運営責任者の{responsibleAdult.name}
+              が、個人として責任を負います。
+            </dd>
+          </div>
+          <div>
+            <dt>運営の費用</dt>
+            <dd>
+              運営メンバーの自己資金でまかなっています。寄付・協賛・広告は受けていません。
+              <span className={styles.operationRoles}>
+                <Link href="/neutrality#section-11" className="text-link">
+                  運営の独立性と資金の扱い（中立性ポリシー） →
+                </Link>
+              </span>
+            </dd>
           </div>
           <div>
             <dt>問い合わせ・訂正窓口</dt>
@@ -189,6 +218,31 @@ export default function AboutPage() {
               <span className={styles.operationRoles}>
                 メールでお問い合わせを受け付けています。
               </span>
+            </dd>
+          </div>
+        </dl>
+        <p>
+          掲載する内容、公開と停止、訂正や異議への対応は、運営責任者が最終的に確認・判断します。お問い合わせや訂正のご連絡は、上の窓口で受け付け、運営責任者も確認します。
+        </p>
+        <h3>運営についてのQ&amp;A</h3>
+        <dl className={styles.operationsQa}>
+          <div>
+            <dt>だれが運営していますか。</dt>
+            <dd>
+              高校生が中心となって企画・制作しています。掲載内容の最終確認、公開・停止の判断、訂正・異議への対応は、成人の運営責任者（
+              {responsibleAdult.name}）が行います。
+            </dd>
+          </div>
+          <div>
+            <dt>運営のお金は、だれが出していますか。</dt>
+            <dd>
+              運営メンバーの自己資金です。候補者・政党・企業などからの寄付・協賛・広告は受けていません。
+            </dd>
+          </div>
+          <div>
+            <dt>候補者の並び順は、どう決めていますか。</dt>
+            <dd>
+              どの画面でも、選挙区ごとの立候補届出順です。回答の近さ、閲覧数、人気などで並べ替えることはしません。
             </dd>
           </div>
         </dl>

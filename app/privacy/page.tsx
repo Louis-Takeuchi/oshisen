@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PrivacyControls } from "@/components/privacy/privacy-controls";
 import { VisitorAnalyticsControls } from "@/components/privacy/visitor-analytics-controls";
 import { contactEmail, contactMailto } from "@/lib/site-contact";
+import { responsibleAdult } from "@/lib/operations";
 import {
   DELIVERED_RETENTION_DAYS,
   REPLY_FORWARD_DAYS,
@@ -256,7 +257,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           運営メンバーは、代表のRyo（大屋諒）と共同代表のLouis（竹内琉瑛）です。
-          法人・団体としての正式な運営主体、個人情報の管理責任者の案内は準備中です。
+          オシセンに法人格はなく、運営責任者（成人）の{responsibleAdult.name}
+          が、個人として、個人情報の取り扱いを含む運営の責任を負います。
           プライバシーやデータの扱いに関するお問い合わせは、以下のメールアドレスにお送りください。
         </p>
         <p>

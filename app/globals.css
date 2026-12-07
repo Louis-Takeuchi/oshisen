@@ -364,6 +364,29 @@ img {
   display: inline-flex;
   align-items: center;
 }
+.footer-operations {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-block: 18px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.footer-operations p + p {
+  margin-top: 4px;
+}
+.footer-operations-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+.footer-operations a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .footer-bottom {
   display: flex;
   justify-content: space-between;

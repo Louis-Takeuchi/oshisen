@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { contactEmail, contactMailto } from "@/lib/site-contact";
+import { responsibleAdult } from "@/lib/operations";
 import publicationRules from "@/lib/publication-rules.json";
 import styles from "./neutrality.module.css";
 import { isMessageReceptionOpen } from "@/lib/messages/config";
@@ -403,6 +404,12 @@ export default function NeutralityPage() {
         </p>
         <p>
           運営主体、運営責任者、連絡先を公開し、運営の判断に影響し得る政治団体等との関係について説明します。
+        </p>
+        <p>
+          運営責任者（成人）は{responsibleAdult.name}
+          です。掲載内容の最終確認、公開・停止の判断、訂正・異議への対応を担当します。運営体制と連絡先は、
+          <Link href="/about#operations">オシセンについて（運営体制と責任）</Link>
+          に掲載しています。
         </p>
         <p>
           運営メンバー個人の政治的な意見や活動と、本サービスの編集判断を区別します。特定の政治家や団体との雇用、報酬、政治活動、親族関係など、判断に影響し得る関係がある場合は、その関係を運営内で申告し、当該判断を別の担当者が確認する体制を確保します。サービスの独立性に関わる関係は、必要な範囲で公表します。

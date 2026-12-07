@@ -27,6 +27,11 @@ import {
 } from "../lib/public-records.ts";
 import { publicPagePaths } from "../lib/seo.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
+import {
+  operationsStatement,
+  responsibleAdult,
+  responsibleAdultDuties,
+} from "../lib/operations.ts";
 const { default: worker } = await import("../dist/server/index.js");
 async function render(path) {
   return worker.fetch(
@@ -656,6 +661,53 @@ test("official social and contact links render on Sites with no obsolete closed-
   assert.match(about, /メールアプリが開かない場合/);
   const home = await (await render("/")).text();
   assert.match(home, /@オシセン公式チャンネル/);
+});
+
+test("every page names the responsible adult and the contact, and the policy pages match", async () => {
+  const text = (html) =>
+    html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<!-- -->/g, "")
+      .replace(/<[^>]+>/g, "");
+  // 質問に答える画面（/questions）だけはフッターがない。
+  for (const path of [
+    "/",
+    "/candidates",
+    `/candidates/${candidates2026[0]?.id ?? "none"}`,
+    "/ibaraki-2026/tsukuba",
+    "/q/p01",
+    "/talk",
+    "/about",
+    "/neutrality",
+    "/privacy",
+    "/sources",
+  ]) {
+    if (path.endsWith("/none")) continue;
+    const html = await (await render(path)).text();
+    const footer = text(html.slice(html.indexOf('class="site-footer"')));
+    assert.ok(footer.includes(operationsStatement), `${path}: statement`);
+    assert.ok(
+      footer.includes(`運営責任者：${responsibleAdult.name}`),
+      `${path}: responsible adult`,
+    );
+    assert.ok(footer.includes("info@oshisen.com"), `${path}: contact`);
+    // 責任の所在だけを書く。成人がいることで適法になる、とは書かない。
+    assert.doesNotMatch(
+      text(html),
+      /法的に問題(?:は)?(?:ありません|ない)|適法です|違法ではありません/,
+      path,
+    );
+  }
+  const about = text(await (await render("/about")).text());
+  assert.ok(about.includes(responsibleAdult.title), "about: title");
+  assert.ok(about.includes(`担当：${responsibleAdultDuties}`), "about: duties");
+  assert.match(about, /法人格はありません/);
+  assert.doesNotMatch(about, /名称等は未掲載/);
+  const neutrality = text(await (await render("/neutrality")).text());
+  assert.ok(neutrality.includes(`運営責任者（成人）は${responsibleAdult.name}`));
+  const privacy = text(await (await render("/privacy")).text());
+  assert.ok(privacy.includes(responsibleAdult.name));
+  assert.doesNotMatch(privacy, /管理責任者の案内は準備中/);
 });
 
 test("candidate message feature stays hidden until reception is opened", async () => {

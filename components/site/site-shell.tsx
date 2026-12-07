@@ -8,6 +8,8 @@ import { OfficialContacts } from "./official-contacts";
 import { ArchiveBanner } from "./archive-banner";
 import { DemoDataBanner } from "./demo-data-banner";
 import { projectLabel } from "@/lib/project";
+import { operationsStatement, responsibleAdult } from "@/lib/operations";
+import { contactEmail, contactMailto } from "@/lib/site-contact";
 import publicationRules from "@/lib/publication-rules.json";
 import titleStyles from "@/components/home/home-title.module.css";
 export function SiteShell({ children }: { children: React.ReactNode }) {
@@ -264,6 +266,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </nav>
             </div>
             <OfficialContacts compact />
+            <div className="footer-operations">
+              <p>{operationsStatement}</p>
+              <p className="footer-operations-items">
+                <span>運営責任者：{responsibleAdult.name}</span>
+                <span>
+                  お問い合わせ・訂正：
+                  <a href={contactMailto}>{contactEmail}</a>
+                </span>
+                <Link href="/about#operations">運営体制と責任 →</Link>
+              </p>
+            </div>
             <div className="footer-bottom">
               <p>{projectLabel} / Phase 0 公開中</p>
               <p>

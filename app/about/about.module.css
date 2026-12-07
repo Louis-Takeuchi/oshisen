@@ -36,6 +36,18 @@ main.page {
   font-size: 14px;
 }
 
+.operationsQa {
+  margin-top: 12px;
+}
+
+.operationsQa dt {
+  font-weight: 700;
+}
+
+.operationsQa dd {
+  margin: 4px 0 0;
+}
+
 .contactSection {
   margin-top: 48px;
   padding: clamp(22px, 4vw, 36px);
