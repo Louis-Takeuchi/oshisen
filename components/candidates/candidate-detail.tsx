@@ -98,6 +98,32 @@ export function CandidateDetail({
             {candidate.participationStatus}
           </span>
           <div className={styles.cardButtons}>
+            {/* 一覧のカードと同じ：本編はYouTubeを別タブで開く。本編がなければページ内の動画欄へ。 */}
+            {mainVideo ? (
+              <a
+                href={withYouTubeUtm(mainVideo.youtubeUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.videoAction}
+                onClick={() =>
+                  trackSiteEvent({
+                    name: "candidate_video_click",
+                    district: candidate.district,
+                  })
+                }
+              >
+                動画を見る ↗
+                <span className="sr-only">
+                  （YouTubeを新しいタブで開きます）
+                </span>
+              </a>
+            ) : videos.length > 0 ? (
+              <a href="#video" className={styles.videoAction}>
+                動画を見る ↓
+              </a>
+            ) : (
+              <span className={styles.noLink}>動画なし</span>
+            )}
             <CandidateSaveButton candidate={candidate} />
             <MessageButton candidate={candidate} source="profile" />
           </div>

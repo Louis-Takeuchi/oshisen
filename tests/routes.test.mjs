@@ -17,6 +17,7 @@ import {
   candidatesInDistrict,
   hasPublishedCandidates,
   isDemoData,
+  mainVideoFor,
 } from "../lib/candidates2026.ts";
 import {
   PREFECTURE_CANDIDATE_INFO_URL,
@@ -285,6 +286,21 @@ test("district hubs list every candidate in filing order, and every candidate pa
     assert.ok(breadcrumbs, `${pathname}: breadcrumbs`);
     assert.equal(breadcrumbs.itemListElement.length, 3, pathname);
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, pathname);
+    // 写真の横のボタン：本編があれば一覧と同じ「動画を見る」、なければ「動画なし」。
+    const hero = html.slice(
+      html.indexOf('aria-label="候補者の基本情報"'),
+      html.indexOf('id="public-info"'),
+    );
+    const video = mainVideoFor(candidate.id);
+    if (video) {
+      assert.match(hero, /動画を見る ↗/, `${pathname}: video button`);
+      assert.ok(
+        hero.includes(video.youtubeUrl.replace(/&/g, "&amp;").split("?")[0]),
+        `${pathname}: video button opens the main video`,
+      );
+    } else {
+      assert.match(hero, /動画なし|動画を見る ↓/, `${pathname}: no main video`);
+    }
   }
 });
 
