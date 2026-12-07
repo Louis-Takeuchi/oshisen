@@ -21,6 +21,17 @@ export interface NewsItem {
 // 公開するお知らせを日付の新しい順に追加します。
 export const newsItems: readonly NewsItem[] = [
   {
+    id: "media-lucky-fm-2026-12-07",
+    date: "2026-12-07",
+    category: "メディア掲載",
+    title: "LuckyFM 茨城放送のニュースで、オシセンが紹介されました",
+    body: "2026年12月7日、LuckyFM 茨城放送のウェブサイトに「「推し」見つける感覚で地方選挙を身近に　高校生開発の選挙情報サイト「オシセン！」」という記事が掲載されました。\n\n記事では、つくば市選挙区・土浦市選挙区の候補者の政策への考え方と対談動画を立候補届出順に掲載していること、すべての候補者に同じ条件でお願いしていることなど、オシセンの取り組みを紹介していただきました。取材してくださった皆さま、ありがとうございました！",
+    link: {
+      href: "https://lucky-ibaraki.com/news_list/872217/",
+      label: "記事を読む（LuckyFM 茨城放送）",
+    },
+  },
+  {
     id: "candidates-published",
     date: "2026-12-04",
     category: "お知らせ",
