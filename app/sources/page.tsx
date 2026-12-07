@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { projectLabel } from "@/lib/project";
+import { publicRecordsCheckedOnLabel } from "@/lib/public-records";
 
 export const metadata = pageMetadata("/sources", {
   title: "情報源・掲載状況",
@@ -40,7 +41,9 @@ export default function SourcesPage() {
           </dd>
           <dt>候補者の公式サイト・SNS・選挙公報</dt>
           <dd>
-            リンクは未登録です。確認した一次情報を、取材内容と区別して掲載する方針です。
+            茨城県選挙管理委員会の「候補者の氏名及び党派別の一覧」と選挙公報へのリンクを、すべての候補者のページに同じ形で載せています（
+            {publicRecordsCheckedOnLabel}
+            確認）。候補者のウェブサイト等は、この一覧に候補者自身が届け出たアドレスを、そのまま掲載しています。届出がない方は「届出なし」と表示します。いずれも、オシセンの質問への本人回答とは分けて表示しています。
           </dd>
           <dt>運営メンバーの写真・プロフィール</dt>
           <dd>

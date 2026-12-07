@@ -144,6 +144,80 @@
   overflow-wrap: anywhere;
 }
 
+.section .candidateList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.section .candidateList > li {
+  min-width: 0;
+  margin: 0;
+}
+
+.candidateLink {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+
+.candidateLink:hover {
+  background: var(--yellow-soft);
+  text-decoration: none;
+}
+
+.candidateOrder {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.candidateText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.candidateName {
+  color: var(--blue);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.candidateKana,
+.candidateMeta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.candidateMeta {
+  grid-column: 2;
+}
+
+.section .sourceNote {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
 .question {
   padding: 28px;
   border: 2px solid var(--ink);
@@ -200,6 +274,10 @@
   .section .themeList {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .section .candidateList {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .themeCard,

@@ -22,6 +22,19 @@ export const districtLabels: Record<District, string> = {
   tsuchiura: "土浦市選挙区",
 };
 
+/** 選挙区ハブ（選挙区ごとの候補者一覧と質問の入口）。 */
+export const electionHubPaths: Record<District, string> = {
+  tsukuba: "/ibaraki-2026/tsukuba",
+  tsuchiura: "/ibaraki-2026/tsuchiura",
+};
+
+/** 選挙区ハブの中の候補者一覧（届出順）の位置。 */
+export const HUB_CANDIDATES_ANCHOR = "candidates";
+
+export function districtCandidatesPath(district: District): string {
+  return `${electionHubPaths[district]}#${HUB_CANDIDATES_ANCHOR}`;
+}
+
 export const scopeLabels: Record<QuestionScope, string> = {
   common: "共通",
   tsukuba: "つくば市",

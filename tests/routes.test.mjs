@@ -5,15 +5,25 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { project, projectLabel } from "../lib/project.ts";
 import {
+  districtCandidatesPath,
+  districts,
+  electionHubPaths,
   sentQuestions,
   questionPath,
 } from "../lib/election2026.ts";
 import {
   DEMO_DATA_BANNER_TEXT,
   candidates2026,
+  candidatesInDistrict,
   hasPublishedCandidates,
   isDemoData,
 } from "../lib/candidates2026.ts";
+import {
+  PREFECTURE_CANDIDATE_INFO_URL,
+  districtPublicDocuments,
+  filedRecordFor,
+  nameWithReading,
+} from "../lib/public-records.ts";
 import { publicPagePaths } from "../lib/seo.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 const { default: worker } = await import("../dist/server/index.js");
@@ -195,6 +205,86 @@ test("question pages serve the sent wording, level switching and the filing-orde
   assert.match(issues, /候補者送付版（2026年10月30日）/);
   for (const question of sentQuestions) {
     assert.ok(issues.includes(`href="${questionPath(question)}"`), question.id);
+  }
+});
+
+test("district hubs list every candidate in filing order, and every candidate page carries the same public sources", async () => {
+  if (isDemoData || !hasPublishedCandidates) {
+    // 架空データのあいだは、検索に載る選挙区ハブに候補者を出さない。
+    for (const district of districts) {
+      const hub = await (await render(electionHubPaths[district])).text();
+      assert.doesNotMatch(hub, /href="\/candidates\//, district);
+    }
+    return;
+  }
+  const escapeHtml = (value) => value.replace(/&/g, "&amp;");
+  for (const district of districts) {
+    const expected = candidatesInDistrict(district);
+    const hub = await (await render(electionHubPaths[district])).text();
+    assert.match(hub, /<section\b[^>]*id="candidates"/, district);
+    assert.deepEqual(
+      [...hub.matchAll(/href="\/candidates\/([a-z]+-\d+)"/g)].map(
+        ([, id]) => id,
+      ),
+      expected.map((candidate) => candidate.id),
+      `${district}: everyone, once, in filing order`,
+    );
+    assert.match(
+      hub,
+      new RegExp(`届出順・(?:<!-- -->)?${expected.length}(?:<!-- -->)?人`),
+      district,
+    );
+    assert.match(hub, /<title>[^<]*候補者一覧（届出順）/, district);
+    for (const url of Object.values(districtPublicDocuments[district])) {
+      assert.ok(hub.includes(`href="${url}"`), `${district}: ${url}`);
+    }
+  }
+  for (const candidate of candidates2026) {
+    const pathname = `/candidates/${candidate.id}`;
+    const html = await (await render(pathname)).text();
+    const documents = districtPublicDocuments[candidate.district];
+    for (const url of [
+      documents.gazetteUrl,
+      documents.candidateListUrl,
+      PREFECTURE_CANDIDATE_INFO_URL,
+    ]) {
+      assert.ok(html.includes(`href="${url}"`), `${pathname}: ${url}`);
+    }
+    assert.ok(
+      html.includes(`href="${districtCandidatesPath(candidate.district)}"`),
+      `${pathname}: link to the district's candidate list`,
+    );
+    const record = filedRecordFor(candidate);
+    assert.ok(record, pathname);
+    if (record.filedUrl) {
+      assert.ok(
+        html.includes(`href="${escapeHtml(record.filedUrl)}"`),
+        `${pathname}: filed address`,
+      );
+    } else {
+      assert.match(html, /届出なし/, pathname);
+    }
+    assert.ok(
+      html.includes(
+        `<title>${nameWithReading(candidate.name, candidate.nameKana)}｜`,
+      ),
+      `${pathname}: title carries the reading`,
+    );
+    const structured = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+      ),
+    ].map(([, json]) => JSON.parse(json));
+    const profile = structured.find((item) => item["@type"] === "ProfilePage");
+    assert.ok(profile, `${pathname}: ProfilePage`);
+    assert.equal(profile.mainEntity["@type"], "Person", pathname);
+    assert.equal(profile.mainEntity.name, candidate.name, pathname);
+    const breadcrumbs = structured.find(
+      (item) => item["@type"] === "BreadcrumbList",
+    );
+    assert.ok(breadcrumbs, `${pathname}: breadcrumbs`);
+    assert.equal(breadcrumbs.itemListElement.length, 3, pathname);
+    assert.equal([...html.matchAll(/<h1\b/g)].length, 1, pathname);
   }
 });
 

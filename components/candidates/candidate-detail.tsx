@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   backgroundItems,
@@ -11,12 +12,22 @@ import {
   type Candidate2026,
 } from "@/lib/candidates2026.ts";
 import {
+  districtCandidatesPath,
   districtLabels,
   questionPath,
   questionTagLabel,
   questionsForDistrict,
   scaleLabels,
 } from "@/lib/election2026.ts";
+import {
+  PREFECTURE_CANDIDATE_INFO_URL,
+  PUBLIC_RECORDS_SOURCE_NAME,
+  districtPublicDocuments,
+  filedRecordFor,
+  isLinkableFiledUrl,
+  nameWithReading,
+  publicRecordsCheckedOnLabel,
+} from "@/lib/public-records.ts";
 import { CandidatePhoto } from "./candidate-photo";
 import { CandidateSaveButton } from "./candidate-actions";
 import { ScaleSevenDots } from "@/components/questions/scale-seven";
@@ -36,7 +47,16 @@ const officialLinkLabels = [
 ] as const;
 
 /** 候補者ページ（P3-2）。全員同じ構成・同じ並び順。 */
-export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
+export function CandidateDetail({
+  candidate,
+  breadcrumbs,
+}: {
+  candidate: Candidate2026;
+  breadcrumbs?: ReactNode;
+}) {
+  const districtLabel = districtLabels[candidate.district];
+  const documents = districtPublicDocuments[candidate.district];
+  const filedRecord = filedRecordFor(candidate);
   const questions = questionsForDistrict(candidate.district);
   const videos = orderedVideosFor(candidate.id);
   const mainVideo = videos.find((video) => videoTypeLabel(video.videoType) === "本編");
@@ -48,9 +68,11 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
   }
   return (
     <main id="main" className="container detail-page">
-      <Link href="/candidates" className="quiet-link">
-        ← 候補者一覧
-      </Link>
+      {breadcrumbs ?? (
+        <Link href="/candidates" className="quiet-link">
+          ← 候補者一覧
+        </Link>
+      )}
       <section className={styles.detailHero} aria-label="候補者の基本情報">
         <span
           className={styles.filingBadge}
@@ -70,7 +92,7 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
             </span>
             <span>{candidate.partyLabel || "党派：確認中"}</span>
             <span>{candidate.incumbency}</span>
-            <span>{districtLabels[candidate.district]}</span>
+            <span>{districtLabel}</span>
           </p>
           <span className={styles.statusLabel}>
             {candidate.participationStatus}
@@ -80,6 +102,130 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
             <MessageButton candidate={candidate} source="profile" />
           </div>
         </div>
+      </section>
+
+      <nav className={styles.pageNav} aria-label="このページの内容">
+        <a href="#public-info">公開情報</a>
+        <a href="#policy">政策の回答</a>
+        <a href="#background">経験と背景</a>
+        <a href="#video">動画</a>
+        <Link href={districtCandidatesPath(candidate.district)}>
+          {districtLabel}の候補者一覧 →
+        </Link>
+      </nav>
+
+      {/* 全候補者に同じ項目・同じ出典で出す。回答や動画がない候補者のページも、ここから公的な情報へ進める。 */}
+      <section className={styles.publicInfo} id="public-info">
+        <p className="eyebrow">公開情報</p>
+        <h2>選挙管理委員会の公開情報</h2>
+        <p>
+          {PUBLIC_RECORDS_SOURCE_NAME}
+          が公開している資料への案内です。どの候補者のページにも、同じ項目を同じ形で載せています。
+        </p>
+        <dl className={styles.publicFacts}>
+          <div>
+            <dt>届出名</dt>
+            <dd>{nameWithReading(candidate.name, candidate.nameKana)}</dd>
+          </div>
+          {filedRecord?.altNames && filedRecord.altNames.length > 0 && (
+            <div>
+              <dt>ほかの表記</dt>
+              <dd>{filedRecord.altNames.join("、")}</dd>
+            </div>
+          )}
+          <div>
+            <dt>党派</dt>
+            <dd>{candidate.partyLabel || "確認中"}</dd>
+          </div>
+          <div>
+            <dt>選挙区・届出順</dt>
+            <dd>
+              {districtLabel}・{candidate.filingOrder}番
+            </dd>
+          </div>
+          {filedRecord && (
+            <div>
+              <dt>届出のあったウェブサイト等</dt>
+              <dd>
+                {filedRecord.filedUrl &&
+                isLinkableFiledUrl(filedRecord.filedUrl) ? (
+                  <a
+                    href={filedRecord.filedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-link"
+                  >
+                    {filedRecord.filedUrl} ↗
+                  </a>
+                ) : (
+                  "届出なし"
+                )}
+                <span className={styles.publicFactNote}>
+                  県選管の一覧にある「候補者のウェブサイト等のアドレス」欄です。候補者が届け出た一つのアドレスが載ります。
+                </span>
+              </dd>
+            </div>
+          )}
+          {officialLinks.length > 0 && (
+            <div>
+              <dt>本人に確認した公式リンク</dt>
+              <dd>
+                <span className={styles.officialLinks}>
+                  {officialLinks.map((link) => (
+                    <a
+                      key={link.key}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </span>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <ul className={styles.publicSources}>
+          <li>
+            <a
+              href={documents.gazetteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {districtLabel}の選挙公報（PDF） ↗
+            </a>
+            <span>
+              候補者が提出した原稿を、そのまま印刷したものです。政策や経歴を本人のことばで読めます。
+            </span>
+          </li>
+          <li>
+            <a
+              href={documents.candidateListUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              県選管：{districtLabel}の候補者一覧（PDF） ↗
+            </a>
+            <span>候補者の氏名・ふりがな・党派の一覧です。</span>
+          </li>
+          <li>
+            <a
+              href={PREFECTURE_CANDIDATE_INFO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              県選管：候補者情報・選挙公報のページ ↗
+            </a>
+            <span>選挙公報の音声読み上げ版も、ここから開けます。</span>
+          </li>
+        </ul>
+        <p className={styles.publicInfoNote}>
+          {filedRecord
+            ? `氏名・ふりがな・党派・届出順・届出のあったアドレスは、県選管の一覧と照合しています（${publicRecordsCheckedOnLabel}確認）。`
+            : `リンク先は${publicRecordsCheckedOnLabel}に確認しました。`}
+          年齢と、現職・新人・元職の別は、県選管の一覧にはない項目です。報道などで確認しています。
+        </p>
       </section>
 
       <section className="detail-section" id="policy">
@@ -210,28 +356,6 @@ export function CandidateDetail({ candidate }: { candidate: Candidate2026 }) {
           </>
         ) : (
           <p className={styles.policyNonAnswer}>動画なし</p>
-        )}
-      </section>
-
-      <section className="detail-section" id="official">
-        <h2>本人の公式情報</h2>
-        {officialLinks.length ? (
-          <div className={styles.officialLinks}>
-            {officialLinks.map((link) => (
-              <a
-                key={link.key}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {link.label} ↗
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p className={styles.policyNonAnswer}>
-            確認済みの公式リンクはまだありません。
-          </p>
         )}
       </section>
 

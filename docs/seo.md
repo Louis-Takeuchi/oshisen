@@ -12,13 +12,13 @@
 | `/ibaraki-2026/tsukuba`、配下の8テーマ                                     | プロジェクト案内と設問案としてindex            |
 | `/research`                                                                | 手元のJSONを確認する作業画面のためnoindex      |
 | `/diagnosis`、`/questions`、`/results`、`/compare`、`/saved`、`/interests` | アプリ操作・個人の状態を表示するためnoindex    |
-| `/candidates`、`/candidates/[id]`                                          | 公開確認が完了した実在データだけindex。現在0件 |
+| `/candidates`、`/candidates/[id]`                                          | 公開確認が完了した実在データだけindex。2026-12-04から16人を掲載 |
 
 すべてfollowを許可します。robots.txtではクロールを許可して、ページのnoindexを読めるようにします。Vercel Preview・Developmentと開発サーバーでは公開ページもnoindexになり、サイトマップは空です。Sites側の閲覧制限はそのまま維持します。
 
 `/issues?theme=...` は既存の操作画面として維持し、canonicalを `/issues` に統一します。テーマの説明を検索から読むURLは選挙ハブ配下に固定します。新しい候補者・Podcastの公開手順は [seo-publication.md](seo-publication.md) を参照してください。
 
-サイトマップにはindex対象の正規URLだけを含めます。更新日を毎回現在時刻にする擬似的なlastmodは出力しません。OrganizationとWebSiteはホーム、OrganizationはAbout、BreadcrumbListは選挙ガイド・選挙ハブとテーマ詳細へ出力します。未公開の動画や候補者の構造化データは出力しません。
+サイトマップにはindex対象の正規URLだけを含めます。更新日を毎回現在時刻にする擬似的なlastmodは出力しません。OrganizationとWebSiteはホーム、OrganizationはAbout、BreadcrumbListは選挙ガイド・選挙ハブ・候補者ページへ出力します。候補者ページには ProfilePage（Person）を全員同じ項目で出力します（氏名・読み・写真のURL。架空データのあいだは出力しません）。未公開の動画や候補者の構造化データは出力しません。
 
 ## 検索する人に合わせた入口
 
@@ -33,6 +33,18 @@
 ガイド内の制度・日程は自治体・選挙管理委員会の一次情報を確認し、本文から出典をたどれるようにします。記載日程が過去になった場合は、過去の選挙と明示するか最新の公式案内に更新してください。運営者の年齢・学校・実績など、確認していない属性を検索対策のために補いません。候補者本人の回答が公開できた段階で、[掲載手順](seo-publication.md)に沿って独自の取材内容を充実させます。
 
 方針の根拠は[GoogleのSEOスターターガイド](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)。上位表示や反映時期の保証はなく、内容と検索意図が合っているかを公開後のデータで確かめます。
+
+## 候補者名・選挙区名での検索（2026-12-07）
+
+Search Consoleの30日分（11/7〜12/6）で、検索クリックの78%が候補者ページ、見えている検索語のほとんどが候補者名でした。一方、選挙区名の検索では一覧ではなく特定の候補者のページが出ていました。原因は、選挙区ごとの候補者一覧に固有URLがなく（`/candidates` は画面内の切り替え）、選挙区ハブから候補者ページへのリンクもなかったことです。次のように直しています。
+
+- 選挙区ハブ（`/ibaraki-2026/tsukuba`・`/ibaraki-2026/tsuchiura`）に、届出順の候補者一覧（`#candidates`）を初回HTMLで出す。候補者ページのパンくずと「◯◯選挙区の候補者一覧」から戻れる。
+- 候補者ページのtitleに読みを添える（届出名がひらがなだけで読みと同じなら繰り返さない）。descriptionは全員同じ文面。
+- 候補者ページに「選挙管理委員会の公開情報」を全員同じ項目で出す（`lib/public-records.ts`）。回答や動画がない候補者のページも空にしないための欄で、県選管の候補者一覧・選挙公報へのリンクと、候補者が県選管に届け出たアドレスを載せる。
+
+特定の候補者だけを検索向けに手厚くすることはしません。項目・文面・出典は全員同じにし、違いが出るのは届出の内容そのものだけにします。候補者ごとの検索数は内部の記録にとどめ、対外発信には使いません。
+
+訪問の計測は Vercel Web Analytics だけです（[data-and-privacy.md](data-and-privacy.md)）。GA4は入れていません。
 
 ## Search Consoleと本番反映
 

@@ -1,26 +1,53 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import {
+  HUB_CANDIDATES_ANCHOR,
   SENT_QUESTION_VERSION_LABEL,
   commonQuestions,
   districtLabels,
   districtNames,
   districtQuestions,
+  electionHubPaths,
   questionPath,
   type District,
 } from "@/lib/election2026";
+import { candidatesInDistrict, isDemoData } from "@/lib/candidates2026";
+import {
+  PREFECTURE_CANDIDATE_INFO_URL,
+  PUBLIC_RECORDS_SOURCE_NAME,
+  districtPublicDocuments,
+  hasSeparateReading,
+  publicRecordsCheckedOnLabel,
+} from "@/lib/public-records";
 import { project } from "@/lib/project";
+import { pageMetadata } from "@/lib/seo";
 import styles from "@/app/ibaraki-2026/tsukuba/election.module.css";
 
-export const electionHubPaths: Record<District, string> = {
-  tsukuba: "/ibaraki-2026/tsukuba",
-  tsuchiura: "/ibaraki-2026/tsuchiura",
-};
+export { electionHubPaths };
 
 export const electionGuidePaths: Record<District, string> = {
   tsukuba: "/tsukuba/elections",
   tsuchiura: "/tsuchiura/elections",
 };
+
+/** 選挙区ハブのtitle・description。2つの選挙区で同じ文面（選挙区名と人数だけが違う）。 */
+export function electionHubMetadata(district: District) {
+  const name = districtNames[district];
+  const label = districtLabels[district];
+  const count = isDemoData ? 0 : candidatesInDistrict(district).length;
+  const questionsNote = `候補者に送った政策の質問（共通6問＋${name}の2問）`;
+  return pageMetadata(electionHubPaths[district], {
+    title:
+      count > 0
+        ? `2026年 茨城県議会議員選挙 ${label}｜候補者一覧（届出順）と政策の質問`
+        : `2026年 茨城県議会議員選挙 ${label}`,
+    description:
+      count > 0
+        ? `2026年茨城県議会議員選挙・${label}の候補者${count}人を、届出順の一覧にしています。一人ずつ、政策の質問への本人回答・インタビュー動画・県選挙管理委員会の公開情報を確かめられます。${questionsNote}と掲載方針も紹介します。`
+        : `2026年茨城県議会議員選挙・${label}に向けたオシセンの案内。${questionsNote}、情報の見方、掲載方針を紹介します。`,
+    index: true,
+  });
+}
 
 /** 県議選・選挙区ハブ。つくば市・土浦市で同じ構成（選挙区の間で扱いをそろえる）。 */
 export function ElectionHub({ district }: { district: District }) {
@@ -32,6 +59,9 @@ export function ElectionHub({ district }: { district: District }) {
   const questions = [...commonQuestions, ...districtQuestions(district)].sort(
     (a, b) => a.order - b.order || a.id.localeCompare(b.id),
   );
+  // 架空データ（デモ表示）の候補者は、検索に載るこのページには出さない。
+  const candidates = isDemoData ? [] : candidatesInDistrict(district);
+  const documents = districtPublicDocuments[district];
   return (
     <main id="main" className={`container document-page ${styles.page}`}>
       <Breadcrumbs
@@ -60,6 +90,81 @@ export function ElectionHub({ district }: { district: District }) {
           政策の質問は{SENT_QUESTION_VERSION_LABEL}で、候補者に送った文のままです。
         </p>
       </div>
+
+      {candidates.length > 0 && (
+        <section
+          id={HUB_CANDIDATES_ANCHOR}
+          className={styles.section}
+          aria-labelledby="candidates-heading"
+        >
+          <h2 id="candidates-heading">
+            {label}の候補者一覧（届出順・{candidates.length}人）
+          </h2>
+          <p>
+            立候補を届け出た{candidates.length}
+            人を、届出順に全員載せています。オシセンへの回答や動画がまだない方も、同じ形で載せています。
+            名前を選ぶと、その人の政策の回答・インタビュー動画・公開情報のページが開きます。
+          </p>
+          <ol className={styles.candidateList}>
+            {candidates.map((candidate) => (
+              <li key={candidate.id}>
+                <Link
+                  href={`/candidates/${candidate.id}`}
+                  className={styles.candidateLink}
+                >
+                  <span className={styles.candidateOrder} aria-hidden="true">
+                    {candidate.filingOrder}
+                  </span>
+                  <span className={styles.candidateText}>
+                    <span className={styles.candidateName}>
+                      {candidate.name}
+                    </span>
+                    {hasSeparateReading(candidate.name, candidate.nameKana) && (
+                      <span className={styles.candidateKana}>
+                        {candidate.nameKana}
+                      </span>
+                    )}
+                  </span>
+                  <span className={styles.candidateMeta}>
+                    {[candidate.partyLabel, candidate.incumbency]
+                      .filter(Boolean)
+                      .join("・")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.sourceNote}>
+            氏名・ふりがな・党派・並び順は、{PUBLIC_RECORDS_SOURCE_NAME}
+            の「候補者の氏名及び党派別の一覧」と照合しています（
+            {publicRecordsCheckedOnLabel}確認）。
+          </p>
+          <div className={styles.relatedLinks}>
+            <a
+              href={documents.candidateListUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              県選管：{label}の候補者一覧（PDF） ↗
+            </a>
+            <a
+              href={documents.gazetteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {label}の選挙公報（PDF） ↗
+            </a>
+            <a
+              href={PREFECTURE_CANDIDATE_INFO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              県選管：候補者情報・選挙公報のページ ↗
+            </a>
+            <Link href="/candidates">写真つきの候補者一覧 →</Link>
+          </div>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="scope-heading">
         <h2 id="scope-heading">対象としている選挙・地域</h2>

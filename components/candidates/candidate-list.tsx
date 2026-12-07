@@ -4,8 +4,10 @@ import { useState } from "react";
 import {
   candidatesInDistrict,
   hasPublishedCandidates,
+  isDemoData,
 } from "@/lib/candidates2026.ts";
 import {
+  districtCandidatesPath,
   districtLabels,
   districts,
   type District,
@@ -79,6 +81,13 @@ export function CandidateList() {
         </>
       )}
       <div className="exploration-links">
+        {hasPublishedCandidates &&
+          !isDemoData &&
+          districts.map((value) => (
+            <Link key={value} href={districtCandidatesPath(value)}>
+              {districtLabels[value]}の候補者を名前の一覧で見る →
+            </Link>
+          ))}
         <Link href="/diagnosis">政策の質問に答える →</Link>
         <Link href="/talk">インタビュー動画を見る →</Link>
         <Link href="/saved">気になる候補を見る →</Link>
