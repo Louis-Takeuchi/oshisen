@@ -43,6 +43,7 @@ export async function POST(request: Request) {
       mails: String(report.mails),
       messages: String(report.messages),
       held: String(report.held),
+      waiting: String(report.waiting),
       failed: report.failed.join(","),
     });
   } catch (error) {

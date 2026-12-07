@@ -18,6 +18,7 @@ import { clientHash, decryptText, encryptText, stopToken } from "./crypto.ts";
 import {
   DEFAULT_RECIPIENT_STATUS,
   isMessageSource,
+  isClosedRecipientStatus,
   isRecipientStatus,
   isRejectReason,
   recipientStatusLabels,
@@ -83,8 +84,10 @@ export async function submitMessage(
   const candidate = getCandidate2026(candidateId);
   if (!candidate) return { ok: false, reason: "unknown-candidate" };
   if (isReceptionPausedAt(now)) return { ok: false, reason: "paused" };
+  // 同意を得る前の候補者宛ても受け付けて預かる。届けるのは同意を得てから（runDelivery）。
   const status = await recipientStatusOf(store, candidate.id);
-  if (status !== "accepting") return { ok: false, reason: "not-accepting", status };
+  if (isClosedRecipientStatus(status))
+    return { ok: false, reason: "not-accepting", status };
 
   const checked = validateMessage(raw, candidate.district);
   if (!checked.ok) return { ok: false, reason: "invalid", errors: checked.errors };
@@ -309,7 +312,8 @@ const deliveryEmailPattern = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
 
 /**
  * 「受付中」にできるのは、本人の明示的な同意の記録（日時・回答者名）と届け先がそろったときだけ。
- * 沈黙は同意ではない。受付中から外したら、確認待ち・配信待ちのメッセージは配信しない（held）。
+ * 沈黙は同意ではない。受付停止中・不参加にしたら、確認待ち・配信待ちのメッセージは配信しない（held）。
+ * 受付準備中・依頼中に戻したときは、預かったまま同意を待つ。
  */
 export async function updateRecipient(
   context: ServiceContext,
@@ -351,8 +355,9 @@ export async function updateRecipient(
     updatedBy: actor,
   };
   await store.saveRecipient(next);
-  const held =
-    next.status === "accepting" ? 0 : await store.holdOpenMessages(candidate.id, at);
+  const held = isClosedRecipientStatus(next.status)
+    ? await store.holdOpenMessages(candidate.id, at)
+    : 0;
   await store.appendAudit({
     at,
     actor,
@@ -408,8 +413,10 @@ export interface DeliveryReport {
   /** 送ったメールの数（候補者の数）とメッセージの数。 */
   readonly mails: number;
   readonly messages: number;
-  /** 受付中でなくなっていたため配信しなかった数。 */
+  /** 受付停止中・不参加のため配信しない扱いにした数。 */
   readonly held: number;
+  /** まだ受け取りに同意していない候補者宛てで、送らずに預かったままの数。 */
+  readonly waiting: number;
   /** 送信に失敗した候補者ID。メッセージは配信待ちのまま残り、もう一度送れば届く。 */
   readonly failed: readonly string[];
 }
@@ -433,7 +440,14 @@ export async function runDelivery(
 ): Promise<DeliveryReport> {
   const { store, secret, now } = context;
   if (!canDeliverAt(now))
-    return { status: "too-early", mails: 0, messages: 0, held: 0, failed: [] };
+    return {
+      status: "too-early",
+      mails: 0,
+      messages: 0,
+      held: 0,
+      waiting: 0,
+      failed: [],
+    };
 
   const approved = await store.listApproved();
   const byCandidate = new Map<string, StoredMessage[]>();
@@ -449,6 +463,7 @@ export async function runDelivery(
   let mails = 0;
   let delivered = 0;
   let held = 0;
+  let waiting = 0;
   const failed: string[] = [];
   // 届出順（candidates2026 の並び）。掲載から外れた候補者宛てが残っていれば最後に扱う。
   const order = [
@@ -460,13 +475,14 @@ export async function runDelivery(
     if (!list || list.length === 0) continue;
     const candidate = getCandidate2026(candidateId);
     const recipient = await store.getRecipient(candidateId);
-    if (
-      !candidate ||
-      !recipient ||
-      recipient.status !== "accepting" ||
-      recipient.deliveryEmail === ""
-    ) {
+    const status = recipient?.status ?? DEFAULT_RECIPIENT_STATUS;
+    if (!candidate || isClosedRecipientStatus(status)) {
       held += await store.holdOpenMessages(candidateId, at);
+      continue;
+    }
+    // まだ受け取りに同意していない候補者宛ては、送らずに確認済みのまま預かる。
+    if (!recipient || status !== "accepting" || recipient.deliveryEmail === "") {
+      waiting += list.length;
       continue;
     }
     const mail = composeDigest({
@@ -508,9 +524,9 @@ export async function runDelivery(
     actor: options.actor,
     action: "deliver",
     target: day,
-    detail: `メール${mails}通／メッセージ${delivered}通${held > 0 ? `／配信しない扱い${held}通` : ""}${failed.length > 0 ? `／送信失敗 ${failed.join(", ")}` : ""}`,
+    detail: `メール${mails}通／メッセージ${delivered}通${held > 0 ? `／配信しない扱い${held}通` : ""}${waiting > 0 ? `／同意待ちで預かり${waiting}通` : ""}${failed.length > 0 ? `／送信失敗 ${failed.join(", ")}` : ""}`,
   });
-  return { status: "done", mails, messages: delivered, held, failed };
+  return { status: "done", mails, messages: delivered, held, waiting, failed };
 }
 
 /* ------------------------------------------------------------------ */

@@ -60,6 +60,16 @@ export function isRecipientStatus(value: unknown): value is RecipientStatus {
   return (recipientStatuses as readonly unknown[]).includes(value);
 }
 
+/**
+ * 候補者が受け取りを止めた（受付停止中）か、不参加を伝えてきた状態か。
+ * この2つの候補者宛ては、利用者からの送信を受け付けず、まだ届けていないメッセージも届けない。
+ * それ以外（受付準備中・依頼中）の候補者宛ては受け付けて事務局が預かり、
+ * 本人が受け取りに同意して「受付中」になったときに届ける。
+ */
+export function isClosedRecipientStatus(status: RecipientStatus): boolean {
+  return status === "paused" || status === "declined";
+}
+
 /** 4-2 年代。 */
 export const ageBands = [
   { id: "10s", label: "10代" },

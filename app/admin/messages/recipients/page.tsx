@@ -56,7 +56,7 @@ export default async function AdminRecipientsPage({
     <main id="main" className={`container ${styles.page}`}>
       <AdminHeader access={access} current="recipients" />
       <p className={styles.hint}>
-        受け取りは候補者ごとの任意です。本人の明示的な同意があった人だけを「受付中」にします。返事がない場合は「依頼中」のままにします。「受付中」から外すと、まだ届けていないメッセージは配信しません。
+        受け取りは候補者ごとの任意です。利用者からのメッセージは、受付停止中・不参加の候補者宛てを除いて受け付け、事務局が預かります。届けるのは、本人の明示的な同意があって「受付中」にした候補者だけです。依頼したら「依頼中」にし、返事がない場合もそのままにします（預かったメッセージは届けません）。「受付停止中」か「本人から不参加の連絡」にすると、まだ届けていないメッセージは配信しない扱いになり、それ以降は受け付けません。
       </p>
       {districts.map((district) => (
         <section key={district}>

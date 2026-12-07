@@ -7,6 +7,10 @@ import {
   jstDateTimeLabel,
   replyDeadlineOf,
 } from "@/lib/messages/config";
+import {
+  DEFAULT_RECIPIENT_STATUS,
+  isClosedRecipientStatus,
+} from "@/lib/messages/fields";
 import { getMailer } from "@/lib/messages/runtime";
 import { AdminHeader, adminMetadata, requireAdmin } from "@/app/admin/messages/access";
 import styles from "@/app/admin/messages/admin.module.css";
@@ -60,6 +64,9 @@ export default async function AdminDeliveryPage({
     ...candidates2026.map((candidate) => candidate.id),
     ...[...perCandidate.keys()].filter((id) => !getCandidate2026(id)),
   ].filter((id) => perCandidate.has(id));
+  const recipientStatus = new Map(
+    recipients.map((recipient) => [recipient.candidateId, recipient.status]),
+  );
   const open = canDeliverAt(now);
   const mailReady = getMailer() !== null;
   const result = value("result");
@@ -75,7 +82,10 @@ export default async function AdminDeliveryPage({
           一括送信をしました。メール{value("mails")}通（メッセージ
           {value("messages")}通）を送りました。
           {Number(value("held")) > 0
-            ? `受付中でない候補者宛ての${value("held")}通は、配信しない扱いにしました。`
+            ? `受付停止中・不参加の候補者宛ての${value("held")}通は、配信しない扱いにしました。`
+            : ""}
+          {Number(value("waiting")) > 0
+            ? `まだ受け取りに同意していない候補者宛ての${value("waiting")}通は、送らずに預かっています。同意を得て「受付中」にしたあと、もう一度「一括送信する」を押すと届きます。`
             : ""}
           {failed.length > 0
             ? `次の候補者には送れませんでした：${failed
@@ -160,7 +170,12 @@ export default async function AdminDeliveryPage({
                     <td>
                       {accepting.has(id)
                         ? "登録済み"
-                        : "受付中でないため送りません（配信しない扱いになります）"}
+                        : isClosedRecipientStatus(
+                              recipientStatus.get(id) ??
+                                DEFAULT_RECIPIENT_STATUS,
+                            )
+                          ? "受付停止中・不参加のため送りません（配信しない扱いになります）"
+                          : "同意待ちのため送りません（預かったまま、同意を得たら届けます）"}
                     </td>
                   </tr>
                 ))}

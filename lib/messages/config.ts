@@ -12,7 +12,7 @@
  */
 export type MessageReception = "off" | "open";
 
-export const messageReception = "off" as MessageReception;
+export const messageReception = "open" as MessageReception;
 
 export const isMessageReceptionOpen: boolean =
   messageReception === "open" ||

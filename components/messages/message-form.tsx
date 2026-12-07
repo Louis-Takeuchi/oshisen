@@ -36,8 +36,9 @@ import { useQuestionLevel } from "@/components/questions/question-level";
 import styles from "./message-form.module.css";
 
 export type MessageFormState =
-  | { readonly kind: "form" }
-  /** 受け取りに同意していない候補者：フォームを出さず、中立的な状態ラベルだけを出す。 */
+  /** 受け付ける。status は受付中・依頼中・受付準備中のどれか（同意前なら事務局が預かる）。 */
+  | { readonly kind: "form"; readonly status: RecipientStatus }
+  /** 受付停止中・不参加の候補者：フォームを出さず、中立的な状態ラベルだけを出す。 */
   | { readonly kind: "status"; readonly status: RecipientStatus }
   | { readonly kind: "paused-today" }
   | { readonly kind: "unavailable" };
@@ -73,6 +74,54 @@ const copy = {
       "悪口、おどし、差別、ほかの人の名前や住所など、宣伝、同じ文をなんども送ること、ほかの人のふり、お金や物をたのむこと。こういうメッセージは届けません。",
   },
 } as const;
+
+/**
+ * フォームの上と受付完了の画面に出す、受け取りの状態。どの候補者にも同じ形で出し、
+ * 同意する前の候補者宛ては「事務局が預かり、同意があったときだけ届ける」ことを先に伝える。
+ */
+const receiveCopy = {
+  normal: {
+    accepting:
+      "この候補者は、オシセンからのメッセージの受け取りに同意しています。",
+    waiting:
+      "この候補者は、まだメッセージの受け取りに同意していません。送ったメッセージはオシセンの事務局が預かって確認し、受け取るかどうかを候補者に尋ねます。届けるのは、候補者が同意した場合だけです。",
+    waitingDone:
+      "この候補者は、まだメッセージの受け取りに同意していません。受け取るかどうかを事務局から尋ね、同意があった場合にだけ届けます。",
+  },
+  easy: {
+    accepting: "この人は、オシセンからのメッセージを受け取ると決めています。",
+    waiting:
+      "この人は、まだメッセージを受け取るかどうかを決めていません。オシセンがメッセージをあずかって読み、受け取るかどうかを本人に聞きます。受け取ると決めたときだけ届けます。",
+    waitingDone:
+      "この人は、まだメッセージを受け取るかどうかを決めていません。オシセンが本人に聞いて、受け取ると決めたときだけ届けます。",
+  },
+} as const;
+
+function ReceiveStatusCard({
+  status,
+  easy,
+  done = false,
+}: {
+  status: RecipientStatus;
+  easy: boolean;
+  done?: boolean;
+}) {
+  const words = receiveCopy[easy ? "easy" : "normal"];
+  return (
+    <section className={styles.statusCard} aria-label="受け取りの状態">
+      <span className={styles.statusLabel}>
+        {recipientStatusLabels[status]}
+      </span>
+      <p className={styles.statusText}>
+        {status === "accepting"
+          ? words.accepting
+          : done
+            ? words.waitingDone
+            : words.waiting}
+      </p>
+    </section>
+  );
+}
 
 declare global {
   interface Window {
@@ -323,7 +372,7 @@ export function MessageForm({
                     : "この候補者は、まだオシセンからのメッセージを受け付けていません。受け付けが始まると、ここから送れるようになります。"}
               </p>
               <p className={styles.statusNote}>
-                状態は「受付準備中」「依頼中」「受付停止中」「本人から不参加の連絡」のどれかで表示します。どの候補者にも同じ表示です。
+                状態は「受付中」「依頼中」「受付準備中」「受付停止中」「本人から不参加の連絡」のどれかで表示します。どの候補者にも同じ表示です。
               </p>
             </>
           ) : closed.kind === "paused-today" ? (
@@ -363,6 +412,9 @@ export function MessageForm({
         <p className={styles.doneLead}>
           {candidate.name}さんへのメッセージを受け付けました。
         </p>
+        {state.kind === "form" && (
+          <ReceiveStatusCard status={state.status} easy={easy} done />
+        )}
         <div className={styles.deliveryCard}>
           <p className={styles.deliveryLabel}>届く日</p>
           <p className={styles.deliveryDate}>選挙が終わったあと</p>
@@ -499,6 +551,9 @@ export function MessageForm({
         この人にメッセージを送る
       </h1>
       <RecipientCard candidate={candidate} />
+      {state.kind === "form" && (
+        <ReceiveStatusCard status={state.status} easy={easy} />
+      )}
 
       <section className={styles.notes} aria-label="送る前に知っておくこと">
         <div className={styles.notesHead}>

@@ -7,6 +7,7 @@ import {
 } from "@/lib/messages/config";
 import {
   initialThemeFor,
+  isClosedRecipientStatus,
   type RecipientStatus,
 } from "@/lib/messages/fields";
 import { getMessageRuntime } from "@/lib/messages/runtime";
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * 送信フォーム（入力 → 確認 → 完了）。結果画面と候補者ページの両方からここに来る。
  * URLで受け取るのは出どころ（from）と設問ID（q）だけ。一致度や利用者の回答は載せない。
- * 受け取りに同意していない候補者には、フォームを出さず状態ラベルだけを出す。
+ * 受付停止中・不参加の候補者には、フォームを出さず状態ラベルだけを出す。
+ * まだ同意していない候補者宛ては受け付け、そのことをフォームの上に書く。
  */
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
@@ -58,12 +60,13 @@ export default async function Page({ params, searchParams }: Props) {
     } catch (error) {
       console.error("[messages] status lookup failed", error);
     }
+    // 受け取りに同意する前の候補者宛ても受け付けて預かる。止めた・不参加の候補者宛ては受け付けない。
     state =
       status === null
         ? { kind: "unavailable" }
-        : status === "accepting"
-          ? { kind: "form" }
-          : { kind: "status", status };
+        : isClosedRecipientStatus(status)
+          ? { kind: "status", status }
+          : { kind: "form", status };
   }
 
   return (

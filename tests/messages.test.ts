@@ -91,10 +91,13 @@ const validForm = {
   agree: true,
 };
 
-test("公開の切り替えは既定でオフ（法務確認と設定が済むまで出さない）", () => {
-  assert.equal(messageReception, "off");
-  if (process.env.NEXT_PUBLIC_MESSAGE_RECEPTION !== "open")
-    assert.equal(isMessageReceptionOpen, false);
+test("受付は公開中。開いていても、候補者への送信は選挙が終わってから", () => {
+  assert.equal(messageReception, "open");
+  assert.equal(isMessageReceptionOpen, true);
+  // 受付を始めても、投票日が終わるまでは候補者に何も届けない。
+  assert.ok(
+    Date.parse(BATCH_DELIVERY_FROM) >= Date.parse("2026-12-14T00:00:00+09:00"),
+  );
 });
 
 test("フォームへのリンクには出どころと設問IDだけを載せ、回答や一致度は載せない", () => {
@@ -297,45 +300,94 @@ test("保存先（Postgres）：番号が重なったら保存せず、番号で
   assert.match(calls[3].text, /where status = 'approved' order by created_at, id/);
 });
 
-test("受付：同意のある候補者だけ。沈黙は同意ではない", async () => {
+test("受付：同意を得る前の候補者宛ても預かる。止めた・不参加の候補者宛ては受け付けない", async () => {
   const store = new MemoryMessageStore();
   const now = "2026-12-08T10:00:00+09:00";
-  // 記録のない候補者は「受付準備中」で、送れない。
-  assert.deepEqual(
-    await submitMessage(context(store, now), candidate.id, validForm, "203.0.113.5"),
-    { ok: false, reason: "not-accepting", status: "preparing" },
-  );
-  // 届け先・同意日時・回答者名がそろわないと「受付中」にできない。
-  assert.deepEqual(
-    await updateRecipient(context(store, now), "堀下", {
-      candidateId: candidate.id,
-      status: "accepting",
+  const setStatus = (candidateId: string, status: string) =>
+    updateRecipient(context(store, now), "堀下", {
+      candidateId,
+      status,
       deliveryEmail: "",
       consentAt: null,
       consentBy: "",
       continueAfterElection: null,
       note: "",
-    }),
-    { ok: false, reason: "consent-required" },
+    });
+  // 記録のない候補者（受付準備中）宛ても受け付けて、確認待ちとして預かる。
+  assert.equal(
+    (await submitMessage(context(store, now), candidate.id, validForm, "203.0.113.5")).ok,
+    true,
   );
-  await updateRecipient(context(store, now), "堀下", {
-    candidateId: candidate.id,
-    status: "requested",
-    deliveryEmail: "",
-    consentAt: null,
-    consentBy: "",
-    continueAfterElection: null,
-    note: "",
+  assert.equal(store.messages.length, 1);
+  assert.equal(store.messages[0].status, "pending");
+  // 依頼中にしても、預かったメッセージは配信しない扱いにならない。
+  assert.deepEqual(await setStatus(candidate.id, "requested"), { ok: true, held: 0 });
+  assert.equal(store.messages[0].status, "pending");
+  assert.equal(
+    (await submitMessage(context(store, now), candidate.id, validForm, "203.0.113.6")).ok,
+    true,
+  );
+  // 届け先・同意日時・回答者名がそろわないと「受付中」にできない（沈黙は同意ではない）。
+  assert.deepEqual(await setStatus(candidate.id, "accepting"), {
+    ok: false,
+    reason: "consent-required",
   });
+  // 受付停止中・不参加の候補者宛ては受け付けず、預かっていた分も配信しない扱いにする。
+  assert.deepEqual(await setStatus(candidate.id, "declined"), { ok: true, held: 2 });
   assert.deepEqual(
-    await submitMessage(context(store, now), candidate.id, validForm, "203.0.113.5"),
-    { ok: false, reason: "not-accepting", status: "requested" },
+    store.messages.map((message) => message.status),
+    ["held", "held"],
   );
-  assert.equal(store.messages.length, 0);
+  assert.deepEqual(
+    await submitMessage(context(store, now), candidate.id, validForm, "203.0.113.7"),
+    { ok: false, reason: "not-accepting", status: "declined" },
+  );
+  await setStatus(other.id, "paused");
+  assert.deepEqual(
+    await submitMessage(context(store, now), other.id, validForm, "203.0.113.8"),
+    { ok: false, reason: "not-accepting", status: "paused" },
+  );
+  assert.equal(store.messages.length, 2);
   assert.deepEqual(
     await submitMessage(context(store, now), "not-a-candidate", validForm, "203.0.113.5"),
     { ok: false, reason: "unknown-candidate" },
   );
+});
+
+test("一括送信：同意待ちの候補者宛ては送らずに預かり、同意を得たあとの一括送信で届ける", async () => {
+  const store = new MemoryMessageStore();
+  const setup = "2026-12-08T10:00:00+09:00";
+  await accept(store, candidate.id, setup);
+  await submitMessage(context(store, setup), candidate.id, validForm, "192.0.2.1");
+  await submitMessage(context(store, setup), other.id, validForm, "192.0.2.2");
+  for (const message of store.messages)
+    await approveMessage(context(store, setup), "堀下", message.id);
+  const sent: OutgoingMail[] = [];
+  const options = {
+    actor: "堀下",
+    mailer: async (mail: OutgoingMail) => void sent.push(mail),
+    origin: "https://www.oshisen.com",
+    contactEmail: "info@oshisen.com",
+  };
+  const first = await runDelivery(context(store, "2026-12-20T10:00:00+09:00"), options);
+  assert.deepEqual(first, {
+    status: "done",
+    mails: 1,
+    messages: 1,
+    held: 0,
+    waiting: 1,
+    failed: [],
+  });
+  assert.deepEqual(sent.map((mail) => mail.to), [`${candidate.id}@example.org`]);
+  assert.equal(store.messages[1].status, "approved");
+  assert.match(store.audit.at(-1)?.detail ?? "", /同意待ちで預かり1通/);
+
+  // 尋ねた結果、同意があったら、次の一括送信で届ける。
+  await accept(store, other.id, "2026-12-22T09:00:00+09:00");
+  const next = await runDelivery(context(store, "2026-12-22T10:00:00+09:00"), options);
+  assert.equal(next.messages, 1);
+  assert.equal(next.waiting, 0);
+  assert.deepEqual(sent.map((mail) => mail.to).slice(1), [`${other.id}@example.org`]);
 });
 
 test("受付：自動チェックで止まったものは保存しない。連投は10分に1通・1日10通まで", async () => {
@@ -558,7 +610,7 @@ test("一括送信：選挙が終わる前には何も送らず、確認済み�
   // 事務局が決めた日（ここでは12/20）に一括で送る。
   const batchAt = "2026-12-20T10:00:00+09:00";
   const first = await runDelivery(context(store, batchAt), options);
-  assert.deepEqual(first, { status: "done", mails: 2, messages: 3, held: 0, failed: [] });
+  assert.deepEqual(first, { status: "done", mails: 2, messages: 3, held: 0, waiting: 0, failed: [] });
   assert.equal(sent.length, 2);
   // 届出順に送る。
   assert.deepEqual(
@@ -598,7 +650,7 @@ test("一括送信：選挙が終わる前には何も送らず、確認済み�
 
   // もう一度実行しても、二重には送らない。0通の候補者には送らない。
   const again = await runDelivery(context(store, "2026-12-20T10:05:00+09:00"), options);
-  assert.deepEqual(again, { status: "done", mails: 0, messages: 0, held: 0, failed: [] });
+  assert.deepEqual(again, { status: "done", mails: 0, messages: 0, held: 0, waiting: 0, failed: [] });
   assert.equal(sent.length, 2);
 
   // 一括送信のあとに確認した分は、次に実行したときに、その分だけを送る。
