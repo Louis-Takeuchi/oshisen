@@ -44,6 +44,11 @@ export const DAILY_LIMIT = 10;
 /** 保存期間（案）：配信済みは90日、却下・未配信は30日で消す。 */
 export const DELIVERED_RETENTION_DAYS = 90;
 export const UNDELIVERED_RETENTION_DAYS = 30;
+/**
+ * 受け取りに同意していない候補者宛てのメッセージを預かる日数（受付日から）。
+ * これを過ぎても候補者が「受付中」になっていなければ、届けずに消す。
+ */
+export const UNCONSENTED_RETENTION_DAYS = 30;
 
 /** 運営が個人情報を伏せたことを示す印。本文はこれ以外の書き換えをしない。 */
 export const MASK_MARK = "［運営が個人情報を伏せました］";

@@ -6,6 +6,7 @@ import {
   DELIVERED_RETENTION_DAYS,
   MASK_MARK,
   PER_CANDIDATE_WINDOW_MS,
+  UNCONSENTED_RETENTION_DAYS,
   UNDELIVERED_RETENTION_DAYS,
   canDeliverAt,
   isReceptionPausedAt,
@@ -630,20 +631,36 @@ export async function forwardReply(
 /** 7-3 保存期間：配信済みは配信から90日、却下・未配信は30日で消す（保全したものは除く）。 */
 export async function runRetention(
   context: Pick<ServiceContext, "store" | "now">,
-): Promise<{ readonly delivered: number; readonly undelivered: number }> {
+): Promise<{
+  readonly delivered: number;
+  readonly undelivered: number;
+  readonly unconsented: number;
+}> {
   const at = context.now.getTime();
   const days = (count: number) => new Date(at - count * 86_400_000).toISOString();
-  const result = await context.store.purge(
+  const purged = await context.store.purge(
     days(DELIVERED_RETENTION_DAYS),
     days(UNDELIVERED_RETENTION_DAYS),
   );
-  if (result.delivered + result.undelivered > 0)
+  // 届け先までそろった「受付中」の候補者宛てだけを残す（一括送信で届けられる状態）。
+  const consented = (await context.store.listRecipients())
+    .filter(
+      (recipient) =>
+        recipient.status === "accepting" && recipient.deliveryEmail !== "",
+    )
+    .map((recipient) => recipient.candidateId);
+  const unconsented = await context.store.purgeUnconsented(
+    days(UNCONSENTED_RETENTION_DAYS),
+    consented,
+  );
+  const result = { ...purged, unconsented };
+  if (result.delivered + result.undelivered + result.unconsented > 0)
     await context.store.appendAudit({
       at: context.now.toISOString(),
       actor: "retention",
       action: "purge",
       target: "",
-      detail: `配信済み${result.delivered}通／却下・未配信${result.undelivered}通を削除`,
+      detail: `配信済み${result.delivered}通／却下・未配信${result.undelivered}通／同意のないまま${UNCONSENTED_RETENTION_DAYS}日を過ぎた${result.unconsented}通を削除`,
     });
   return result;
 }

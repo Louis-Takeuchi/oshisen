@@ -838,14 +838,17 @@ test("保存期間：配信済みは90日、却下・未配信は30日で消す�
   assert.deepEqual(await runRetention(context(store, "2027-01-13T18:00:00+09:00")), {
     delivered: 0,
     undelivered: 0,
+    unconsented: 0,
   });
   assert.deepEqual(await runRetention(context(store, "2027-01-15T18:00:00+09:00")), {
     delivered: 0,
     undelivered: 1,
+    unconsented: 0,
   });
   assert.deepEqual(await runRetention(context(store, "2027-03-16T18:00:00+09:00")), {
     delivered: 1,
     undelivered: 0,
+    unconsented: 0,
   });
   assert.deepEqual(
     store.messages.map((message) => message.id).sort(),
@@ -855,6 +858,46 @@ test("保存期間：配信済みは90日、却下・未配信は30日で消す�
   assert.deepEqual(await store.listDeliveredCounts(), [
     { candidateId: candidate.id, day: "2026-12-15", count: 1 },
   ]);
+});
+
+test("保存期間：同意のない候補者宛ては受付から30日で、届けずに消す。同意した候補者宛ては残す", async () => {
+  const store = new MemoryMessageStore();
+  const received = "2026-12-08T10:00:00+09:00";
+  await accept(store, candidate.id, received);
+  const third = candidates2026[2];
+  await submitMessage(context(store, received), candidate.id, validForm, "192.0.2.1");
+  await submitMessage(context(store, received), other.id, validForm, "192.0.2.2");
+  await submitMessage(context(store, received), other.id, validForm, "192.0.2.3");
+  await submitMessage(context(store, received), third.id, validForm, "192.0.2.4");
+  const [toConsented, approvedWaiting, pendingWaiting, preservedWaiting] = store.messages;
+  await approveMessage(context(store, received), "堀下", toConsented.id);
+  await approveMessage(context(store, received), "堀下", approvedWaiting.id);
+  // 保全の印が付いたものは、同意がなくても消さない。
+  const index = store.messages.findIndex((message) => message.id === preservedWaiting.id);
+  store.messages[index] = { ...store.messages[index], preserved: true };
+  await updateRecipient(context(store, received), "堀下", {
+    candidateId: other.id,
+    status: "requested",
+    deliveryEmail: "",
+    consentAt: null,
+    consentBy: "",
+    continueAfterElection: null,
+    note: "",
+  });
+
+  // 受付から30日を過ぎるまでは消さない。
+  assert.equal(
+    (await runRetention(context(store, "2027-01-07T09:00:00+09:00"))).unconsented,
+    0,
+  );
+  const result = await runRetention(context(store, "2027-01-07T11:00:00+09:00"));
+  assert.deepEqual(result, { delivered: 0, undelivered: 0, unconsented: 2 });
+  assert.deepEqual(
+    store.messages.map((message) => message.id).sort(),
+    [toConsented.id, preservedWaiting.id].sort(),
+  );
+  assert.equal(pendingWaiting.candidateId, other.id);
+  assert.match(store.audit.at(-1)?.detail ?? "", /同意のないまま30日を過ぎた2通を削除/);
 });
 
 test("計測：ボタンのクリック数（from別）・送信数・承認数だけを内部で数える", async () => {

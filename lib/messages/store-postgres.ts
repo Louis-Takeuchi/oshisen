@@ -268,6 +268,20 @@ export class PostgresMessageStore implements MessageStore {
     return { delivered: delivered.length, undelivered: undelivered.length };
   }
 
+  async purgeUnconsented(
+    createdBefore: string,
+    consentedCandidateIds: readonly string[],
+  ) {
+    const rows = await this.run(
+      `delete from ${T}.messages
+       where not preserved and status in ('pending', 'approved') and created_at < $1
+         and not (candidate_id = any($2::text[]))
+       returning id`,
+      [createdBefore, [...consentedCandidateIds]],
+    );
+    return rows.length;
+  }
+
   async addCount(dayValue: string, kind: CounterKind, source: string) {
     await this.run(
       `insert into ${T}.message_counts (day, kind, source, count) values ($1, $2, $3, 1)

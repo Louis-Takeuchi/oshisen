@@ -5,6 +5,7 @@ import {
   BODY_MIN_CHARS,
   MASK_MARK,
   REPLY_FORWARD_DAYS,
+  UNCONSENTED_RETENTION_DAYS,
   UNDELIVERED_RETENTION_DAYS,
   isMessageReceptionOpen,
 } from "@/lib/messages/config";
@@ -50,7 +51,8 @@ export default function MessageRulesPage() {
           送る日は事務局が決め、前もって候補者に知らせます。それより前には、候補者に何も送りません。
         </p>
         <p>
-          メッセージを受け取るかどうかは、候補者ごとに本人が決めます。まだ同意していない候補者宛てのメッセージも受け付けて事務局が預かりますが、候補者が同意しなかった場合は届きません。受け取りを止めた候補者、不参加の連絡があった候補者宛てには送れません。
+          メッセージを受け取るかどうかは、候補者ごとに本人が決めます。まだ同意していない候補者宛てのメッセージも受け付けて事務局が預かります。受付から{UNCONSENTED_RETENTION_DAYS}
+          日のうちに候補者が同意しなかった場合は、届けずに消します。受け取りを止めた候補者、不参加の連絡があった候補者宛てには送れません。
         </p>
         <p>
           送信フォームには、宛先の候補者の受け取りの状態（「受付中」「依頼中」「受付準備中」など）を表示します。どの候補者にも同じ形で表示します。

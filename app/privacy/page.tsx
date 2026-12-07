@@ -6,6 +6,7 @@ import { contactEmail, contactMailto } from "@/lib/site-contact";
 import {
   DELIVERED_RETENTION_DAYS,
   REPLY_FORWARD_DAYS,
+  UNCONSENTED_RETENTION_DAYS,
   UNDELIVERED_RETENTION_DAYS,
   isMessageReceptionOpen,
 } from "@/lib/messages/config";
@@ -204,7 +205,9 @@ export default function PrivacyPage() {
                 配信したメッセージは、配信から{DELIVERED_RETENTION_DAYS}
                 日で本文と送信者の情報を消し、候補者ごと・日ごとの件数だけを残します。届けなかったメッセージ（送信ルールに反したもの、候補者が受け取りを止めたもの・不参加の連絡があったもの）は、届けないと決めてから
                 {UNDELIVERED_RETENTION_DAYS}
-                日で消します。候補者がまだ受け取りに同意していないあいだは、確認済みのメッセージを預かったまま保存します。脅迫など、身の安全にかかわる内容は、成人の責任者の判断で記録を保全することがあります。
+                日で消します。まだ受け取りに同意していない候補者宛てのメッセージは、受付から
+                {UNCONSENTED_RETENTION_DAYS}
+                日のあいだ預かり、そのあいだに候補者が同意しなかった場合は、届けずに消します。脅迫など、身の安全にかかわる内容は、成人の責任者の判断で記録を保全することがあります。
               </dd>
             </div>
             <div>

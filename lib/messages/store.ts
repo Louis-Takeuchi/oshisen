@@ -150,6 +150,14 @@ export interface MessageStore {
     deliveredBefore: string,
     undeliveredBefore: string,
   ): Promise<{ delivered: number; undelivered: number }>;
+  /**
+   * 受け取りに同意していない候補者宛てで、createdBefore より前に受け付けた
+   * 確認待ち・確認済みのメッセージを消す。preserved は消さない。消した数を返す。
+   */
+  purgeUnconsented(
+    createdBefore: string,
+    consentedCandidateIds: readonly string[],
+  ): Promise<number>;
 
   addCount(day: string, kind: CounterKind, source: string): Promise<void>;
   listCounts(sinceDay: string): Promise<CounterRow[]>;
@@ -290,6 +298,21 @@ export class MemoryMessageStore implements MessageStore {
       delivered,
       undelivered: before - this.messages.length - delivered,
     };
+  }
+
+  async purgeUnconsented(
+    createdBefore: string,
+    consentedCandidateIds: readonly string[],
+  ) {
+    const before = this.messages.length;
+    this.messages = this.messages.filter(
+      (message) =>
+        message.preserved ||
+        (message.status !== "pending" && message.status !== "approved") ||
+        message.createdAt >= createdBefore ||
+        consentedCandidateIds.includes(message.candidateId),
+    );
+    return before - this.messages.length;
   }
 
   async addCount(day: string, kind: CounterKind, source: string) {

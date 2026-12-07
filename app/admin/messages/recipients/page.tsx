@@ -1,6 +1,6 @@
 import { candidatesInDistrict } from "@/lib/candidates2026";
 import { districtLabels, districts } from "@/lib/election2026";
-import { jstParts } from "@/lib/messages/config";
+import { UNCONSENTED_RETENTION_DAYS, jstParts } from "@/lib/messages/config";
 import {
   DEFAULT_RECIPIENT_STATUS,
   recipientStatusLabels,
@@ -56,7 +56,7 @@ export default async function AdminRecipientsPage({
     <main id="main" className={`container ${styles.page}`}>
       <AdminHeader access={access} current="recipients" />
       <p className={styles.hint}>
-        受け取りは候補者ごとの任意です。利用者からのメッセージは、受付停止中・不参加の候補者宛てを除いて受け付け、事務局が預かります。届けるのは、本人の明示的な同意があって「受付中」にした候補者だけです。依頼したら「依頼中」にし、返事がない場合もそのままにします（預かったメッセージは届けません）。「受付停止中」か「本人から不参加の連絡」にすると、まだ届けていないメッセージは配信しない扱いになり、それ以降は受け付けません。
+        受け取りは候補者ごとの任意です。利用者からのメッセージは、受付停止中・不参加の候補者宛てを除いて受け付け、事務局が預かります。届けるのは、本人の明示的な同意があって「受付中」にした候補者だけです。依頼したら「依頼中」にし、返事がない場合もそのままにします（預かったメッセージは届けません）。受付から{UNCONSENTED_RETENTION_DAYS}日たっても「受付中」になっていない候補者宛てのメッセージは、毎日の定期実行で届けずに消えます。「受付停止中」か「本人から不参加の連絡」にすると、まだ届けていないメッセージは配信しない扱いになり、それ以降は受け付けません。
       </p>
       {districts.map((district) => (
         <section key={district}>
