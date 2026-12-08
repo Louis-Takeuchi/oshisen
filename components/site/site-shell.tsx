@@ -21,6 +21,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const menuOpen = menuPath === pathname;
   const closeMenu = () => setMenuPath(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const menuPanel = useRef<HTMLElement>(null);
   const { savedIds } = useConsideration();
   useEffect(() => {
     if (!menuOpen) return;
@@ -30,8 +31,24 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         menuButton.current?.focus();
       }
     };
+    // PC（901px以上）ではメニューが本文の上に重なるパネルになるので、外側を押したら閉じる。
+    // スマホは本文を押し下げて開くため、これまでどおりボタンで閉じる。
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (!window.matchMedia("(min-width: 901px)").matches) return;
+      if (!(event.target instanceof Node)) return;
+      if (
+        menuPanel.current?.contains(event.target) ||
+        menuButton.current?.contains(event.target)
+      )
+        return;
+      setMenuPath(null);
+    };
     document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+    };
   }, [menuOpen]);
   return (
     <>
@@ -94,6 +111,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </Link>
                 <Link
                   href="/about"
+                  className="desktop-nav-wide"
                   aria-current={pathname === "/about" ? "page" : undefined}
                 >
                   オシセンについて
@@ -135,9 +153,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
         {menuOpen && !compact && (
           <nav
+            ref={menuPanel}
             id="mobile-menu"
             className="mobile-menu"
-            aria-label="モバイルナビゲーション"
+            aria-label="すべてのページ"
           >
             <div className="mobile-menu-primary">
               <Link onClick={closeMenu} href="/diagnosis">

@@ -188,6 +188,24 @@
   font-weight: 650;
 }
 
+/* 上段の大きい4項目は、ほかのページと同じ枠・余白にそろえる（上の a 全体の指定で崩さない）。 */
+.homeHeader :global(.mobile-menu .mobile-menu-primary a) {
+  display: flex;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* PC（901px以上）はほかのページと同じ、3列の広いパネルで開く。 */
+@media (min-width: 901px) {
+  .homeHeader :global(.mobile-menu) {
+    top: 84px;
+    width: min(860px, calc(100% - 64px));
+    padding: 10px 28px 18px;
+  }
+}
+
 @keyframes letterArrive {
   from {
     opacity: 0;

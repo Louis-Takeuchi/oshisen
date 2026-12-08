@@ -1315,3 +1315,73 @@ input[type="checkbox"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* PC（901px以上）でも「メニュー」を出す。ヘッダーの5項目に入りきらないページ
+   （県議選の各ページ・投票ガイド・比較表など）へ、フッターまで下がらずに行けるようにする。
+   スマホと同じ中身を、ヘッダー右下に重ねるパネルとして開く。 */
+@media (min-width: 901px) {
+  .site-header {
+    position: relative;
+    z-index: 10;
+  }
+  .desktop-nav {
+    margin-left: auto;
+  }
+  .mobile-navigation {
+    display: flex;
+    align-items: center;
+  }
+  .mobile-navigation > .button {
+    display: none;
+  }
+  .menu-button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--yellow-soft);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .mobile-menu {
+    position: absolute;
+    top: calc(100% - 14px);
+    right: max(40px, calc((100% - 1200px) / 2));
+    display: flex;
+    flex-direction: column;
+    width: min(860px, calc(100% - 80px));
+    max-height: calc(100svh - 120px);
+    overflow-y: auto;
+    padding: 10px 28px 18px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: 5px 5px 0 var(--blue);
+  }
+  .mobile-menu-primary {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .mobile-menu-secondary {
+    display: block;
+    columns: 3;
+    column-gap: 28px;
+  }
+  .mobile-menu .mobile-menu-secondary a {
+    display: block;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--blue);
+    break-inside: avoid;
+  }
+  .mobile-menu .mobile-menu-secondary a:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+}
+/* 901〜1010pxは「メニュー」を足すと1行に入りきらないので、メニューの上段にもある
+   「オシセンについて」をヘッダーから外す。 */
+@media (min-width: 901px) and (max-width: 1010px) {
+  .desktop-nav > a.desktop-nav-wide {
+    display: none;
+  }
+}
