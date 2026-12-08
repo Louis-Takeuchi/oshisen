@@ -211,7 +211,7 @@ export function ElectionHub({ district }: { district: District }) {
                 className={styles.themeCard}
               >
                 <h3>{question.themeLabel}</h3>
-                <p>{question.textNormal}</p>
+                <p>{question.text}</p>
                 <span className={styles.cardLink}>
                   この質問を見る・答える <span aria-hidden="true">→</span>
                 </span>

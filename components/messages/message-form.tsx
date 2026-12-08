@@ -574,7 +574,7 @@ export function MessageForm({
             <button
               type="button"
               aria-pressed={!easy}
-              onClick={() => setLevel("normal")}
+              onClick={() => setLevel("original")}
             >
               ふつう
             </button>

@@ -311,7 +311,8 @@ test("sent questions survive production rendering", async () => {
   assert.doesNotMatch(issues, /確認中の質問案|指定されたテーマが見つからない/);
   const question = await (await fetch(`${origin}/q/p01`)).text();
   assert.match(question, /路線バス/);
-  assert.match(question, /候補者が答えた原文を見る/);
+  // 最初は原文（候補者が答えた文）で表示する。
+  assert.match(question, /aria-pressed="true"[^>]*>原文<\/button>/);
   if (isDemoData) {
     assert.match(question, /候補者の回答（届出順）/);
     assert.ok(question.includes(DEMO_DATA_BANNER_TEXT), "demo banner on /q");

@@ -56,7 +56,7 @@ export default function Page() {
                   <span className={styles.tag}>
                     {scopeLabels[question.scope]}｜{question.themeLabel}
                   </span>
-                  <span className={styles.text}>{question.textNormal}</span>
+                  <span className={styles.text}>{question.text}</span>
                   <span className={styles.cardLink}>
                     この質問を見る・答える <span aria-hidden="true">→</span>
                   </span>

@@ -184,9 +184,11 @@ test("question pages serve the sent wording, level switching and the filing-orde
     assert.equal(response.status, 200, pathname);
     const html = await response.text();
     assert.ok(html.includes(question.text), `${pathname}: original text`);
-    assert.ok(html.includes(question.textNormal), `${pathname}: normal text`);
     assert.ok(html.includes(question.themeLabel), pathname);
-    assert.match(html, /候補者が答えた原文を見る/, pathname);
+    // 最初は原文（候補者が答えた文）。切り替えは「原文」「やさしい」の2つだけ。
+    assert.match(html, /aria-pressed="true"[^>]*>原文<\/button>/, pathname);
+    assert.match(html, />やさしい<\/button>/, pathname);
+    assert.doesNotMatch(html, />ふつう<\/button>/, pathname);
     assert.match(html, /候補者にも、この文のまま聞いています（7段階＋理由400〜600字）/, pathname);
     assert.match(html, /あなたならどう答える？/, pathname);
     if (hasPublishedCandidates) {

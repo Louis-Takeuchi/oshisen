@@ -44,7 +44,7 @@ function subscribe(callback: () => void) {
 }
 
 /**
- * 日本語レベル（やさしい／ふつう／原文）。
+ * 日本語レベル（原文／やさしい）。最初は原文。
  * URLの ?level= が付いていれば、それを優先して適用する（SNSから「やさしい」で開くため）。
  */
 export function useQuestionLevel(urlLevel?: string | null) {

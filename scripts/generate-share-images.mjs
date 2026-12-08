@@ -5,7 +5,7 @@
  *   npm run share-images:generate -- --candidates
  *     … 候補者カード（approved 済みの data/sheet/candidates.csv から）→ public/share/candidate-*.png
  *
- * 質問カード：ロゴ＋テーマ表示＋質問文（ふつう）＋「あなたならどう答える？」。
+ * 質問カード：ロゴ＋テーマ表示＋質問文（候補者に送った原文）＋「あなたならどう答える？」。
  * 候補者カード：全員同じテンプレート（ロゴ・選挙区・届出番号・氏名・「政策の回答とインタビュー」）。
  * 写真は使わない（全員の条件をそろえるため）。
  * 生成したPNGはリポジトリにコミットして配信する（実行環境のフォント差異を避けるため、
@@ -78,7 +78,7 @@ function frame(inner) {
 
 function questionSvg(question) {
   const tag = `${scopeLabels[question.scope] ?? question.scope}｜${question.theme_label}`;
-  const text = question["text_normal"] ?? question.text;
+  const text = question.text;
   const length = Array.from(text).length;
   const [fontSize, perLine, maxLines] =
     length <= 64 ? [46, 19, 4] : length <= 100 ? [38, 23, 5] : [33, 27, 5];

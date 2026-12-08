@@ -5,8 +5,8 @@ import type { SentQuestion } from "@/lib/election2026.ts";
 import styles from "./question-text.module.css";
 
 /**
- * レベル（やさしい／ふつう／原文）に応じた質問文。
- * 「やさしい」「ふつう」のときは、すぐ下から候補者が答えた原文を開ける。
+ * レベル（原文／やさしい）に応じた質問文。
+ * 「やさしい」のときは、すぐ下から候補者が答えた原文を開ける。
  */
 export function QuestionText({
   question,

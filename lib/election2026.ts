@@ -50,8 +50,7 @@ export interface SentQuestion {
   readonly themeLabel: string;
   /** 候補者に送った原文。 */
   readonly text: string;
-  /** 日本語レベル切り替え用（ふつう／やさしい）。 */
-  readonly textNormal: string;
+  /** 日本語レベル「やさしい」の質問文。 */
   readonly textEasy: string;
   readonly version: string;
 }
@@ -78,7 +77,6 @@ export const sentQuestions: readonly SentQuestion[] = generatedQuestions.map(
       order: row.order,
       themeLabel: row.themeLabel,
       text: row.text,
-      textNormal: row.textNormal,
       textEasy: row.textEasy,
       version: row.version,
     };

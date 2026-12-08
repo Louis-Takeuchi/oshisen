@@ -53,7 +53,6 @@ test("候補者送付版の10問が原文のまま入っている", () => {
   for (const question of sentQuestions) {
     assert.equal(question.version, SENT_QUESTION_VERSION);
     assert.ok(question.text.length > 0);
-    assert.ok(question.textNormal.length > 0);
     assert.ok(question.textEasy.length > 0);
     assert.equal(questionPath(question), `/q/${question.id.toLowerCase()}`);
     assert.match(questionShareImagePath(question), /^\/share\/q-[ptu]0\d\.png/);
