@@ -193,6 +193,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <Link onClick={closeMenu} href="/research">
                 研究の準備 →
               </Link>
+              <Link onClick={closeMenu} href="/about#operations">
+                運営体制と責任 →
+              </Link>
               <Link onClick={closeMenu} href="/about#team">
                 運営メンバー →
               </Link>
