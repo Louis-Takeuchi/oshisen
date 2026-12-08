@@ -1,4 +1,3 @@
-import { OrganizationData } from "@/components/site/organization-data";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { TeamSection } from "@/components/about/team-section";
@@ -24,7 +23,6 @@ export const metadata = pageMetadata("/about", {
 export default function AboutPage() {
   return (
     <main id="main" className={`container document-page ${styles.page}`}>
-      <OrganizationData />
       <p className="eyebrow">サービス・運営情報</p>
       <h1>オシセンについて</h1>
       <p className="lead">

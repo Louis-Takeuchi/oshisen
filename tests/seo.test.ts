@@ -47,9 +47,19 @@ test("SEO routes are counted without sending the selected policy question", () =
     assert.equal(visitorAnalyticsPath(`${path}/not-a-guide`), null);
     assert.equal(visitorAnalyticsPath(`${path}?answer=private`), null);
   }
-  for (const hub of ["/ibaraki-2026/tsukuba", "/ibaraki-2026/tsuchiura"]) {
+  for (const hub of [
+    "/ibaraki-2026",
+    "/ibaraki-2026/votematch",
+    "/ibaraki-2026/tsukuba",
+    "/ibaraki-2026/tsuchiura",
+    "/ibaraki-2026/tsukuba/answers",
+    "/ibaraki-2026/tsuchiura/answers",
+    "/ibaraki-2026/tsukuba/results",
+    "/ibaraki-2026/tsuchiura/results",
+  ]) {
     assert.equal(visitorAnalyticsPath(hub), hub);
   }
+  assert.equal(visitorAnalyticsPath("/ibaraki-2026/mito/results"), null);
   for (const slug of [
     "p01",
     "p02",

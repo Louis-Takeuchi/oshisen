@@ -7,6 +7,7 @@ import {
 } from "@/lib/candidates2026";
 import { districtLabels, electionHubPaths } from "@/lib/election2026";
 import { CandidateDetail } from "@/components/candidates/candidate-detail";
+import { prefectureHubCrumb } from "@/components/elections/election-hub";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import {
   filedRecordFor,
@@ -91,8 +92,9 @@ export default async function Page({ params }: Props) {
           <Breadcrumbs
             items={[
               { label: "オシセン", href: "/" },
+              prefectureHubCrumb,
               {
-                label: `2026年 茨城県議選・${district}`,
+                label: district,
                 href: electionHubPaths[candidate.district],
               },
               { label: candidate.name, href: `/candidates/${candidate.id}` },

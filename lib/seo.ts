@@ -37,8 +37,21 @@ export const publicPagePaths = [
   "/guides/high-school-election",
   "/tsukuba/elections",
   "/tsuchiura/elections",
+  "/ibaraki-2026",
+  "/ibaraki-2026/votematch",
   "/ibaraki-2026/tsukuba",
   "/ibaraki-2026/tsuchiura",
+  "/ibaraki-2026/tsukuba/results",
+  "/ibaraki-2026/tsuchiura/results",
+] as const;
+
+/**
+ * 選挙区ごとの回答比較表。実在の候補者を掲載しているあいだだけ検索に載せる
+ * （架空データのデモ表示中は、候補者ページと同じく載せない）。
+ */
+export const candidateDataPagePaths = [
+  "/ibaraki-2026/tsukuba/answers",
+  "/ibaraki-2026/tsuchiura/answers",
 ] as const;
 
 export function pageMetadata(

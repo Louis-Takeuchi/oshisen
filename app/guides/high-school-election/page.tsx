@@ -3,6 +3,10 @@ import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { electionHubPaths } from "@/components/elections/election-hub";
 
 const electionHubPath = electionHubPaths.tsukuba;
+import {
+  districtElectionFacts,
+  electionFactsCheckedOnLabel,
+} from "@/lib/election-facts";
 import { project, projectDistrictLabel } from "@/lib/project";
 import { pageMetadata } from "@/lib/seo";
 import { teamMembers } from "@/lib/team";
@@ -68,6 +72,27 @@ export default function HighSchoolElectionPage() {
             選挙権は満18歳以上の日本国民に認められ、地方選挙には住所の要件もあります。
             詳細は<a href={sources.system}>つくば市「選挙のしくみ」</a>
             で確認できます。
+          </p>
+        </div>
+        <div className={styles.answer}>
+          <strong>
+            2026年12月13日の茨城県議会議員選挙では、2008年（平成20年）12月14日以前に生まれた人が対象です。
+          </strong>
+          <p>
+            投票日の翌日（12月14日）が18歳の誕生日の人まで、投票できます。
+            つくば市・土浦市で投票するには、この生年月日に加えて、2026年9月3日以前から引き続きその市に住民登録があることが必要です。
+            それより後に茨城県内から引っ越してきた人は、前に住んでいた市町村で投票できる場合があります。
+            <a href={districtElectionFacts.tsukuba.noticeUrl}>
+              つくば市の今回の選挙の案内
+            </a>
+            と
+            <a href={districtElectionFacts.tsuchiura.noticeUrl}>
+              土浦市の今回の選挙の案内
+            </a>
+            で確認できます（{electionFactsCheckedOnLabel}確認）。期日前投票の場所と時間は、
+            <Link href="/tsukuba/elections">つくば市の投票ガイド</Link>・
+            <Link href="/tsuchiura/elections">土浦市の投票ガイド</Link>
+            にまとめています。
           </p>
         </div>
         <p>

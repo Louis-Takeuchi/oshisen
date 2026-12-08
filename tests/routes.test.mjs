@@ -28,6 +28,22 @@ import {
 import { comparisonPath } from "../lib/comparison.ts";
 import { allAnswersPath } from "../lib/all-answers.ts";
 import { publicPagePaths } from "../lib/seo.ts";
+import {
+  PREFECTURE_HUB_PATH,
+  VOTEMATCH_PATH,
+  districtAnswersPaths,
+  districtElectionFacts,
+  electionResultsPaths,
+  prefectureFacts,
+  votingGuidePaths,
+} from "../lib/election-facts.ts";
+import {
+  districtHubFaq,
+  prefectureHubFaq,
+  resultsFaq,
+  votematchFaq,
+  votingGuideFaq,
+} from "../lib/election-faq.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 import {
   operationsStatement,
@@ -165,8 +181,14 @@ test("all current public routes render without fictional candidates or match sco
     "/guides/high-school-election",
     "/tsukuba/elections",
     "/tsuchiura/elections",
+    "/ibaraki-2026",
+    "/ibaraki-2026/votematch",
     "/ibaraki-2026/tsukuba",
     "/ibaraki-2026/tsuchiura",
+    "/ibaraki-2026/tsukuba/answers",
+    "/ibaraki-2026/tsuchiura/answers",
+    "/ibaraki-2026/tsukuba/results",
+    "/ibaraki-2026/tsuchiura/results",
   ]) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
@@ -294,7 +316,13 @@ test("district hubs list every candidate in filing order, and every candidate pa
       (item) => item["@type"] === "BreadcrumbList",
     );
     assert.ok(breadcrumbs, `${pathname}: breadcrumbs`);
-    assert.equal(breadcrumbs.itemListElement.length, 3, pathname);
+    // オシセン > 茨城県議選2026 > 選挙区 > 氏名
+    assert.equal(breadcrumbs.itemListElement.length, 4, pathname);
+    assert.deepEqual(
+      breadcrumbs.itemListElement.slice(1, 3).map((item) => new URL(item.item).pathname),
+      [PREFECTURE_HUB_PATH, electionHubPaths[candidate.district]],
+      pathname,
+    );
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, pathname);
     // 写真の横のボタン：本編があれば一覧と同じ「動画を見る」、なければ「動画なし」。
     const hero = html.slice(
@@ -423,13 +451,33 @@ test("the all-answers page puts every candidate of one district on each question
         `${pathname}: ${candidate.id} belongs to the other district`,
       );
 
-    // 選挙区ハブから、その選挙区の画面に入れる。
+    // 選挙区ハブからは、選挙区ごとの固定URL（比較表）に入る。
     const hub = await (await render(electionHubPaths[district])).text();
     assert.equal(
-      hub.includes(`href="${pathname}"`),
+      hub.includes(`href="${districtAnswersPaths[district]}"`),
       candidatesInDistrict(district).length > 0 && !isDemoData,
-      `${electionHubPaths[district]}: link to ${pathname}`,
+      `${electionHubPaths[district]}: link to ${districtAnswersPaths[district]}`,
     );
+
+    // 固定URLの比較表は、/answers と同じ中身を選挙区名つきの見出しで出す。
+    const tablePath = districtAnswersPaths[district];
+    const table = await (await render(tablePath)).text();
+    assert.equal([...table.matchAll(/<h1\b/g)].length, 1, tablePath);
+    assert.match(table, /候補者の政策回答 比較表/, tablePath);
+    assertNoCandidateFixturesOrScores(table, tablePath);
+    for (const question of flow)
+      assert.ok(table.includes(`id="q-${question.id}"`), `${tablePath}: ${question.id}`);
+    for (const candidate of candidatesInDistrict(district))
+      assert.ok(
+        table.includes(`href="/candidates/${candidate.id}"`),
+        `${tablePath}: ${candidate.id}`,
+      );
+    for (const candidate of candidatesInDistrict(other))
+      assert.ok(
+        !table.includes(`href="/candidates/${candidate.id}"`),
+        `${tablePath}: ${candidate.id} belongs to the other district`,
+      );
+    assert.ok(table.includes(`href="${districtAnswersPaths[other]}"`), tablePath);
   }
 
   // 選挙区の指定がない・不正なときは、つくば市選挙区から始まる。
@@ -553,6 +601,7 @@ test("Sites serves a crawlable robots file and a sitemap that excludes personal 
     ...(candidatesIndexable
       ? [
           "/candidates",
+          ...districts.map((district) => districtAnswersPaths[district]),
           ...candidates2026.map((candidate) => `/candidates/${candidate.id}`),
         ]
       : []),
@@ -889,4 +938,126 @@ test("candidate message feature stays hidden until reception is opened", async (
     );
   }
   assert.match(await form.text(), /<meta name="robots" content="noindex, follow"/);
+});
+
+test("election fact pages open with the verified facts, an FAQ that matches its structured data, and their sources", async () => {
+  const visibleText = (html) =>
+    html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<!-- -->/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&");
+  const structured = (html) =>
+    [
+      ...html.matchAll(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+      ),
+    ].map(([, json]) => JSON.parse(json));
+  const count = (district) =>
+    isDemoData ? 0 : candidatesInDistrict(district).length;
+  const pages = [
+    [PREFECTURE_HUB_PATH, prefectureHubFaq],
+    [VOTEMATCH_PATH, votematchFaq],
+    ...districts.flatMap((district) => [
+      [electionHubPaths[district], districtHubFaq(district, count(district))],
+      [votingGuidePaths[district], votingGuideFaq(district)],
+      [electionResultsPaths[district], resultsFaq(district, count(district))],
+    ]),
+  ];
+  for (const [pathname, faq] of pages) {
+    const response = await render(pathname);
+    assert.equal(response.status, 200, pathname);
+    const html = await response.text();
+    const text = visibleText(html);
+    assert.equal([...html.matchAll(/<h1\b/g)].length, 1, pathname);
+    assertNoCandidateFixturesOrScores(html, pathname);
+    // 見えている質問・答えと、構造化データの質問・答えが同じ。
+    const data = structured(html);
+    const faqPage = data.find((item) => item["@type"] === "FAQPage");
+    assert.ok(faqPage, `${pathname}: FAQPage`);
+    assert.ok(faq.length >= 3, `${pathname}: at least three questions`);
+    assert.deepEqual(
+      faqPage.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]),
+      faq.map((item) => [item.question, item.answer]),
+      pathname,
+    );
+    for (const item of faq) {
+      assert.ok(text.includes(item.question), `${pathname}: ${item.question}`);
+      assert.ok(text.includes(item.answer), `${pathname}: ${item.question} の答え`);
+    }
+    // 見えている確認日と dateModified が同じ値。
+    const webPage = data.find((item) => item["@type"] === "WebPage");
+    assert.ok(webPage, `${pathname}: WebPage`);
+    assert.ok(
+      new RegExp(`<time datetime="${webPage.dateModified}["T]`, "i").test(html),
+      `${pathname}: visible date matches dateModified`,
+    );
+    assert.match(text, /出典・確認日/, pathname);
+    assert.match(html, /href="https:\/\/www\.pref\.ibaraki\.jp\//, pathname);
+    // 運営主体は全ページ共通で1回だけ。
+    assert.equal(
+      data.filter((item) => item["@type"] === "Organization").length,
+      1,
+      `${pathname}: one Organization`,
+    );
+    const breadcrumbs = data.find((item) => item["@type"] === "BreadcrumbList");
+    assert.ok(breadcrumbs, `${pathname}: breadcrumbs`);
+    assert.equal(
+      new URL(breadcrumbs.itemListElement.at(-1).item).pathname,
+      pathname,
+      pathname,
+    );
+  }
+
+  const prefecture = visibleText(await (await render(PREFECTURE_HUB_PATH)).text());
+  assert.match(prefecture, /2026年12月13日（日）投開票/);
+  assert.ok(prefecture.includes(`定数は${prefectureFacts.seats}（${prefectureFacts.districtCount}選挙区）`));
+  // 県の資料で確かめられていない数字（立候補者の総数）は書かない。
+  assert.doesNotMatch(prefecture, /99人/);
+
+  for (const district of districts) {
+    const facts = districtElectionFacts[district];
+    const hub = visibleText(await (await render(electionHubPaths[district])).text());
+    assert.match(hub, /2026年12月13日（日）投開票/, district);
+    if (count(district) > 0)
+      assert.ok(
+        hub.includes(`定数${facts.seats}に、${count(district)}人が立候補しています`),
+        district,
+      );
+    const guideHtml = await (await render(votingGuidePaths[district])).text();
+    const guide = visibleText(guideHtml);
+    for (const site of facts.earlyVotingSites) {
+      assert.ok(guide.includes(site.place), `${district}: ${site.place}`);
+      assert.ok(guide.includes(site.hours), `${district}: ${site.hours}`);
+    }
+    assert.ok(guide.includes(facts.votingHours), district);
+    for (const notice of facts.notices)
+      assert.ok(guide.includes(notice.title), `${district}: ${notice.title}`);
+    assert.ok(guideHtml.includes(`href="${facts.noticeUrl}"`), district);
+
+    // 開票前は、得票数・当選の表示を出さない。全員が届出順に「開票前」。
+    const resultsHtml = await (await render(electionResultsPaths[district])).text();
+    const results = visibleText(resultsHtml);
+    assert.match(results, /現在の状況：開票前/, district);
+    assert.doesNotMatch(results, /\d票|落選|開票中/, district);
+    assert.ok(results.includes(facts.counting.place), district);
+    assert.deepEqual(
+      [...resultsHtml.matchAll(/href="\/candidates\/([a-z]+-\d+)"/g)].map(
+        ([, id]) => id,
+      ),
+      (isDemoData ? [] : candidatesInDistrict(district)).map(
+        (candidate) => candidate.id,
+      ),
+      `${district}: results list everyone in filing order`,
+    );
+  }
+
+  // ボートマッチの入口は、点数を出さないことを明記し、質問に答える画面へ進める。
+  const votematchHtml = await (await render(VOTEMATCH_PATH)).text();
+  const votematch = visibleText(votematchHtml);
+  assert.match(votematch, /茨城県議選2026 ボートマッチ/);
+  assert.match(votematch, /一致度の点数・順位・おすすめは出しません/);
+  assert.ok(votematchHtml.includes('href="/diagnosis"'));
+  for (const question of sentQuestions)
+    assert.ok(votematchHtml.includes(`href="${questionPath(question)}"`), question.id);
 });

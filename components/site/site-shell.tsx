@@ -181,6 +181,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <Link onClick={closeMenu} href="/tsuchiura/elections">
                 土浦市の選挙情報 →
               </Link>
+              <Link onClick={closeMenu} href="/ibaraki-2026">
+                茨城県議選2026（日程・定数） →
+              </Link>
+              <Link onClick={closeMenu} href="/ibaraki-2026/votematch">
+                ボートマッチ（県議選2026） →
+              </Link>
               <Link onClick={closeMenu} href="/ibaraki-2026/tsukuba">
                 県議選・つくば市選挙区 →
               </Link>
@@ -250,6 +256,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </Link>
                 <Link href="/tsukuba/elections">つくば市の選挙情報</Link>
                 <Link href="/tsuchiura/elections">土浦市の選挙情報</Link>
+                <Link href="/ibaraki-2026/tsukuba/results">
+                  つくば市選挙区の開票結果
+                </Link>
+                <Link href="/ibaraki-2026/tsuchiura/results">
+                  土浦市選挙区の開票結果
+                </Link>
+                <Link href="/ibaraki-2026">茨城県議選2026（日程・定数）</Link>
+                <Link href="/ibaraki-2026/votematch">
+                  ボートマッチ（県議選2026）
+                </Link>
                 <Link href="/ibaraki-2026/tsukuba">
                   2026年茨城県議選・つくば市選挙区
                 </Link>

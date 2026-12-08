@@ -135,6 +135,10 @@ test("all application routes render on the Vercel Next.js runtime", async () => 
     "/privacy",
     "/tsuchiura/elections",
     "/ibaraki-2026/tsuchiura",
+    "/ibaraki-2026",
+    "/ibaraki-2026/votematch",
+    "/ibaraki-2026/tsukuba/answers",
+    "/ibaraki-2026/tsukuba/results",
   ]) {
     const response = await fetch(`${origin}${path}`, {
       headers: { "User-Agent": "Twitterbot" },

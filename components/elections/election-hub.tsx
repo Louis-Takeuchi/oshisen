@@ -11,8 +11,24 @@ import {
   questionPath,
   type District,
 } from "@/lib/election2026";
-import { candidatesInDistrict, isDemoData } from "@/lib/candidates2026";
-import { allAnswersPath } from "@/lib/all-answers";
+import {
+  candidatesInDistrict,
+  hasPolicyAnswers,
+  isDemoData,
+  mainVideoFor,
+} from "@/lib/candidates2026";
+import {
+  ELECTION_FACTS_CHECKED_ON,
+  PREFECTURE_HUB_PATH,
+  VOTEMATCH_PATH,
+  districtAnswersPaths,
+  districtElectionFacts,
+  electionFactsCheckedOnLabel,
+  electionResultsPaths,
+  electionSchedule,
+  votingGuidePaths,
+} from "@/lib/election-facts";
+import { districtHubFaq } from "@/lib/election-faq";
 import {
   PREFECTURE_CANDIDATE_INFO_URL,
   PUBLIC_RECORDS_SOURCE_NAME,
@@ -22,20 +38,32 @@ import {
 } from "@/lib/public-records";
 import { project } from "@/lib/project";
 import { pageMetadata } from "@/lib/seo";
+import { withYouTubeUtm } from "@/lib/talk-links";
+import {
+  ElectionSummaryTable,
+  KeyPoints,
+  districtFactSources,
+} from "./election-summary";
+import { Faq, SourceNote } from "./faq";
+import factStyles from "./election-facts.module.css";
 import styles from "@/app/ibaraki-2026/tsukuba/election.module.css";
 
 export { electionHubPaths };
 
-export const electionGuidePaths: Record<District, string> = {
-  tsukuba: "/tsukuba/elections",
-  tsuchiura: "/tsuchiura/elections",
-};
+export const electionGuidePaths = votingGuidePaths;
 
-/** 選挙区ハブのtitle・description。2つの選挙区で同じ文面（選挙区名と人数だけが違う）。 */
+/** パンくずの2段目（県議選全体の入口）。選挙ハブ配下のページで共通に使う。 */
+export const prefectureHubCrumb = {
+  label: "茨城県議選2026",
+  href: PREFECTURE_HUB_PATH,
+} as const;
+
+/** 選挙区ハブのtitle・description。2つの選挙区で同じ文面（選挙区名と数字だけが違う）。 */
 export function electionHubMetadata(district: District) {
   const name = districtNames[district];
   const label = districtLabels[district];
   const count = isDemoData ? 0 : candidatesInDistrict(district).length;
+  const seats = districtElectionFacts[district].seats;
   const questionsNote = `候補者に送った政策の質問（共通6問＋${name}の2問）`;
   return pageMetadata(electionHubPaths[district], {
     title:
@@ -44,8 +72,8 @@ export function electionHubMetadata(district: District) {
         : `2026年 茨城県議会議員選挙 ${label}`,
     description:
       count > 0
-        ? `2026年茨城県議会議員選挙・${label}の候補者${count}人を、届出順の一覧にしています。一人ずつ、政策の質問への本人回答・インタビュー動画・県選挙管理委員会の公開情報を確かめられます。${questionsNote}と掲載方針も紹介します。`
-        : `2026年茨城県議会議員選挙・${label}に向けたオシセンの案内。${questionsNote}、情報の見方、掲載方針を紹介します。`,
+        ? `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}は、定数${seats}に${count}人が立候補しています。候補者を届出順の一覧にし、一人ずつ、政策の質問への本人回答・インタビュー動画・県選挙管理委員会の公開情報を確かめられます。${questionsNote}と掲載方針も紹介します。`
+        : `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${seats}）に向けたオシセンの案内。${questionsNote}、情報の見方、掲載方針を紹介します。`,
     index: true,
   });
 }
@@ -55,6 +83,7 @@ export function ElectionHub({ district }: { district: District }) {
   const name = districtNames[district];
   const label = districtLabels[district];
   const hubPath = electionHubPaths[district];
+  const facts = districtElectionFacts[district];
   const otherDistrict: District =
     district === "tsukuba" ? "tsuchiura" : "tsukuba";
   const questions = [...commonQuestions, ...districtQuestions(district)].sort(
@@ -68,7 +97,8 @@ export function ElectionHub({ district }: { district: District }) {
       <Breadcrumbs
         items={[
           { label: "オシセン", href: "/" },
-          { label: `2026年 茨城県議選・${label}`, href: hubPath },
+          prefectureHubCrumb,
+          { label, href: hubPath },
         ]}
       />
       <p className="eyebrow">政策の問いから、本人のことばへ。</p>
@@ -83,6 +113,48 @@ export function ElectionHub({ district }: { district: District }) {
         候補者に送った政策の質問（共通6問＋{name}
         の2問）と、情報をどのように確認・掲載するかもあわせて公開しています。
       </p>
+
+      <KeyPoints
+        items={[
+          <>
+            {project.electionYear}年{project.electionName}・{label}は、
+            {electionSchedule.noticeDateLabel}告示、
+            <strong>{electionSchedule.votingDateLabel}投開票</strong>です。
+          </>,
+          candidates.length > 0 ? (
+            <>
+              定数{facts.seats}に、{candidates.length}
+              人が立候補しています。このページに、立候補届出順で全員を載せています。
+            </>
+          ) : (
+            <>定数は{facts.seats}です。</>
+          ),
+          <>
+            期日前投票は{electionSchedule.earlyVotingLabel}。投票日当日は
+            {facts.votingHours}です。会場と時間は
+            <Link href={votingGuidePaths[district]} className="text-link">
+              {name}の投票ガイド
+            </Link>
+            にまとめています。
+          </>,
+        ]}
+      />
+
+      <section className={styles.section} aria-labelledby="summary-heading">
+        <h2 id="summary-heading">{label}の選挙概要（県議選2026）</h2>
+        <ElectionSummaryTable district={district} />
+        <div className={styles.relatedLinks}>
+          <Link href={votingGuidePaths[district]}>
+            {name}の投票ガイド（期日前投票所・投票時間） →
+          </Link>
+          <Link href={electionResultsPaths[district]}>
+            {label}の開票結果 →
+          </Link>
+          <a href={facts.noticeUrl} target="_blank" rel="noopener noreferrer">
+            {name}の公式の案内 ↗
+          </a>
+        </div>
+      </section>
 
       <div className={styles.status}>
         <strong className={styles.statusLabel}>{project.status}</strong>
@@ -106,41 +178,95 @@ export function ElectionHub({ district }: { district: District }) {
             人を、届出順に全員載せています。オシセンへの回答や動画がまだない方も、同じ形で載せています。
             名前を選ぶと、その人の政策の回答・インタビュー動画・公開情報のページが開きます。
           </p>
-          <ol className={styles.candidateList}>
-            {candidates.map((candidate) => (
-              <li key={candidate.id}>
-                <Link
-                  href={`/candidates/${candidate.id}`}
-                  className={styles.candidateLink}
-                >
-                  <span className={styles.candidateOrder} aria-hidden="true">
-                    {candidate.filingOrder}
-                  </span>
-                  <span className={styles.candidateText}>
-                    <span className={styles.candidateName}>
-                      {candidate.name}
-                    </span>
-                    {hasSeparateReading(candidate.name, candidate.nameKana) && (
-                      <span className={styles.candidateKana}>
-                        {candidate.nameKana}
-                      </span>
-                    )}
-                  </span>
-                  <span className={styles.candidateMeta}>
-                    {[candidate.partyLabel, candidate.incumbency]
-                      .filter(Boolean)
-                      .join("・")}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <div className={factStyles.tableWrap}>
+            <table className={`${factStyles.table} ${factStyles.stack}`}>
+              <caption>
+                {label}の候補者（立候補届出順）と、オシセンでの掲載状況
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className={factStyles.order}>
+                    届出順
+                  </th>
+                  <th scope="col">氏名（ふりがな）</th>
+                  <th scope="col">党派</th>
+                  <th scope="col">現・新・元</th>
+                  <th scope="col">政策の回答</th>
+                  <th scope="col">インタビュー動画</th>
+                </tr>
+              </thead>
+              <tbody>
+                {candidates.map((candidate) => {
+                  const video = mainVideoFor(candidate.id);
+                  return (
+                    <tr key={candidate.id}>
+                      <td className={factStyles.order}>
+                        {candidate.filingOrder}
+                      </td>
+                      <th scope="row">
+                        <Link href={`/candidates/${candidate.id}`}>
+                          {candidate.name}
+                        </Link>
+                        {hasSeparateReading(
+                          candidate.name,
+                          candidate.nameKana,
+                        ) && (
+                          <span className={factStyles.subtle}>
+                            {candidate.nameKana}
+                          </span>
+                        )}
+                      </th>
+                      <td data-label="党派">{candidate.partyLabel}</td>
+                      <td className={factStyles.nowrap} data-label="現・新・元">
+                        {candidate.incumbency}
+                      </td>
+                      <td className={factStyles.nowrap} data-label="回答">
+                        {hasPolicyAnswers(candidate.id) ? (
+                          <Link href={`/candidates/${candidate.id}#policy`}>
+                            回答を読む
+                            <span className="sr-only">
+                              （{candidate.name}）
+                            </span>
+                          </Link>
+                        ) : candidate.participationStatus ===
+                          "本人から不参加の連絡" ? (
+                          candidate.participationStatus
+                        ) : (
+                          "未回答"
+                        )}
+                      </td>
+                      <td className={factStyles.nowrap} data-label="動画">
+                        {video ? (
+                          <a
+                            href={withYouTubeUtm(video.youtubeUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            動画を見る ↗
+                            <span className="sr-only">
+                              （{candidate.name}・YouTubeを新しいタブで開きます）
+                            </span>
+                          </a>
+                        ) : (
+                          "動画なし"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           <p className={styles.sourceNote}>
             氏名・ふりがな・党派・並び順は、{PUBLIC_RECORDS_SOURCE_NAME}
             の「候補者の氏名及び党派別の一覧」と照合しています（
-            {publicRecordsCheckedOnLabel}確認）。
+            {publicRecordsCheckedOnLabel}確認）。「政策の回答」「インタビュー動画」は、オシセンでの掲載の有無です。
           </p>
           <div className={styles.relatedLinks}>
+            <Link href={districtAnswersPaths[district]}>
+              {label}の候補者全員の回答 比較表 →
+            </Link>
+            <Link href="/candidates">写真つきの候補者一覧 →</Link>
             <a
               href={documents.candidateListUrl}
               target="_blank"
@@ -162,42 +288,9 @@ export function ElectionHub({ district }: { district: District }) {
             >
               県選管：候補者情報・選挙公報のページ ↗
             </a>
-            <Link href="/candidates">写真つきの候補者一覧 →</Link>
           </div>
         </section>
       )}
-
-      <section className={styles.section} aria-labelledby="scope-heading">
-        <h2 id="scope-heading">対象としている選挙・地域</h2>
-        <p>
-          オシセンの実証プロジェクトは、2026年の茨城県議会議員選挙・つくば市選挙区と土浦市選挙区の両地域を対象にしています。
-          このページでは、{label}
-          でのオシセンの取り組みを紹介しています。投票日や立候補者の確定情報は、選挙管理委員会の公式発表をご確認ください。
-        </p>
-        <dl className={styles.facts}>
-          <div>
-            <dt>対象選挙</dt>
-            <dd>
-              {project.electionYear}年 {project.electionName}
-            </dd>
-          </div>
-          <div>
-            <dt>対象地域</dt>
-            <dd>茨城県 {label}</dd>
-          </div>
-          <div>
-            <dt>公開している情報</dt>
-            <dd>候補者の回答・インタビュー動画（届出順）、政策の質問（候補者送付版）、質問台帳、回答の見方、掲載・公平性の方針</dd>
-          </div>
-        </dl>
-        <p>
-          投票日や投票方法を調べたい方は、
-          <Link href={electionGuidePaths[district]} className="text-link">
-            {name}の選挙ガイド
-          </Link>
-          へ。日程・投票所・選挙公報・結果の公式確認先を案内しています。
-        </p>
-      </section>
 
       <section className={styles.section} aria-labelledby="issues-heading">
         <h2 id="issues-heading">政策の質問（共通6問＋{name}の2問）</h2>
@@ -220,13 +313,48 @@ export function ElectionHub({ district }: { district: District }) {
             </li>
           ))}
         </ul>
-        {candidates.length > 0 && (
-          <div className={styles.relatedLinks}>
-            <Link href={allAnswersPath(district)}>
+        <div className={styles.relatedLinks}>
+          <Link href={VOTEMATCH_PATH}>
+            8問に答えて見比べる（ボートマッチ） →
+          </Link>
+          {candidates.length > 0 && (
+            <Link href={districtAnswersPaths[district]}>
               {label}の候補者全員の回答を見くらべる →
             </Link>
+          )}
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="scope-heading">
+        <h2 id="scope-heading">対象としている選挙・地域</h2>
+        <p>
+          オシセンの実証プロジェクトは、2026年の茨城県議会議員選挙・つくば市選挙区と土浦市選挙区の両地域を対象にしています。
+          このページでは、{label}
+          でのオシセンの取り組みを紹介しています。日程や立候補者の確定情報は、選挙管理委員会の公式発表を確かめたうえで載せています。
+        </p>
+        <dl className={styles.facts}>
+          <div>
+            <dt>対象選挙</dt>
+            <dd>
+              {project.electionYear}年 {project.electionName}
+            </dd>
           </div>
-        )}
+          <div>
+            <dt>対象地域</dt>
+            <dd>茨城県 {label}</dd>
+          </div>
+          <div>
+            <dt>公開している情報</dt>
+            <dd>候補者の回答・インタビュー動画（届出順）、政策の質問（候補者送付版）、質問台帳、回答の見方、掲載・公平性の方針</dd>
+          </div>
+        </dl>
+        <p>
+          投票日や投票方法を調べたい方は、
+          <Link href={electionGuidePaths[district]} className="text-link">
+            {name}の選挙ガイド
+          </Link>
+          へ。期日前投票所・投票時間・持ち物と、公式の確認先を案内しています。
+        </p>
       </section>
 
       <section className={styles.section} aria-labelledby="preparation-heading">
@@ -251,27 +379,48 @@ export function ElectionHub({ district }: { district: District }) {
         </div>
       </section>
 
+      <Faq
+        items={districtHubFaq(district, candidates.length)}
+        className={styles.section}
+        title={`${label}の県議選 よくある質問`}
+      />
+
       <section className={styles.section} aria-labelledby="read-more-heading">
-        <h2 id="read-more-heading">情報の見方・掲載方針</h2>
+        <h2 id="read-more-heading">次に読む・情報の見方</h2>
         <p>
-          質問の版の記録は質問台帳へ、掲載・編集の共通基準は中立性ポリシーへ。
+          投票のしかたは投票ガイドへ、質問の版の記録は質問台帳へ、掲載・編集の共通基準は中立性ポリシーへ。
           質問に答える前に、仕組みを確かめることもできます。
         </p>
         <div className={styles.relatedLinks}>
-          <Link href="/issues">政策の質問一覧 →</Link>
-          <Link href="/policy-register">政策の質問台帳 →</Link>
-          <Link href="/sources">情報源・掲載状況 →</Link>
-          <Link href="/neutrality">中立性ポリシー →</Link>
-          <Link href="/diagnosis">質問に答える →</Link>
-          <Link href="/about">オシセンについて →</Link>
+          <Link href={votingGuidePaths[district]}>{name}の投票ガイド →</Link>
+          <Link href={VOTEMATCH_PATH}>茨城県議選2026 ボートマッチ →</Link>
+          <Link href={electionResultsPaths[district]}>
+            {label}の開票結果 →
+          </Link>
+          <Link href={PREFECTURE_HUB_PATH}>茨城県議選2026 全体の案内 →</Link>
           <Link href={electionHubPaths[otherDistrict]}>
             {districtLabels[otherDistrict]}のページ →
           </Link>
           <Link href="/guides/high-school-election">
             高校生と選挙のガイド →
           </Link>
+          <Link href="/issues">政策の質問一覧 →</Link>
+          <Link href="/policy-register">政策の質問台帳 →</Link>
+          <Link href="/sources">情報源・掲載状況 →</Link>
+          <Link href="/neutrality">中立性ポリシー →</Link>
+          <Link href="/diagnosis">質問に答える →</Link>
+          <Link href="/about">オシセンについて →</Link>
         </div>
       </section>
+
+      <SourceNote
+        path={hubPath}
+        pageName={`${project.electionYear}年 ${project.electionName} ${label}`}
+        checkedOn={ELECTION_FACTS_CHECKED_ON}
+        checkedOnLabel={electionFactsCheckedOnLabel}
+        sources={districtFactSources(district)}
+        note="候補者の氏名・党派・並び順の出典と確認日は、候補者一覧の下に書いています。"
+      />
     </main>
   );
 }

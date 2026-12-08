@@ -3,7 +3,7 @@ import { ALL_ANSWERS_PATH, parseAllAnswersDistrict } from "@/lib/all-answers";
 import { AllAnswers } from "@/components/questions/all-answers";
 
 export const metadata = pageMetadata(ALL_ANSWERS_PATH, {
-  title: "候補者全員の回答を見くらべる",
+  title: "候補者全員の回答を見くらべる（政策回答 比較表）",
   description:
     "同じ質問に、候補者それぞれが7段階のどこで答えたかを、1本の目盛りに名前で並べた画面です。選挙区ごとに、立候補届出順で全員を載せています。",
   index: false,

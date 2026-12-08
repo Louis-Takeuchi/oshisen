@@ -21,6 +21,7 @@ export function showsArchiveBanner(pathname: string): boolean {
     pathname === "/talk" ||
     pathname === "/compare" ||
     pathname === "/answers" ||
+    /^\/ibaraki-2026\/[^/]+\/answers$/.test(pathname) ||
     pathname === "/saved" ||
     pathname === "/results" ||
     pathname === "/candidates" ||

@@ -2,7 +2,9 @@
 import Link from "next/link";
 import {
   districtLabels,
+  districtNames,
   districts,
+  electionHubPaths,
   questionPath,
   questionTagLabel,
   questionsForDistrict,
@@ -10,6 +12,11 @@ import {
 } from "@/lib/election2026.ts";
 import { candidatesInDistrict } from "@/lib/candidates2026.ts";
 import { allAnswersPath } from "@/lib/all-answers.ts";
+import {
+  VOTEMATCH_PATH,
+  districtAnswersPaths,
+  votingGuidePaths,
+} from "@/lib/election-facts.ts";
 import {
   useQuestionSession,
   useSavedDistrictDefault,
@@ -28,7 +35,19 @@ import styles from "./all-answers.module.css";
  * 自分が答えていなくても見られる。答えていれば、その位置を同じ目盛りに重ねる。
  * 並びは質問番号の順・候補者は届出順で固定。合計・一致度・順位・並べ替えは作らない。
  */
-export function AllAnswers({ urlDistrict }: { urlDistrict: District | null }) {
+export function AllAnswers({
+  urlDistrict,
+  districtPage = false,
+  breadcrumbs,
+}: {
+  urlDistrict: District | null;
+  /**
+   * 選挙区ごとの固定URL（/ibaraki-2026/<選挙区>/answers）として出すとき true。
+   * 見出しに選挙区名を入れ、選挙区の切り替えも固定URLどうしで行う。
+   */
+  districtPage?: boolean;
+  breadcrumbs?: React.ReactNode;
+}) {
   const { state, ready } = useQuestionSession();
   const savedDistrict = useSavedDistrictDefault();
   const { level, setLevel } = useQuestionLevel();
@@ -44,16 +63,33 @@ export function AllAnswers({ urlDistrict }: { urlDistrict: District | null }) {
   );
   return (
     <main id="main" className={`container page-main ${styles.page}`}>
+      {breadcrumbs}
       <p className="eyebrow">POLICY / 候補者の回答</p>
-      <h1>全員の回答を見くらべる</h1>
+      {districtPage ? (
+        <h1>
+          {districtLabels[district]} 候補者の政策回答 比較表
+          <span className={styles.subtitle}>
+            2026年 茨城県議会議員選挙・全員の回答を見くらべる
+          </span>
+        </h1>
+      ) : (
+        <h1>
+          全員の回答を見くらべる
+          <span className={styles.subtitle}>候補者の政策回答 比較表</span>
+        </h1>
+      )}
       <p className="lead">
         同じ質問に、候補者それぞれが7段階のどこで答えたかを、1本の目盛りに名前で並べています。
+        {districtPage &&
+          `${districtLabels[district]}の候補者${candidatesInDistrict(district).length}人を、立候補届出順で全員載せています。`}
       </p>
       <nav className={styles.districtSwitch} aria-label="選挙区の切り替え">
         {districts.map((value) => (
           <Link
             key={value}
-            href={allAnswersPath(value)}
+            href={
+              districtPage ? districtAnswersPaths[value] : allAnswersPath(value)
+            }
             scroll={false}
             aria-current={district === value ? "true" : undefined}
           >
@@ -142,6 +178,18 @@ export function AllAnswers({ urlDistrict }: { urlDistrict: District | null }) {
           2人を選んでくわしく比べる →
         </Link>
       </div>
+      {districtPage && (
+        <nav className={styles.related} aria-label="次に読む">
+          <Link href={electionHubPaths[district]}>
+            {districtLabels[district]}の候補者一覧（届出順） →
+          </Link>
+          <Link href={VOTEMATCH_PATH}>茨城県議選2026 ボートマッチ →</Link>
+          <Link href={votingGuidePaths[district]}>
+            {districtNames[district]}の投票ガイド →
+          </Link>
+          <Link href="/method">回答・比較の仕組み →</Link>
+        </nav>
+      )}
     </main>
   );
 }

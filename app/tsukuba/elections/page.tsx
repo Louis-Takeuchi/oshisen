@@ -1,10 +1,26 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { electionHubPaths } from "@/components/elections/election-hub";
-
-const electionHubPath = electionHubPaths.tsukuba;
+import { districtFactSources } from "@/components/elections/election-summary";
+import { Faq, SourceNote } from "@/components/elections/faq";
+import {
+  VotingEssentials,
+  VotingKeyPoints,
+} from "@/components/elections/voting-essentials";
+import {
+  ELECTION_FACTS_CHECKED_ON,
+  PREFECTURE_HUB_PATH,
+  VOTEMATCH_PATH,
+  districtElectionFacts,
+  electionFactsCheckedOnLabel,
+} from "@/lib/election-facts";
+import { votingGuideFaq } from "@/lib/election-faq";
 import { pageMetadata } from "@/lib/seo";
 import styles from "./guide.module.css";
+
+const electionHubPath = electionHubPaths.tsukuba;
+const facts = districtElectionFacts.tsukuba;
+const PAGE_NAME = "つくば市の選挙・投票ガイド";
 
 const official = {
   city: "https://www.city.tsukuba.lg.jp/shisei/senkyo/index.html",
@@ -20,9 +36,8 @@ const official = {
 } as const;
 
 export const metadata = pageMetadata("/tsukuba/elections", {
-  title: "つくば市の選挙ガイド｜日程・投票所・候補者情報の調べ方",
-  description:
-    "つくば市の選挙を調べる入口。市長選・市議選と茨城県議選の違い、2026年県議選の日程、投票所・期日前投票・候補者情報・選挙結果の公式確認先、政策の見比べ方を案内します。",
+  title: `${PAGE_NAME}｜期日前投票の場所・投票時間・投票所（茨城県議選2026）`,
+  description: `つくば市の選挙と投票のガイド。2026年12月13日（日）の茨城県議会議員選挙について、期日前投票所${facts.earlyVotingSites.length}か所の場所と時間、当日の投票時間（${facts.votingHours}）、持ち物、開票の日時を、市と県の発表にもとづいてまとめています。市長選・市議選・県議選の違いと、候補者情報の調べ方も案内します。`,
   index: true,
 });
 
@@ -32,50 +47,69 @@ export default function TsukubaElectionsPage() {
       <Breadcrumbs
         items={[
           { label: "オシセン", href: "/" },
-          { label: "つくば市の選挙ガイド", href: "/tsukuba/elections" },
+          { label: PAGE_NAME, href: "/tsukuba/elections" },
         ]}
       />
       <p className="eyebrow">地域の選挙を調べる</p>
       <h1>
-        つくば市の選挙ガイド
+        {PAGE_NAME}
         <span className={styles.subtitle}>
-          日程・投票所・候補者情報の調べ方
+          期日前投票の場所・投票時間・投票所（茨城県議選2026）
         </span>
       </h1>
       <p className="lead">
-        つくば市で投票する選挙には、市長選挙・市議会議員選挙のほか、茨城県の選挙や国政選挙があります。
-        調べたい選挙を確かめて、日程や投票方法の公式情報と、政策を考える材料へ進みましょう。
+        2026年12月13日の茨城県議会議員選挙について、つくば市での期日前投票の場所と時間、当日の投票時間、持ち物をまとめました。
+        つくば市で投票する選挙の種類や、候補者情報・選挙結果の調べ方も案内します。
       </p>
+      <VotingKeyPoints district="tsukuba" />
       <p className={styles.byline}>
         <span>
           作成：<Link href="/about">オシセン（運営者情報）</Link>
         </span>
         <span>
-          公式情報の確認日：<time dateTime="2026-10-08">2026年10月8日</time>
+          公式情報の確認日：
+          <time dateTime={ELECTION_FACTS_CHECKED_ON}>
+            {electionFactsCheckedOnLabel}
+          </time>
         </span>
       </p>
 
       <nav className={styles.contents} aria-label="このページの目次">
+        <a href="#early-voting">期日前投票の場所と時間</a>
+        <a href="#voting-day">投票日の時間と投票所</a>
+        <a href="#what-to-bring">持ち物・投票できる人</a>
+        <a href="#election-summary">選挙概要と開票</a>
         <a href="#schedule">選挙の日程</a>
         <a href="#election-types">選挙の種類</a>
-        <a href="#voting">投票所・期日前投票</a>
+        <a href="#voting">投票所・不在者投票の確認先</a>
         <a href="#candidates">候補者・選挙公報</a>
         <a href="#results">選挙結果</a>
         <a href="#compare">政策の見比べ方</a>
+        <a href="#faq">よくある質問</a>
       </nav>
+
+      <VotingEssentials district="tsukuba" />
 
       <section className="document-section" id="schedule">
         <h2>つくば市で行われる選挙の日程は？</h2>
         <p>
           茨城県選挙管理委員会は、2026年の茨城県議会議員一般選挙の投票日を
-          <strong>12月13日（日）</strong>と案内しています。
+          <strong>12月13日（日）</strong>と案内しています。告示日は12月4日（金）でした。
           県が案内する期日前投票の期間は12月5日（土）〜12月12日（土）ですが、一部の投票所では異なります。
-          つくば市内の会場ごとの日程・時間は、市が公表する今回の選挙の案内で確認してください。
+          つくば市内の会場ごとの日程・時間は、このページの
+          <a href="#early-voting" className="text-link">
+            期日前投票の表
+          </a>
+          にまとめています。
         </p>
         <p>
           出典：
           <a href={official.prefecturalElection} className="text-link">
             茨城県「2026年茨城県議会議員一般選挙 各種情報」
+          </a>
+          、
+          <a href={facts.noticeUrl} className="text-link">
+            {facts.noticeTitle}
           </a>
         </p>
         <p>
@@ -90,16 +124,6 @@ export default function TsukubaElectionsPage() {
           </a>
           で確認できます。検索結果では、選挙名と実施年まで確かめましょう。
         </p>
-        <div className={styles.notice}>
-          <h3>つくば市の当日投票は、終了時刻の変更に注意</h3>
-          <p>
-            つくば市は、2026年度以降に行う選挙から、市内のすべての当日投票所の終了時刻を18時に変更する方針を公表しています。
-            期日前投票の時間とは異なるため、届いた投票所入場整理券と最新の市の案内を確認してください。
-          </p>
-          <a href={official.pollingHours} className="text-link">
-            つくば市「投票日当日の投票終了時刻を18時に変更します」
-          </a>
-        </div>
       </section>
 
       <section className="document-section" id="election-types">
@@ -243,8 +267,10 @@ export default function TsukubaElectionsPage() {
         </p>
         <div className={styles.links}>
           <Link href={electionHubPath}>
-            2026年茨城県議選・つくば市選挙区の取り組み →
+            2026年茨城県議選・つくば市選挙区の候補者一覧 →
           </Link>
+          <Link href={VOTEMATCH_PATH}>茨城県議選2026 ボートマッチ →</Link>
+          <Link href={PREFECTURE_HUB_PATH}>茨城県議選2026 全体の案内 →</Link>
           <Link href="/tsuchiura/elections">土浦市の選挙ガイド →</Link>
           <Link href="/issues">政策の質問一覧 →</Link>
           <Link href="/method">政策回答の比較方法 →</Link>
@@ -252,6 +278,26 @@ export default function TsukubaElectionsPage() {
           <Link href="/neutrality">中立性ポリシー →</Link>
         </div>
       </section>
+
+      <Faq
+        items={votingGuideFaq("tsukuba")}
+        title="つくば市の投票 よくある質問（県議選2026）"
+      />
+
+      <SourceNote
+        path="/tsukuba/elections"
+        pageName={PAGE_NAME}
+        checkedOn={ELECTION_FACTS_CHECKED_ON}
+        checkedOnLabel={electionFactsCheckedOnLabel}
+        sources={[
+          ...districtFactSources("tsukuba"),
+          {
+            label: "つくば市「投票日当日の投票終了時刻を18時に変更します」",
+            href: official.pollingHours,
+          },
+          { label: facts.pollingPlacesTitle, href: facts.pollingPlacesUrl },
+        ]}
+      />
     </main>
   );
 }

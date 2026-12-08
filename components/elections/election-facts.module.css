@@ -1,0 +1,319 @@
+/* 選挙の事実情報（要点・概要表・よくある質問・出典）を、どのページでも同じ形で出すための部品。 */
+
+.keyPoints {
+  margin-top: 28px;
+  padding: 20px 24px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+
+.keyPointsLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.keyPoints ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.keyPoints li {
+  padding-block: 3px;
+  line-height: 1.9;
+}
+
+.checked {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.tableWrap {
+  margin-top: 22px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.table caption {
+  margin-bottom: 10px;
+  color: var(--muted);
+  text-align: left;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  background: var(--blue-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: 650;
+}
+
+.summary tbody th {
+  width: 34%;
+  background: var(--blue-soft);
+  white-space: nowrap;
+}
+
+.table a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.subtle {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.order {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.mark {
+  display: inline-block;
+  padding: 1px 10px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.faq {
+  margin-top: 22px;
+}
+
+.faq > div {
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.faq dt {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.faq dd {
+  margin: 8px 0 0;
+  line-height: 2;
+}
+
+.faqLinks,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 8px;
+}
+
+.links {
+  margin-top: 22px;
+}
+
+.faqLinks a,
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sources {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.sources h2 {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.sources ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.sources a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.statusBox {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border: 1px solid #d9c56c;
+  border-radius: var(--radius-md);
+  background: var(--yellow-soft);
+}
+
+.statusBox strong {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.statusBox p {
+  line-height: 1.9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 26px;
+}
+
+/* 狭い画面では、候補者の表を1人ずつのまとまりに積む（列を細らせて1文字ずつ折り返さないため）。 */
+@media (max-width: 640px) {
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stack tbody tr {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 10px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stack tbody th,
+  .stack tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .stack tbody .order {
+    grid-row: 1 / span 3;
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .stack tbody th,
+  .stack tbody .wide {
+    grid-column: 2 / -1;
+  }
+
+  .stack tbody th {
+    font-size: 17px;
+  }
+
+  .stack tbody td[data-label]::before {
+    content: attr(data-label) "：";
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
+
+/* 狭い画面では、会場の表も1会場ずつ積む（会場名・住所の下に、期間と時間）。 */
+@media (max-width: 640px) {
+  .rows thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .rows tbody tr {
+    display: block;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rows tbody th,
+  .rows tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .rows tbody th {
+    margin-bottom: 4px;
+    font-size: 16px;
+  }
+
+  .rows tbody td[data-label]::before {
+    content: attr(data-label) "：";
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .keyPoints,
+  .statusBox {
+    padding: 16px 18px;
+  }
+
+  .table {
+    font-size: 14px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 8px;
+  }
+
+  .summary tbody th {
+    width: 38%;
+    white-space: normal;
+  }
+}

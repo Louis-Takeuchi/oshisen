@@ -44,6 +44,10 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+.answer + .answer {
+  margin-top: 20px;
+}
+
 .answer strong {
   font-size: 18px;
   line-height: 1.9;

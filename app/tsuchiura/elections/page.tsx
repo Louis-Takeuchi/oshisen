@@ -1,7 +1,24 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { districtFactSources } from "@/components/elections/election-summary";
+import { Faq, SourceNote } from "@/components/elections/faq";
+import {
+  VotingEssentials,
+  VotingKeyPoints,
+} from "@/components/elections/voting-essentials";
+import {
+  ELECTION_FACTS_CHECKED_ON,
+  PREFECTURE_HUB_PATH,
+  VOTEMATCH_PATH,
+  districtElectionFacts,
+  electionFactsCheckedOnLabel,
+} from "@/lib/election-facts";
+import { votingGuideFaq } from "@/lib/election-faq";
 import { pageMetadata } from "@/lib/seo";
 import styles from "@/app/tsukuba/elections/guide.module.css";
+
+const facts = districtElectionFacts.tsuchiura;
+const PAGE_NAME = "土浦市の選挙・投票ガイド";
 
 const official = {
   city: "https://www.city.tsuchiura.lg.jp/shisei/senkyo/",
@@ -19,9 +36,8 @@ const official = {
 } as const;
 
 export const metadata = pageMetadata("/tsuchiura/elections", {
-  title: "土浦市の選挙ガイド｜日程・投票所・候補者情報の調べ方",
-  description:
-    "土浦市の選挙を調べる入口。市長選・市議選と茨城県議選の違い、2026年県議選の日程、投票所・期日前投票・候補者情報・選挙結果の公式確認先、政策の見比べ方を案内します。",
+  title: `${PAGE_NAME}｜期日前投票の場所・投票時間・投票所（茨城県議選2026）`,
+  description: `土浦市の選挙と投票のガイド。2026年12月13日（日）の茨城県議会議員選挙について、期日前投票所${facts.earlyVotingSites.length}か所の場所と時間、当日の投票時間（${facts.votingHours}）、持ち物、開票の日時を、市と県の発表にもとづいてまとめています。市長選・市議選・県議選の違いと、候補者情報の調べ方も案内します。`,
   index: true,
 });
 
@@ -31,37 +47,48 @@ export default function TsuchiuraElectionsPage() {
       <Breadcrumbs
         items={[
           { label: "オシセン", href: "/" },
-          { label: "土浦市の選挙ガイド", href: "/tsuchiura/elections" },
+          { label: PAGE_NAME, href: "/tsuchiura/elections" },
         ]}
       />
       <p className="eyebrow">地域の選挙を調べる</p>
       <h1>
-        土浦市の選挙ガイド
+        {PAGE_NAME}
         <span className={styles.subtitle}>
-          日程・投票所・候補者情報の調べ方
+          期日前投票の場所・投票時間・投票所（茨城県議選2026）
         </span>
       </h1>
       <p className="lead">
-        土浦市で投票する選挙には、市長選挙・市議会議員選挙のほか、茨城県の選挙や国政選挙があります。
-        調べたい選挙を確かめて、日程や投票方法の公式情報と、政策を考える材料へ進みましょう。
+        2026年12月13日の茨城県議会議員選挙について、土浦市での期日前投票の場所と時間、当日の投票時間、持ち物をまとめました。
+        土浦市で投票する選挙の種類や、候補者情報・選挙結果の調べ方も案内します。
       </p>
+      <VotingKeyPoints district="tsuchiura" />
       <p className={styles.byline}>
         <span>
           作成：<Link href="/about">オシセン（運営者情報）</Link>
         </span>
         <span>
-          公式情報の確認日：<time dateTime="2026-11-25">2026年11月25日</time>
+          公式情報の確認日：
+          <time dateTime={ELECTION_FACTS_CHECKED_ON}>
+            {electionFactsCheckedOnLabel}
+          </time>
         </span>
       </p>
 
       <nav className={styles.contents} aria-label="このページの目次">
+        <a href="#early-voting">期日前投票の場所と時間</a>
+        <a href="#voting-day">投票日の時間と投票所</a>
+        <a href="#what-to-bring">持ち物・投票できる人</a>
+        <a href="#election-summary">選挙概要と開票</a>
         <a href="#schedule">選挙の日程</a>
         <a href="#election-types">選挙の種類</a>
-        <a href="#voting">投票所・期日前投票</a>
+        <a href="#voting">投票所・不在者投票の確認先</a>
         <a href="#candidates">候補者・選挙公報</a>
         <a href="#results">選挙結果</a>
         <a href="#compare">政策の見比べ方</a>
+        <a href="#faq">よくある質問</a>
       </nav>
+
+      <VotingEssentials district="tsuchiura" />
 
       <section className="document-section" id="schedule">
         <h2>土浦市で行われる選挙の日程は？</h2>
@@ -69,7 +96,11 @@ export default function TsuchiuraElectionsPage() {
           土浦市は、2026年（令和8年）の茨城県議会議員一般選挙について、投票日を
           <strong>12月13日（日）</strong>
           、告示日（立候補届出日）を12月4日（金）と案内しています。
-          市が案内する期日前投票の期間は12月5日（土）〜12月12日（土）です。会場ごとの受付時間は市の案内で確認してください。
+          市が案内する期日前投票の期間は12月5日（土）〜12月12日（土）です。会場ごとの時間は、このページの
+          <a href="#early-voting" className="text-link">
+            期日前投票の表
+          </a>
+          にまとめています。
         </p>
         <p>
           出典：
@@ -89,16 +120,6 @@ export default function TsuchiuraElectionsPage() {
           </a>
           で確認できます。検索結果では、選挙名と実施年まで確かめましょう。
         </p>
-        <div className={styles.notice}>
-          <h3>当日の投票は18時までです</h3>
-          <p>
-            土浦市の案内では、今回の県議選の投票日当日の投票時間は午前7時から午後6時までです。
-            期日前投票の受付時間とは異なるため、届いた投票所入場券と最新の市の案内を確認してください。
-          </p>
-          <a href={official.kengisen2026} className="text-link">
-            土浦市の今回の選挙の案内を見る
-          </a>
-        </div>
       </section>
 
       <section className="document-section" id="election-types">
@@ -241,8 +262,10 @@ export default function TsuchiuraElectionsPage() {
         </p>
         <div className={styles.links}>
           <Link href="/ibaraki-2026/tsuchiura">
-            2026年茨城県議選・土浦市選挙区の取り組み →
+            2026年茨城県議選・土浦市選挙区の候補者一覧 →
           </Link>
+          <Link href={VOTEMATCH_PATH}>茨城県議選2026 ボートマッチ →</Link>
+          <Link href={PREFECTURE_HUB_PATH}>茨城県議選2026 全体の案内 →</Link>
           <Link href="/tsukuba/elections">つくば市の選挙ガイド →</Link>
           <Link href="/issues">政策の質問一覧 →</Link>
           <Link href="/method">政策回答の比較方法 →</Link>
@@ -250,6 +273,23 @@ export default function TsuchiuraElectionsPage() {
           <Link href="/neutrality">中立性ポリシー →</Link>
         </div>
       </section>
+
+      <Faq
+        items={votingGuideFaq("tsuchiura")}
+        title="土浦市の投票 よくある質問（県議選2026）"
+      />
+
+      <SourceNote
+        path="/tsuchiura/elections"
+        pageName={PAGE_NAME}
+        checkedOn={ELECTION_FACTS_CHECKED_ON}
+        checkedOnLabel={electionFactsCheckedOnLabel}
+        sources={[
+          ...districtFactSources("tsuchiura"),
+          { label: facts.pollingPlacesTitle, href: facts.pollingPlacesUrl },
+          { label: "土浦市「期日前投票」", href: official.earlyVoting },
+        ]}
+      />
     </main>
   );
 }

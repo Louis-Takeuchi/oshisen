@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { pageMetadata, siteDescription, siteTitle } from "@/lib/seo";
-import { OrganizationData } from "@/components/site/organization-data";
+import { WebSiteData } from "@/components/site/organization-data";
 import { HomeTitle } from "@/components/home/home-title";
 import { ServiceIntroduction } from "@/components/home/service-introduction";
 import { NewsSection } from "@/components/home/news-section";
 import { projectLabel } from "@/lib/project";
+import {
+  PREFECTURE_HUB_PATH,
+  VOTEMATCH_PATH,
+  districtElectionFacts,
+} from "@/lib/election-facts";
 import { HomeEntry } from "@/components/home/home-entry";
 import { HomeCandidates } from "@/components/home/home-candidates";
 import {
@@ -23,7 +28,7 @@ export const metadata = pageMetadata("/", {
 export default function Home() {
   return (
     <main id="main" className={styles.home}>
-      <OrganizationData website />
+      <WebSiteData />
       <HomeTitle />
       <HomeEntry />
       <HomeCandidates />
@@ -62,9 +67,11 @@ export default function Home() {
           </Link>
           <Link href="/tsukuba/elections">
             <span className={styles.menuNumber}>地域の選挙を調べる</span>
-            <h3>つくば市の選挙情報ガイド</h3>
+            <h3>つくば市の選挙・投票ガイド</h3>
             <p>
-              市長選・市議選・県議選の違いと、日程・投票所・候補者情報を確認できる公式窓口へ。
+              県議選の期日前投票所
+              {districtElectionFacts.tsukuba.earlyVotingSites.length}
+              か所の場所と時間、当日の投票時間（午後6時まで）、持ち物をまとめています。
             </p>
             <span className={styles.menuArrow} aria-hidden="true">
               <svg
@@ -84,9 +91,11 @@ export default function Home() {
           </Link>
           <Link href="/tsuchiura/elections">
             <span className={styles.menuNumber}>地域の選挙を調べる</span>
-            <h3>土浦市の選挙情報ガイド</h3>
+            <h3>土浦市の選挙・投票ガイド</h3>
             <p>
-              2026年県議選の日程と、投票所・期日前投票・候補者情報を確認できる公式窓口へ。
+              県議選の期日前投票所
+              {districtElectionFacts.tsuchiura.earlyVotingSites.length}
+              か所の場所と時間、当日の投票時間（午後6時まで）、持ち物をまとめています。
             </p>
             <span className={styles.menuArrow} aria-hidden="true">
               <svg
@@ -105,6 +114,13 @@ export default function Home() {
             </span>
           </Link>
         </div>
+        <Link href={PREFECTURE_HUB_PATH} className={styles.moreLink}>
+          茨城県議選2026の日程・定数・選挙区 <span aria-hidden="true">→</span>
+        </Link>
+        <br />
+        <Link href={VOTEMATCH_PATH} className={styles.moreLink}>
+          茨城県議選2026 ボートマッチとは <span aria-hidden="true">→</span>
+        </Link>
       </section>
       <ServiceIntroduction />
       <section className={styles.menuSection} aria-labelledby="menu-title">

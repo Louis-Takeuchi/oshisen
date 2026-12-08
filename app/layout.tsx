@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import { OrganizationData } from "@/components/site/organization-data";
 import { SiteShell } from "@/components/site/site-shell";
 import { VisitorAnalytics } from "@/components/privacy/visitor-analytics";
 import {
@@ -87,6 +88,7 @@ export default function RootLayout({
     <html lang="ja">
       <body>
         <SiteShell>{children}</SiteShell>
+        <OrganizationData />
         <VisitorAnalytics
           enabled={isVisitorAnalyticsDeployment(
             process.env.NODE_ENV,

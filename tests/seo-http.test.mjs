@@ -10,6 +10,18 @@ import {
 
 const publicOrigin = "https://www.oshisen.com";
 const districtPaths = ["/ibaraki-2026/tsukuba", "/ibaraki-2026/tsuchiura"];
+// 県議選全体の入口・ボートマッチ・開票結果（2026-12-08 追加）。
+const electionPaths = [
+  "/ibaraki-2026",
+  "/ibaraki-2026/votematch",
+  "/ibaraki-2026/tsukuba/results",
+  "/ibaraki-2026/tsuchiura/results",
+];
+// 選挙区ごとの回答比較表。実在の候補者を掲載しているあいだだけ検索に載せる。
+const answerTablePaths = [
+  "/ibaraki-2026/tsukuba/answers",
+  "/ibaraki-2026/tsuchiura/answers",
+];
 const districtPath = districtPaths[0];
 const guidePaths = [
   "/guides/high-school-election",
@@ -41,6 +53,7 @@ const publicPaths = [
   "/talk",
   "/policy-register",
   ...districtPaths,
+  ...electionPaths,
   ...guidePaths,
   ...questionPaths,
 ];
@@ -50,6 +63,7 @@ const candidatesIndexable = hasPublishedCandidates && !isDemoData;
 const candidatePaths = candidatesIndexable
   ? [
       "/candidates",
+      ...answerTablePaths,
       ...candidates2026.map((candidate) => `/candidates/${candidate.id}`),
     ]
   : [];
@@ -61,7 +75,8 @@ const excludedPaths = [
   "/results",
   "/compare",
   "/saved",
-  ...(candidatesIndexable ? [] : ["/candidates"]),
+  "/answers",
+  ...(candidatesIndexable ? [] : ["/candidates", ...answerTablePaths]),
 ];
 
 function decodeEntities(value) {
@@ -371,7 +386,7 @@ export function registerSeoHttpTests({ getOrigin, startServer }) {
     );
     assert.ok(aboutOrganization, "about Organization");
     assert.equal(aboutOrganization["@id"], organization["@id"]);
-    for (const path of [...districtPaths, ...guidePaths]) {
+    for (const path of [...districtPaths, ...electionPaths, ...guidePaths]) {
       const data = structuredData(
         (await fetchPage(getOrigin(), path)).html,
         path,

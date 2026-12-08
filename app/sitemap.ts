@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { questionPath, sentQuestions } from "@/lib/election2026";
 import { candidates2026, isDemoData } from "@/lib/candidates2026";
 import {
+  candidateDataPagePaths,
   isSearchIndexingEnabled,
   publicPagePaths,
   publicSiteOrigin,
@@ -15,7 +16,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     ...publicPagePaths,
     ...sentQuestions.map((question) => questionPath(question)),
-    ...(indexableCandidates.length ? ["/candidates"] : []),
+    ...(indexableCandidates.length
+      ? ["/candidates", ...candidateDataPagePaths]
+      : []),
     ...indexableCandidates.map((candidate) => `/candidates/${candidate.id}`),
   ];
   return paths.map((path) => ({ url: new URL(path, publicSiteOrigin()).href }));

@@ -29,8 +29,14 @@ const publicPaths = new Set([
   "/guides/high-school-election",
   "/tsukuba/elections",
   "/tsuchiura/elections",
+  "/ibaraki-2026",
+  "/ibaraki-2026/votematch",
   "/ibaraki-2026/tsukuba",
   "/ibaraki-2026/tsuchiura",
+  "/ibaraki-2026/tsukuba/answers",
+  "/ibaraki-2026/tsuchiura/answers",
+  "/ibaraki-2026/tsukuba/results",
+  "/ibaraki-2026/tsuchiura/results",
 ]);
 
 export function isVisitorAnalyticsDeployment(
