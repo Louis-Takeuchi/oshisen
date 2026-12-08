@@ -20,6 +20,7 @@ export function showsArchiveBanner(pathname: string): boolean {
   return (
     pathname === "/talk" ||
     pathname === "/compare" ||
+    pathname === "/answers" ||
     pathname === "/saved" ||
     pathname === "/results" ||
     pathname === "/candidates" ||

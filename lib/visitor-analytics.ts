@@ -14,6 +14,7 @@ const publicPaths = new Set([
   "/results",
   "/candidates",
   "/compare",
+  "/answers",
   "/saved",
   "/issues",
   "/talk",

@@ -42,6 +42,8 @@
   line-height: 1.3;
   text-align: center;
   overflow-wrap: anywhere;
+  /* 入りきらない名前は「はせ／ざわ」のように半分ずつに折る。 */
+  text-wrap: balance;
 }
 .you {
   background: var(--yellow);
@@ -89,13 +91,15 @@
   line-height: 1.7;
 }
 @media (max-width: 480px) {
+  /* 幅390pxの画面で、4文字の名前（はせざわ）が1行に収まる寸法。 */
   .column {
-    padding-inline: 2px;
+    padding-inline: 1px;
   }
   .you,
   .chip {
-    padding: 2px;
+    padding: 2px 1px;
     border-radius: var(--radius-xs);
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: -0.02em;
   }
 }

@@ -1,0 +1,179 @@
+.districtSwitch {
+  display: inline-flex;
+  margin-top: 28px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: white;
+  overflow: hidden;
+}
+.districtSwitch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 20px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.districtSwitch a + a {
+  border-left: 2px solid var(--ink);
+}
+.districtSwitch a:hover {
+  background: var(--yellow-soft);
+}
+.districtSwitch a[aria-current="true"] {
+  background: var(--blue);
+  color: white;
+}
+
+.guide {
+  max-width: 52rem;
+  margin-block: 24px 28px;
+  padding: 16px 20px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: white;
+  box-shadow: var(--shadow-pop-md);
+}
+.guide h2 {
+  font-size: 15px;
+}
+.guide ul {
+  margin: 8px 0 0;
+  padding-left: 1.3em;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.guide li:last-child {
+  color: var(--muted);
+}
+.yourNote {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.youSample {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "scale"
+    "link";
+  padding-block: 24px;
+  border-top: 2px solid var(--ink);
+  scroll-margin-top: 6rem;
+}
+.head {
+  grid-area: head;
+}
+.scale {
+  grid-area: scale;
+  min-width: 0;
+}
+.pageLink {
+  grid-area: link;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--blue);
+}
+.tagLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+.tag {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+.number {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.head h2 {
+  max-width: 48rem;
+  color: var(--ink);
+  font-size: clamp(1.02rem, 1.7vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.fullAnswers {
+  margin-top: 0.8rem;
+}
+.fullAnswers > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: white;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fullAnswers[open] > summary {
+  background: var(--blue-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 28px;
+  border-top: 2px solid var(--ink);
+}
+
+/* 広い画面では、左に質問・右に目盛りを置いて、質問を縦に見渡せるようにする。 */
+@media (min-width: 900px) {
+  .question {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    grid-template-areas:
+      "head scale"
+      "link scale";
+    grid-template-rows: auto 1fr;
+    column-gap: 36px;
+  }
+  .scale > :first-child {
+    margin-top: 0;
+  }
+  .pageLink {
+    align-self: start;
+  }
+}
+@media (max-width: 480px) {
+  .districtSwitch {
+    display: flex;
+  }
+  .districtSwitch a {
+    flex: 1 1 0;
+    justify-content: center;
+    padding-inline: 8px;
+  }
+  .actions :global(.button) {
+    width: 100%;
+  }
+}

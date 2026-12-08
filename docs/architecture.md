@@ -12,6 +12,7 @@ Next.js の App Router です。ページは部品を組み合わせるだけに
 | `/diagnosis`・`/questions`・`/results`                                                       | 選挙区を選び、候補者と同じ質問（選挙区ごとに8問）に7段階で回答して見直す     |
 | `/issues`・`/q/[slug]`                                                                       | 質問の一覧と、1問ずつのページ。候補者の回答を届出順に並べる                  |
 | `/candidates`・`/candidates/[id]`                                                            | 候補者の一覧と個別ページ                                                     |
+| `/answers`                                                                                   | 選挙区の候補者全員の回答を、1問ずつ7段階の目盛りに名前で並べて見比べる       |
 | `/compare`・`/saved`・`/interests`                                                           | 同じ選挙区の2人の比較、気になる候補の保存、知りたい質問の選択                |
 | `/talk`・`/stories`                                                                          | インタビュー動画の一覧、インタビューの質問項目                               |
 | `/tsukuba/elections`・`/tsuchiura/elections`                                                 | 市ごとの選挙案内（日程・投票所などの公式確認先）                             |

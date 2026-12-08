@@ -12,6 +12,7 @@ import {
   type District,
 } from "@/lib/election2026";
 import { candidatesInDistrict, isDemoData } from "@/lib/candidates2026";
+import { allAnswersPath } from "@/lib/all-answers";
 import {
   PREFECTURE_CANDIDATE_INFO_URL,
   PUBLIC_RECORDS_SOURCE_NAME,
@@ -219,6 +220,13 @@ export function ElectionHub({ district }: { district: District }) {
             </li>
           ))}
         </ul>
+        {candidates.length > 0 && (
+          <div className={styles.relatedLinks}>
+            <Link href={allAnswersPath(district)}>
+              {label}の候補者全員の回答を見くらべる →
+            </Link>
+          </div>
+        )}
       </section>
 
       <section className={styles.section} aria-labelledby="preparation-heading">

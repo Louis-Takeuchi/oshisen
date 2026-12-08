@@ -26,6 +26,7 @@ import {
   nameWithReading,
 } from "../lib/public-records.ts";
 import { comparisonPath } from "../lib/comparison.ts";
+import { allAnswersPath } from "../lib/all-answers.ts";
 import { publicPagePaths } from "../lib/seo.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 import {
@@ -145,6 +146,7 @@ test("all current public routes render without fictional candidates or match sco
     "/results",
     "/candidates",
     "/compare",
+    "/answers",
     "/saved",
     "/issues",
     "/talk",
@@ -372,6 +374,76 @@ test("the comparison opens from a shared URL in filing order, and every candidat
   }
 });
 
+test("the all-answers page puts every candidate of one district on each question, in a fixed order", async () => {
+  for (const district of districts) {
+    const other = districts.find((value) => value !== district);
+    const pathname = allAnswersPath(district);
+    const response = await render(pathname);
+    assert.equal(response.status, 200, pathname);
+    const html = await response.text();
+    assert.equal([...html.matchAll(/<h1\b/g)].length, 1, pathname);
+    assert.match(html, /name="robots" content="noindex/, pathname);
+    assertNoCandidateFixturesOrScores(html, pathname);
+    // 選んだ選挙区だけが「現在の選挙区」になり、もう一方へのリンクも残る。
+    const current = [...html.matchAll(/<a\b[^>]*aria-current="true"[^>]*>/g)]
+      .map((match) => match[0])
+      .filter((tag) => tag.includes('href="/answers'));
+    assert.equal(current.length, 1, `${pathname}: one current district`);
+    assert.ok(current[0].includes(`href="${pathname}"`), pathname);
+    assert.ok(html.includes(`href="${allAnswersPath(other)}"`), pathname);
+
+    // 質問は共通6問＋その選挙区の2問を、質問番号の順に。別の選挙区の質問は出さない。
+    const flow = sentQuestions
+      .filter(
+        (question) =>
+          question.scope === "common" || question.scope === district,
+      )
+      .sort((a, b) => a.order - b.order);
+    let last = -1;
+    for (const question of flow) {
+      const at = html.indexOf(`id="q-${question.id}"`);
+      assert.ok(at > last, `${pathname}: ${question.id} in question order`);
+      last = at;
+      assert.ok(html.includes(question.text), `${pathname}: ${question.id}`);
+    }
+    for (const question of sentQuestions.filter(
+      (question) => question.scope === other,
+    ))
+      assert.ok(!html.includes(`id="q-${question.id}"`), question.id);
+
+    // 回答の有無にかかわらず、その選挙区の全員が載る。別の選挙区の人は載らない。
+    for (const candidate of candidatesInDistrict(district))
+      assert.ok(
+        html.includes(`href="/candidates/${candidate.id}"`),
+        `${pathname}: ${candidate.id}`,
+      );
+    for (const candidate of candidatesInDistrict(other))
+      assert.ok(
+        !html.includes(`href="/candidates/${candidate.id}"`),
+        `${pathname}: ${candidate.id} belongs to the other district`,
+      );
+
+    // 選挙区ハブから、その選挙区の画面に入れる。
+    const hub = await (await render(electionHubPaths[district])).text();
+    assert.equal(
+      hub.includes(`href="${pathname}"`),
+      candidatesInDistrict(district).length > 0 && !isDemoData,
+      `${electionHubPaths[district]}: link to ${pathname}`,
+    );
+  }
+
+  // 選挙区の指定がない・不正なときは、つくば市選挙区から始まる。
+  for (const pathname of ["/answers", "/answers?district=nowhere"]) {
+    const html = await (await render(pathname)).text();
+    for (const question of sentQuestions)
+      assert.equal(
+        html.includes(`id="q-${question.id}"`),
+        question.scope !== "tsuchiura",
+        `${pathname}: ${question.id}`,
+      );
+  }
+});
+
 test("old draft-theme pages redirect to the question list", async () => {
   for (const legacy of [
     "/ibaraki-2026/tsukuba/issues/transport",
@@ -496,6 +568,7 @@ test("Sites serves a crawlable robots file and a sitemap that excludes personal 
   for (const pathname of [
     ...(candidatesIndexable ? [] : ["/candidates"]),
     "/compare",
+    "/answers",
     "/diagnosis",
     "/questions",
     "/results",

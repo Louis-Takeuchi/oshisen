@@ -12,6 +12,7 @@
 | `/ibaraki-2026/tsukuba`、配下の8テーマ                                     | プロジェクト案内と設問案としてindex            |
 | `/research`                                                                | 手元のJSONを確認する作業画面のためnoindex      |
 | `/diagnosis`、`/questions`、`/results`、`/compare`、`/saved`、`/interests` | アプリ操作・個人の状態を表示するためnoindex    |
+| `/answers`                                                                 | 選挙区の切り替えと利用者の回答の重ね表示がある操作画面のためnoindex |
 | `/candidates`、`/candidates/[id]`                                          | 公開確認が完了した実在データだけindex。2026-12-04から16人を掲載 |
 
 すべてfollowを許可します。robots.txtではクロールを許可して、ページのnoindexを読めるようにします。Vercel Preview・Developmentと開発サーバーでは公開ページもnoindexになり、サイトマップは空です。Sites側の閲覧制限はそのまま維持します。

@@ -76,7 +76,7 @@ test("visitor analytics is off during SSR, local development, preview and Sites"
 });
 
 test("only known page kinds and a single anonymized candidate path are accepted", () => {
-  for (const path of ["/", "/diagnosis", "/questions", "/results", "/candidates", "/compare", "/saved", "/issues", "/about", "/method", "/sources", "/privacy"]) {
+  for (const path of ["/", "/diagnosis", "/questions", "/results", "/candidates", "/compare", "/answers", "/saved", "/issues", "/about", "/method", "/sources", "/privacy"]) {
     assert.equal(visitorAnalyticsPath(path), path);
   }
   for (const path of ["/candidates/sato-misaki", "/candidates/tanaka-aya/", "/candidates/[id]", "/candidates/private%40example.com"]) {

@@ -163,6 +163,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <Link onClick={closeMenu} href="/results">
                 自分の回答を見返す →
               </Link>
+              <Link onClick={closeMenu} href="/answers">
+                全員の回答を見くらべる →
+              </Link>
               <Link onClick={closeMenu} href="/compare">
                 2人の回答を比べる →
               </Link>
@@ -239,6 +242,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <Link href="/issues">政策の質問一覧</Link>
                 <Link href="/candidates">候補者</Link>
                 <Link href="/talk">インタビュー動画</Link>
+                <Link href="/answers">全員の回答を見くらべる</Link>
                 <Link href="/compare">2人の回答を比べる</Link>
                 <Link href="/saved">気になる候補</Link>
                 <Link href="/guides/high-school-election">
