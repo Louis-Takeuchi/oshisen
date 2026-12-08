@@ -502,6 +502,71 @@
   background: white;
 }
 
+/* 比較：質問の並びの切り替えと共有 */
+.compareTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 24px;
+}
+
+.compareTools .districtTabs {
+  margin-top: 0;
+}
+
+.compareShare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.compareShare button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.compareShare button:hover {
+  background: var(--paper);
+}
+
+.orderNote:empty {
+  display: none;
+}
+
+/* その一問での2人の差と、利用者自身の回答（どちらも小さく、同じ形で） */
+.compareMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.compareDifference,
+.compareYou {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--paper);
+}
+
+.compareGroupHeading {
+  margin-top: 36px;
+  font-size: 18px;
+}
+
 @media (max-width: 680px) {
   .cardHead {
     flex-wrap: wrap;

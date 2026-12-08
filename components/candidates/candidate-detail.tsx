@@ -28,6 +28,7 @@ import {
   nameWithReading,
   publicRecordsCheckedOnLabel,
 } from "@/lib/public-records.ts";
+import { comparisonPath } from "@/lib/comparison.ts";
 import { CandidatePhoto } from "./candidate-photo";
 import { CandidateSaveButton } from "./candidate-actions";
 import { ScaleSevenDots } from "@/components/questions/scale-seven";
@@ -125,6 +126,10 @@ export function CandidateDetail({
               <span className={styles.noLink}>動画なし</span>
             )}
             <CandidateSaveButton candidate={candidate} />
+            {/* この人を1人目に入れて比較画面へ。比べる相手は利用者が選ぶ（全候補者のページに同じボタン）。 */}
+            <Link href={comparisonPath({ firstId: candidate.id })}>
+              ほかの候補と比べる
+            </Link>
             <MessageButton candidate={candidate} source="profile" />
           </div>
         </div>

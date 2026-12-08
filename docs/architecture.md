@@ -47,6 +47,7 @@ Next.js の App Router です。ページは部品を組み合わせるだけに
 | `explainers.ts`・`question-levels.ts`・`question-shorts.ts`     | 質問の解説、やさしい表現への切り替え、解説ショート動画         |
 | `talk-links.ts`                                                 | インタビュー動画（YouTube）への導線                            |
 | `consideration.ts`                                              | 気になる候補・比較・知りたい質問のブラウザ内保存               |
+| `comparison.ts`                                                 | 2人の比較：URLの解釈、届出順の並び、質問ごとの段階差と並び     |
 | `site-phase.ts`                                                 | 告示前／公開中／アーカイブの切り替え（1行）                    |
 | `project.ts`・`site-contact.ts`・`site-origin.ts`・`seo.ts`     | 対象の選挙、公式の連絡先、正規URL、検索向けの情報              |
 | `news.ts`・`team.ts`                                            | お知らせ、運営メンバー                                         |

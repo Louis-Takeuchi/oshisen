@@ -25,6 +25,7 @@ import {
   filedRecordFor,
   nameWithReading,
 } from "../lib/public-records.ts";
+import { comparisonPath } from "../lib/comparison.ts";
 import { publicPagePaths } from "../lib/seo.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 import {
@@ -308,6 +309,66 @@ test("district hubs list every candidate in filing order, and every candidate pa
     } else {
       assert.match(hero, /動画なし|動画を見る ↓/, `${pathname}: no main video`);
     }
+  }
+});
+
+test("the comparison opens from a shared URL in filing order, and every candidate page links to it", async () => {
+  const district = districts.find(
+    (value) => candidatesInDistrict(value).length >= 2,
+  );
+  if (!district) return;
+  const [first, second] = candidatesInDistrict(district);
+  const districtQuestions = sentQuestions.filter(
+    (question) => question.scope === "common" || question.scope === district,
+  );
+
+  // 後から届け出た人を1人目に選んでも、左右は届出順。
+  const shared = comparisonPath({ firstId: second.id, secondId: first.id });
+  const html = await (await render(shared)).text();
+  // Reactは式の境目にコメントを入れるので、取り除いてから位置を見る。
+  const text = html.replaceAll("<!-- -->", "");
+  const firstAt = text.indexOf(`${first.filingOrder}. ${first.name}</p>`);
+  const secondAt = text.indexOf(`${second.filingOrder}. ${second.name}</p>`);
+  assert.ok(firstAt > 0 && secondAt > firstAt, `${shared}: filing order`);
+  for (const question of districtQuestions)
+    assert.ok(html.includes(`id="compare-${question.id}"`), question.id);
+  assert.match(html, /id="compare-F01"/);
+  assert.match(html, /id="compare-video"/);
+  assert.match(html, /aria-pressed="true"[^>]*>質問の順<\/button>/);
+  assert.match(html, /name="robots" content="noindex/);
+  assertNoCandidateFixturesOrScores(html, shared);
+
+  // 「違いが大きい順」でも、質問は1つも欠けない。
+  const byDifference = await (
+    await render(comparisonPath({
+      firstId: first.id,
+      secondId: second.id,
+      order: "difference",
+    }))
+  ).text();
+  assert.match(byDifference, /aria-pressed="true"[^>]*>違いが大きい順<\/button>/);
+  for (const question of districtQuestions)
+    assert.ok(byDifference.includes(`id="compare-${question.id}"`), question.id);
+
+  // 候補者ページから来たときは1人だけが入り、相手は自動で選ばない。
+  const oneSelected = await (
+    await render(comparisonPath({ firstId: first.id }))
+  ).text();
+  assert.ok(
+    oneSelected
+      .replaceAll("<!-- -->", "")
+      .includes(`${first.name}さんを選んでいます`),
+  );
+  assert.doesNotMatch(oneSelected, /id="compare-/);
+
+  // 全候補者のページに、同じ文言の入口がある。
+  for (const candidate of candidates2026) {
+    const page = await (await render(`/candidates/${candidate.id}`)).text();
+    assert.ok(
+      page.includes(`href="/compare?a=${candidate.id}"`),
+      `${candidate.id}: link to the comparison`,
+    );
+    assert.match(page, />ほかの候補と比べる<\/a>/, candidate.id);
   }
 });
 

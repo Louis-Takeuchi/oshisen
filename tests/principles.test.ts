@@ -7,7 +7,12 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { candidates2026, candidatesInDistrict } from "../lib/candidates2026.ts";
-import { districts } from "../lib/election2026.ts";
+import {
+  arrangeQuestions,
+  comparedCandidates,
+  questionDifference,
+} from "../lib/comparison.ts";
+import { districts, questionsForDistrict } from "../lib/election2026.ts";
 
 const root = new URL("../", import.meta.url);
 
@@ -96,4 +101,39 @@ test("原則：候補者の総合点・一致率・順位・おすすめを作�
     ),
     "点数・順位・おすすめを思わせる名前が増えています。候補者を総合評価する処理でないか確認し、理由を allowed に書いてください",
   );
+});
+
+test("原則：2人の比較は一問ずつ。「違いが大きい順」は質問の並びだけを変え、2人に対称", () => {
+  // 2026-12-08：比較画面に「違いが大きい順」を足した。変わるのは質問の並びで、候補者の並びではない。
+  // 掲載している全ての2人の組み合わせで、どちらを先に選んでも同じ結果になることを確かめる。
+  for (const district of districts) {
+    const list = candidatesInDistrict(district);
+    const questions = questionsForDistrict(district);
+    for (const first of list) {
+      for (const second of list) {
+        if (first.id === second.id) continue;
+        // 2人の左右は、選んだ順に関係なく届出順。
+        const pair = comparedCandidates(district, [first.id, second.id]);
+        assert.deepEqual(
+          pair.map((candidate) => candidate.filingOrder),
+          [first.filingOrder, second.filingOrder].sort((a, b) => a - b),
+        );
+        const arrange = (a: string, b: string) =>
+          arrangeQuestions(
+            questions,
+            (question) => questionDifference(question.id, a, b),
+            "difference",
+          );
+        const forward = arrange(first.id, second.id);
+        assert.deepEqual(forward, arrange(second.id, first.id));
+        // 質問は並びが変わるだけで、欠けも重複もしない。
+        assert.deepEqual(
+          [...forward.comparable, ...forward.notComparable]
+            .map((question) => question.id)
+            .sort(),
+          questions.map((question) => question.id).sort(),
+        );
+      }
+    }
+  }
 });
