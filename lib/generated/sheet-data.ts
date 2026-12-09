@@ -407,7 +407,7 @@ export const generatedCandidates: readonly GeneratedCandidate[] = [
     nameKana: "みやうち もか",
     partyLabel: "無所属",
     incumbency: "新",
-    photoFilename: "",
+    photoFilename: "tsukuba-10.jpg",
     profile: "",
     urlOfficial: "",
     urlX: "",
