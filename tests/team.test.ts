@@ -10,15 +10,13 @@ import {
 
 test("the two supplied portraits belong to the correct named operators and roles", () => {
   assert.deepEqual(
-    teamMembers.map(
-      ({ id, fullName, role, photo, responsibilities }) => ({
-        id,
-        fullName,
-        role,
-        src: photo.src,
-        responsibilities: responsibilities.map(({ label }) => label),
-      }),
-    ),
+    teamMembers.map(({ id, fullName, role, photo, responsibilities }) => ({
+      id,
+      fullName,
+      role,
+      src: photo.src,
+      responsibilities: responsibilities.map(({ label }) => label),
+    })),
     [
       {
         id: "oya",
@@ -58,7 +56,7 @@ test("career lines are published only as supplied", () => {
   );
 });
 
-test("personality, days off and interests reproduce the provided answers without inference", () => {
+test("self-reported answers reproduce the provided answers without inference", () => {
   assert.deepEqual(
     teamMembers.map(({ answers }) => answers),
     [
@@ -71,14 +69,19 @@ test("personality, days off and interests reproduce the provided answers without
         personality: "見習い科学哲学者",
         "day-off": "本と論文を読む",
         favorite: "認知科学、AI開発、日本古代史探究",
+        decision: "自分の感覚。違和感を感じたらそこには間違いが存在している。",
+        failure:
+          "AIの可能性を信じ切って基礎を捨てて研究に半年間取り組んでしまったこと",
+        motivation:
+          "市民の適切な病院選びを支援するサービス「安心マップ」を開発してきたノウハウを活かせると感じた。どちらも、情報を公正に届けることで市民の意思決定を支え、社会を良くするという共通の仕組みを持っている。",
+        partner:
+          "対大人の圧倒的なネゴシエーションのスキル。彼でなければオシセンは成立しなかっただろう。",
       },
     ],
   );
   assert.equal(new Set(teamQuestions.map(({ id }) => id)).size, 7);
-  for (const member of teamMembers) {
-    for (const question of teamQuestions.slice(3)) {
-      assert.equal(getTeamAnswer(member, question.id), null, question.id);
-    }
+  for (const question of teamQuestions.slice(3)) {
+    assert.equal(getTeamAnswer(teamMembers[0], question.id), null, question.id);
   }
 });
 
