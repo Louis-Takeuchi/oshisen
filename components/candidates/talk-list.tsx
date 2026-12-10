@@ -14,6 +14,7 @@ import {
 import { trackSiteEvent } from "@/lib/visitor-events";
 import { talkPlaylistUrl, withYouTubeUtm } from "@/lib/talk-links";
 import { useSavedDistrictDefault } from "@/components/questions/question-session";
+import { CandidatePhoto } from "./candidate-photo";
 import styles from "./candidates2026.module.css";
 
 /**
@@ -82,6 +83,7 @@ export function TalkList() {
                 >
                   {candidate.filingOrder}
                 </span>
+                <CandidatePhoto candidate={candidate} size={56} round />
                 <div className={styles.cardBody}>
                   <p className={styles.kana}>
                     {candidate.nameKana || " "}

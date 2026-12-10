@@ -82,6 +82,13 @@
   text-underline-offset: 3px;
 }
 
+/* 表の候補者名の左に、全員同じ大きさの小さな丸い写真を置く。 */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .subtle {
   display: block;
   color: var(--muted);

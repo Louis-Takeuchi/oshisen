@@ -14,6 +14,7 @@ import {
   getCandidatePolicyAnswer,
 } from "@/lib/candidates2026.ts";
 import { answerGap, answerGapLabels } from "@/lib/answer-comparison.ts";
+import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import styles from "./results-overview.module.css";
 
 const gapClass = [styles.gap0, styles.gap1, styles.gap2, styles.gap3] as const;
@@ -125,6 +126,7 @@ export function ResultsOverview({
                     <span className={styles.filingOrder}>
                       {candidate.filingOrder}
                     </span>
+                    <CandidatePhoto candidate={candidate} size={28} round />
                     <Link href={`/candidates/${candidate.id}`}>
                       {candidate.name}
                     </Link>

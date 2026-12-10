@@ -19,6 +19,7 @@ import { ScaleSevenDots } from "./scale-seven";
 import { MessageButton } from "@/components/messages/message-button";
 import { isMessageReceptionOpen } from "@/lib/messages/config.ts";
 import type { MessageSource } from "@/lib/messages/fields.ts";
+import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import styles from "./question-candidate-answers.module.css";
 
 export const PRE_ANNOUNCEMENT_ROW_NOTICE =
@@ -129,6 +130,7 @@ export function QuestionCandidateAnswers({
                   <span className={styles.filingOrder}>
                     {candidate.filingOrder}
                   </span>
+                  <CandidatePhoto candidate={candidate} size={40} round />
                   <Link
                     href={`/candidates/${candidate.id}`}
                     className={styles.name}

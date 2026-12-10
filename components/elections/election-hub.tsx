@@ -45,6 +45,7 @@ import {
   districtFactSources,
 } from "./election-summary";
 import { Faq, SourceNote } from "./faq";
+import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import factStyles from "./election-facts.module.css";
 import styles from "@/app/ibaraki-2026/tsukuba/election.module.css";
 
@@ -204,17 +205,22 @@ export function ElectionHub({ district }: { district: District }) {
                         {candidate.filingOrder}
                       </td>
                       <th scope="row">
-                        <Link href={`/candidates/${candidate.id}`}>
-                          {candidate.name}
-                        </Link>
-                        {hasSeparateReading(
-                          candidate.name,
-                          candidate.nameKana,
-                        ) && (
-                          <span className={factStyles.subtle}>
-                            {candidate.nameKana}
+                        <span className={factStyles.person}>
+                          <CandidatePhoto candidate={candidate} size={36} round />
+                          <span>
+                            <Link href={`/candidates/${candidate.id}`}>
+                              {candidate.name}
+                            </Link>
+                            {hasSeparateReading(
+                              candidate.name,
+                              candidate.nameKana,
+                            ) && (
+                              <span className={factStyles.subtle}>
+                                {candidate.nameKana}
+                              </span>
+                            )}
                           </span>
-                        )}
+                        </span>
                       </th>
                       <td data-label="党派">{candidate.partyLabel}</td>
                       <td className={factStyles.nowrap} data-label="現・新・元">

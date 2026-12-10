@@ -38,6 +38,7 @@ import {
   useSavedDistrictDefault,
 } from "@/components/questions/question-session";
 import { ScaleSevenDots } from "@/components/questions/scale-seven";
+import { CandidatePhoto } from "./candidate-photo";
 import { truncateReason } from "@/components/questions/question-candidate-answers";
 import styles from "./candidates2026.module.css";
 
@@ -163,7 +164,10 @@ export function CandidateComparison({
             return (
               <div key={candidate.id} className={styles.compareCell}>
                 <p className={styles.compareName}>
-                  {candidate.filingOrder}. {candidate.name}
+                  <CandidatePhoto candidate={candidate} size={32} round />
+                  <span>
+                    {candidate.filingOrder}. {candidate.name}
+                  </span>
                 </p>
                 {answer && answer.value !== null ? (
                   <>
@@ -342,7 +346,10 @@ export function CandidateComparison({
                     return (
                       <div key={candidate.id} className={styles.compareCell}>
                         <p className={styles.compareName}>
-                          {candidate.filingOrder}. {candidate.name}
+                          <CandidatePhoto candidate={candidate} size={32} round />
+                          <span>
+                            {candidate.filingOrder}. {candidate.name}
+                          </span>
                         </p>
                         {answer?.text ? (
                           <p className="caption">
@@ -378,7 +385,10 @@ export function CandidateComparison({
                     return (
                       <div key={candidate.id} className={styles.compareCell}>
                         <p className={styles.compareName}>
-                          {candidate.filingOrder}. {candidate.name}
+                          <CandidatePhoto candidate={candidate} size={32} round />
+                          <span>
+                            {candidate.filingOrder}. {candidate.name}
+                          </span>
                         </p>
                         {videos.length > 0 ? (
                           <div className={styles.officialLinks}>

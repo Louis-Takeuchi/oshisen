@@ -357,8 +357,8 @@ test("the comparison opens from a shared URL in filing order, and every candidat
   const html = await (await render(shared)).text();
   // Reactは式の境目にコメントを入れるので、取り除いてから位置を見る。
   const text = html.replaceAll("<!-- -->", "");
-  const firstAt = text.indexOf(`${first.filingOrder}. ${first.name}</p>`);
-  const secondAt = text.indexOf(`${second.filingOrder}. ${second.name}</p>`);
+  const firstAt = text.indexOf(`${first.filingOrder}. ${first.name}</span></p>`);
+  const secondAt = text.indexOf(`${second.filingOrder}. ${second.name}</span></p>`);
   assert.ok(firstAt > 0 && secondAt > firstAt, `${shared}: filing order`);
   for (const question of districtQuestions)
     assert.ok(html.includes(`id="compare-${question.id}"`), question.id);
