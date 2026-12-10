@@ -521,7 +521,7 @@ export const generatedCandidates: readonly GeneratedCandidate[] = [
     nameKana: "あべ ゆたか",
     partyLabel: "公明党",
     incumbency: "新",
-    photoFilename: "",
+    photoFilename: "tsuchiura-06.jpg",
     profile: "",
     urlOfficial: "",
     urlX: "",
