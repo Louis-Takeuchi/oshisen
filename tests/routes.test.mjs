@@ -773,6 +773,7 @@ test("operator profiles and self-reported Q&A render on Sites without client-sid
     "S高等学校 2年",
     "茨城frogs 7期生（テーマ：20代の投票率向上）",
     "茨城県立土浦第一高等学校",
+    "書籍『放課後の哲学』（あっぷる出版社）執筆者の一人",
     "TOKYO STARTUP GATEWAY 2026 W受賞",
     "日本科学協会サイエンスメンタープログラム採択",
   ]) {

@@ -71,6 +71,7 @@ export const teamMembers: readonly TeamMember[] = [
     career: [
       "安心マップ 代表",
       "茨城県立土浦第一高等学校",
+      "書籍『放課後の哲学』（あっぷる出版社）執筆者の一人",
       "TOKYO STARTUP GATEWAY 2026 W受賞",
       "慶應医学部主催健康医療ベンチャー大賞 学生ビジネスチャレンジ部門 第三位",
       "日本科学協会サイエンスメンタープログラム採択",
