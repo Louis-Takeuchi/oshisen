@@ -761,8 +761,6 @@ test("operator profiles and self-reported Q&A render on Sites without client-sid
     assert.ok(html.includes(`id="${id}"`), id);
   }
   for (const text of [
-    "Ryo",
-    "Louis",
     "大屋諒",
     "竹内琉瑛",
     "クレイジーネゴシエーター",
@@ -773,6 +771,9 @@ test("operator profiles and self-reported Q&A render on Sites without client-sid
     "認知科学、AI開発、日本古代史探究",
   ]) {
     assert.ok(html.includes(text), text);
+  }
+  for (const nickname of ["Ryo", "Louis"]) {
+    assert.ok(!html.includes(nickname), `nickname ${nickname} should not be shown`);
   }
   for (const member of ["oya", "takeuchi"]) {
     assert.ok(html.includes(`src="/team/${member}.jpg"`));

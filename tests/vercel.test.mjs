@@ -408,8 +408,6 @@ test("former demo candidates, unknown candidates and missing pages return real 4
 test("operator profiles, self-reported answers and the supplied portraits are served", async () => {
   const html = await (await fetch(`${origin}/about`)).text();
   for (const text of [
-    "Ryo",
-    "Louis",
     "大屋諒",
     "竹内琉瑛",
     "クレイジーネゴシエーター",
@@ -420,6 +418,9 @@ test("operator profiles, self-reported answers and the supplied portraits are se
     "認知科学、AI開発、日本古代史探究",
   ]) {
     assert.ok(html.includes(text), text);
+  }
+  for (const nickname of ["Ryo", "Louis"]) {
+    assert.ok(!html.includes(nickname), `nickname ${nickname} should not be shown`);
   }
   for (const member of ["oya", "takeuchi"]) {
     assert.ok(html.includes(`id="team-${member}"`));

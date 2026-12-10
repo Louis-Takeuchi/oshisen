@@ -116,13 +116,6 @@
   letter-spacing: 0.02em;
 }
 
-.fullName {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 14px;
-  letter-spacing: 0.08em;
-}
-
 .selfDescription {
   margin-top: 20px;
   padding: 14px 16px;

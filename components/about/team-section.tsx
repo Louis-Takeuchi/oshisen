@@ -31,7 +31,7 @@ function QuestionCard({
           return (
             <div key={member.id} data-member={member.id}>
               <dt>
-                <a href={`#team-${member.id}`}>{member.name}</a>
+                <a href={`#team-${member.id}`}>{member.fullName}</a>
                 {answer && (
                   <span className={styles.answerSource}>本人回答</span>
                 )}
@@ -79,7 +79,7 @@ export function TeamSection() {
             <figure className={styles.portrait}>
               <Image
                 src={member.photo.src}
-                alt={`オシセン ${member.role} ${member.name}（${member.fullName}）の写真`}
+                alt={`オシセン ${member.role} ${member.fullName}の写真`}
                 width={member.photo.width}
                 height={member.photo.height}
                 style={{ objectPosition: member.photo.position }}
@@ -90,10 +90,7 @@ export function TeamSection() {
             </figure>
             <div className={styles.memberBody}>
               <div className={styles.nameRow}>
-                <div>
-                  <h3 id={`team-${member.id}-name`}>{member.name}</h3>
-                  <p className={styles.fullName}>{member.fullName}</p>
-                </div>
+                <h3 id={`team-${member.id}-name`}>{member.fullName}</h3>
                 <a
                   href={member.photo.src}
                   target="_blank"
@@ -111,7 +108,7 @@ export function TeamSection() {
                 </div>
               )}
               <p className={styles.headline}>{member.headline}</p>
-              <ul className={styles.tags} aria-label={`${member.name}の担当`}>
+              <ul className={styles.tags} aria-label={`${member.fullName}の担当`}>
                 {member.responsibilities.map((responsibility) => (
                   <li key={responsibility.label}>{responsibility.label}</li>
                 ))}

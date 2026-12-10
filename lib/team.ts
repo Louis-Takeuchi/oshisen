@@ -14,7 +14,7 @@ export type TeamMemberId = "oya" | "takeuchi";
 
 export interface TeamMember {
   readonly id: TeamMemberId;
-  readonly name: string;
+  /** Shown everywhere the member is named: full real name, no nickname. */
   readonly fullName: string;
   readonly role: "代表" | "共同代表";
   readonly headline: string;
@@ -35,7 +35,6 @@ export interface TeamMember {
 export const teamMembers: readonly TeamMember[] = [
   {
     id: "oya",
-    name: "Ryo",
     fullName: "大屋諒",
     role: "代表",
     headline: "企画から、取材の現場へ。",
@@ -58,7 +57,6 @@ export const teamMembers: readonly TeamMember[] = [
   },
   {
     id: "takeuchi",
-    name: "Louis",
     fullName: "竹内琉瑛",
     role: "共同代表",
     headline: "アイデアを、使えるかたちに。",

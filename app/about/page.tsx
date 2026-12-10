@@ -180,7 +180,7 @@ export default function AboutPage() {
               <dt>{member.role}</dt>
               <dd>
                 <a href={`#team-${member.id}`} className="text-link">
-                  {member.name}（{member.fullName}）
+                  {member.fullName}
                 </a>
                 <span className={styles.operationRoles}>
                   担当：

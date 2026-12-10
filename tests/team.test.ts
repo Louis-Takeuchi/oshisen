@@ -11,9 +11,8 @@ import {
 test("the two supplied portraits belong to the correct named operators and roles", () => {
   assert.deepEqual(
     teamMembers.map(
-      ({ id, name, fullName, role, photo, responsibilities }) => ({
+      ({ id, fullName, role, photo, responsibilities }) => ({
         id,
-        name,
         fullName,
         role,
         src: photo.src,
@@ -23,7 +22,6 @@ test("the two supplied portraits belong to the correct named operators and roles
     [
       {
         id: "oya",
-        name: "Ryo",
         fullName: "大屋諒",
         role: "代表",
         src: "/team/oya.jpg",
@@ -31,7 +29,6 @@ test("the two supplied portraits belong to the correct named operators and roles
       },
       {
         id: "takeuchi",
-        name: "Louis",
         fullName: "竹内琉瑛",
         role: "共同代表",
         src: "/team/takeuchi.jpg",
@@ -80,9 +77,7 @@ test("operators are separate from electoral candidate data", () => {
   for (const member of teamMembers) {
     assert.equal(candidateIds.has(member.id), false);
     assert.equal(
-      candidates2026.some(
-        ({ name }) => name === member.fullName || name === member.name,
-      ),
+      candidates2026.some(({ name }) => name === member.fullName),
       false,
     );
   }
