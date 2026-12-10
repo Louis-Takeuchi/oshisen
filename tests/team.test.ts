@@ -38,6 +38,25 @@ test("the two supplied portraits belong to the correct named operators and roles
   );
 });
 
+test("career lines are published only as supplied, and only for Takeuchi", () => {
+  assert.deepEqual(
+    teamMembers.map(({ id, career }) => [id, career ?? null]),
+    [
+      ["oya", null],
+      [
+        "takeuchi",
+        [
+          "安心マップ 代表",
+          "茨城県立土浦第一高等学校",
+          "TOKYO STARTUP GATEWAY 2026 W受賞",
+          "慶應医学部主催健康医療ベンチャー大賞 学生ビジネスチャレンジ部門 第三位",
+          "日本科学協会サイエンスメンタープログラム採択",
+        ],
+      ],
+    ],
+  );
+});
+
 test("personality, days off and interests reproduce the provided answers without inference", () => {
   assert.deepEqual(
     teamMembers.map(({ answers }) => answers),

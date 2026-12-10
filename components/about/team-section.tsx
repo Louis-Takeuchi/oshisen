@@ -121,6 +121,16 @@ export function TeamSection() {
                   </div>
                 ))}
               </dl>
+              {member.career && member.career.length > 0 && (
+                <div className={styles.career}>
+                  <h4 id={`team-${member.id}-career`}>経歴</h4>
+                  <ul aria-labelledby={`team-${member.id}-career`}>
+                    {member.career.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <a className={styles.memberLink} href="#team-qa">
                 人となりのQ&Aへ <span aria-hidden="true">↓</span>
               </a>
@@ -129,7 +139,7 @@ export function TeamSection() {
         ))}
       </div>
       <p className={styles.factNote}>
-        写真・名前・担当は、運営メンバー本人から提供された情報です。サービスを運営する2人を知っていただくために掲載しています。
+        写真・名前・担当・経歴は、運営メンバー本人から提供された情報です。サービスを運営する2人を知っていただくために掲載しています。
       </p>
 
       <section

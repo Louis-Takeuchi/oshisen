@@ -22,6 +22,8 @@ export interface TeamMember {
     readonly label: string;
     readonly description: string;
   }[];
+  /** Background exactly as the member supplied it; shown in small print. */
+  readonly career?: readonly string[];
   readonly photo: {
     readonly src: string;
     readonly width: number;
@@ -64,6 +66,13 @@ export const teamMembers: readonly TeamMember[] = [
       { label: "開発", description: "サイトの機能づくり・実装" },
       { label: "デザイン", description: "見た目と使いやすさの設計" },
       { label: "研究", description: "体験の検証・研究設計" },
+    ],
+    career: [
+      "安心マップ 代表",
+      "茨城県立土浦第一高等学校",
+      "TOKYO STARTUP GATEWAY 2026 W受賞",
+      "慶應医学部主催健康医療ベンチャー大賞 学生ビジネスチャレンジ部門 第三位",
+      "日本科学協会サイエンスメンタープログラム採択",
     ],
     photo: {
       src: "/team/takeuchi.jpg",

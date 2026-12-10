@@ -196,6 +196,31 @@
   overflow-wrap: anywhere;
 }
 
+.career {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.career h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.career ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.career li {
+  overflow-wrap: anywhere;
+}
+
 .memberLink {
   display: flex;
   justify-content: space-between;
