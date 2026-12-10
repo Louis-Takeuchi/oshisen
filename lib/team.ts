@@ -45,6 +45,7 @@ export const teamMembers: readonly TeamMember[] = [
       { label: "取材", description: "候補者への取材・インタビュー" },
       { label: "営業", description: "プロジェクトの提案・対外折衝" },
     ],
+    career: ["S高等学校 2年", "茨城frogs 7期生（テーマ：20代の投票率向上）"],
     photo: {
       src: "/team/oya.jpg",
       width: 815,

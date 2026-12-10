@@ -38,11 +38,11 @@ test("the two supplied portraits belong to the correct named operators and roles
   );
 });
 
-test("career lines are published only as supplied, and only for Takeuchi", () => {
+test("career lines are published only as supplied", () => {
   assert.deepEqual(
     teamMembers.map(({ id, career }) => [id, career ?? null]),
     [
-      ["oya", null],
+      ["oya", ["S高等学校 2年", "茨城frogs 7期生（テーマ：20代の投票率向上）"]],
       [
         "takeuchi",
         [
