@@ -121,8 +121,11 @@
 
 .photo {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  /* 縦長の画像（新聞の切り抜きなど）が画面より長くならないように */
+  max-height: 80vh;
   border-radius: var(--radius-md);
 }
 
