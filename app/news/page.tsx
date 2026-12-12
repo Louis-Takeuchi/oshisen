@@ -62,21 +62,31 @@ export default function NewsPage() {
                     <figcaption>{item.image.caption}</figcaption>
                   </figure>
                 )}
-                {item.link &&
-                  (item.link.href.startsWith("http") ? (
-                    <a
-                      href={item.link.href}
-                      className={styles.moreLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {item.link.label} <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : (
-                    <Link href={item.link.href} className={styles.moreLink}>
-                      {item.link.label} <span aria-hidden="true">→</span>
-                    </Link>
-                  ))}
+                {[item.link, ...(item.extraLinks ?? [])].some(Boolean) && (
+                  <div className={styles.links}>
+                    {[item.link, ...(item.extraLinks ?? [])].map((link) =>
+                      !link ? null : link.href.startsWith("http") ? (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          className={styles.moreLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          className={styles.moreLink}
+                        >
+                          {link.label} <span aria-hidden="true">→</span>
+                        </Link>
+                      ),
+                    )}
+                  </div>
+                )}
                 {item.author && (
                   <footer className={styles.byline}>
                     記事執筆：{item.author}

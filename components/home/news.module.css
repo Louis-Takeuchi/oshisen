@@ -126,6 +126,12 @@
   margin-top: 0;
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 32px;
+}
+
 .figure {
   margin: 24px 0 16px;
 }
