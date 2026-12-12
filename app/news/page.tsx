@@ -40,9 +40,15 @@ export default function NewsPage() {
                   <span className={styles.category}>{item.category}</span>
                 </div>
                 <h2 id={`${item.id}-title`}>{item.title}</h2>
-                {item.body.split("\n\n").map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
+                {item.body.split("\n\n").map((paragraph, index) =>
+                  paragraph.startsWith("> ") ? (
+                    <blockquote key={index} className={styles.quote}>
+                      <p>{paragraph.slice(2)}</p>
+                    </blockquote>
+                  ) : (
+                    <p key={index}>{paragraph}</p>
+                  ),
+                )}
                 {item.image && (
                   <figure className={styles.figure}>
                     <Image
