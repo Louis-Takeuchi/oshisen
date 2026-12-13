@@ -115,6 +115,18 @@
   white-space: nowrap;
 }
 
+/* 結果の印（仕様 v1.2 第3章）。当選者の行にだけ付ける。 */
+.electedMark {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .faq {
   margin-top: 22px;
 }

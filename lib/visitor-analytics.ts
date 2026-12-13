@@ -37,6 +37,11 @@ const publicPaths = new Set([
   "/ibaraki-2026/tsuchiura/answers",
   "/ibaraki-2026/tsukuba/results",
   "/ibaraki-2026/tsuchiura/results",
+  // アーカイブ版（仕様 v1.2）で足したページ。
+  "/archive",
+  "/ibaraki-2026/archive",
+  "/tsukuba",
+  "/tsuchiura",
 ]);
 
 export function isVisitorAnalyticsDeployment(

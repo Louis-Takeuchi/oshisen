@@ -242,3 +242,18 @@
     display: none;
   }
 }
+
+/* アーカイブ（12/14以降）：一覧には当落の印を付けないことを書く。 */
+.archiveNote {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.archiveNote a {
+  color: var(--blue);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

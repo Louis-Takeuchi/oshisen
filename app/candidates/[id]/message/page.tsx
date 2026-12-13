@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCandidate2026 } from "@/lib/candidates2026";
 import {
+  isMessageIntakeClosed,
   isMessageReceptionOpen,
   isReceptionPausedAt,
 } from "@/lib/messages/config";
@@ -50,8 +51,9 @@ export default async function Page({ params, searchParams }: Props) {
   const now = new Date();
 
   let state: MessageFormState;
-  const runtime = await getMessageRuntime();
-  if (!runtime) state = { kind: "unavailable" };
+  const runtime = isMessageIntakeClosed ? null : await getMessageRuntime();
+  if (isMessageIntakeClosed) state = { kind: "intake-closed" };
+  else if (!runtime) state = { kind: "unavailable" };
   else if (isReceptionPausedAt(now)) state = { kind: "paused-today" };
   else {
     let status: RecipientStatus | null = null;

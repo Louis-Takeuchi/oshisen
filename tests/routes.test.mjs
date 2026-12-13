@@ -45,10 +45,13 @@ import {
   votingGuideFaq,
 } from "../lib/election-faq.ts";
 import {
+  RESULTS_PENDING_LABEL,
   districtResults,
   resultsStatusLabels,
   votesLabel,
 } from "../lib/election-results.ts";
+import { isArchive } from "../lib/site-phase.ts";
+import { archivedElections, upcomingElections } from "../lib/elections.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 import {
   operationsStatement,
@@ -115,7 +118,8 @@ test("home opens with the two entrances and the filing-order candidate list (pos
   assert.ok(html.includes(projectLabel));
   assert.match(html, /候補者と同じ質問/);
   // 入口の2択：01 は /diagnosis（同じタブ）、02 は YouTube（別タブ・UTM付き）。並びは 01 → 02。
-  assert.match(html, /まず、どっちから知る？/);
+  // 12/14以降（アーカイブ）は、見出しだけ「候補者の考えを知る」に変わる。カードの並びは同じ。
+  assert.match(html, isArchive ? /候補者の考えを知る/ : /まず、どっちから知る？/);
   assert.match(html, /どちらから見ても、あとでもう一方に移れます。/);
   const voteCard = html.indexOf("</i>政策で比べる");
   const videoCard = html.indexOf("</i>人柄を知る");
@@ -127,12 +131,35 @@ test("home opens with the two entrances and the filing-order candidate list (pos
   );
   // ヒーローは見出しとステータスだけ。旧ヒーローの大きなロゴ・公式マスコットの枠は出さない。
   assert.match(html, /2026 茨城県議選/);
-  assert.match(html, /投票日 12月13日（日）/);
+  if (isArchive) {
+    // 選挙期間中の文言を残さない。帯・結果と記録への入口を出す。当選の印はトップに付けない。
+    assert.match(html, /12月13日 投票終了/);
+    assert.doesNotMatch(html, /投票日 12月13日（日）|Phase 0 公開中/);
+    assert.match(html, /12\/13 投票終了/);
+    assert.match(html, /投票が終わりました/);
+    for (const href of [
+      "/ibaraki-2026/tsukuba/results",
+      "/ibaraki-2026/tsuchiura/results",
+      "/ibaraki-2026/archive",
+      "/archive",
+    ])
+      assert.ok(html.includes(`href="${href}"`), href);
+    assert.match(html, /この選挙で掲載したもの/);
+    assert.doesNotMatch(html.replace(/<[^>]+>/g, ""), /当選|落選|\d票/);
+  } else assert.match(html, /投票日 12月13日（日）/);
   assert.doesNotMatch(html, /公式マスコット/);
   // 候補者一覧：届出順・未回答／動画なしもそのまま表示。
   assert.match(html, /掲載は届出順/);
-  assert.match(html, /Phase 0 公開中/);
-  assert.match(html, /候補者の回答を掲載しています/);
+  assert.match(
+    html,
+    isArchive ? /Phase 0 アーカイブ（2026年12月の選挙時点）/ : /Phase 0 公開中/,
+  );
+  assert.match(
+    html,
+    isArchive
+      ? /2026年の選挙で、候補者の回答と対談動画を掲載しました/
+      : /候補者の回答を掲載しています/,
+  );
   assert.doesNotMatch(html, /プロトタイプ|Phase 0 準備中|12月4日から|収録中/);
   if (isDemoData) {
     assert.match(html, /デモ表示中/);
@@ -198,6 +225,7 @@ test("all current public routes render without fictional candidates or match sco
     "/ibaraki-2026/tsuchiura/answers",
     "/ibaraki-2026/tsukuba/results",
     "/ibaraki-2026/tsuchiura/results",
+    "/ibaraki-2026/archive",
   ]) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
@@ -1042,9 +1070,12 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
     assert.match(hub, /2026年12月13日（日）投開票/, district);
     if (count(district) > 0)
       assert.ok(
-        hub.includes(`定数${facts.seats}に、${count(district)}人が立候補しています`),
+        hub.includes(
+          `定数${facts.seats}に、${count(district)}人が${isArchive ? "立候補しました" : "立候補しています"}`,
+        ),
         district,
       );
+    if (isArchive) assert.match(hub, /12月13日に投票が終わりました。/, district);
     const guideHtml = await (await render(votingGuidePaths[district])).text();
     const guide = visibleText(guideHtml);
     for (const site of facts.earlyVotingSites) {
@@ -1061,12 +1092,18 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
     const resultsHtml = await (await render(electionResultsPaths[district])).text();
     const results = visibleText(resultsHtml);
     const entered = isDemoData ? { status: "before" } : districtResults[district];
+    // アーカイブでは確定値だけを載せる。確定の入力がまだなら、数字を出さず「確定結果を確認中」。
+    const pending = isArchive && entered.status !== "final";
     assert.ok(
-      results.includes(`現在の状況：${resultsStatusLabels[entered.status]}`),
+      results.includes(
+        `現在の状況：${pending ? RESULTS_PENDING_LABEL : resultsStatusLabels[entered.status]}`,
+      ),
       district,
     );
-    if (entered.status === "before") {
-      assert.doesNotMatch(results, /\d票|落選|開票中/, district);
+    // 「落選」とは書かない（当選者以外の結果の欄は空欄）。
+    assert.doesNotMatch(results, /落選/, district);
+    if (pending || entered.status === "before") {
+      assert.doesNotMatch(results, /\d票|開票中/, district);
       assert.ok(results.includes(facts.counting.place), district);
     } else {
       // 全員の得票数が、入力したとおりに出る。当選の印は入力した人数だけ。
@@ -1112,4 +1149,84 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
   assert.ok(votematchHtml.includes('href="/diagnosis"'));
   for (const question of sentQuestions)
     assert.ok(votematchHtml.includes(`href="${questionPath(question)}"`), question.id);
+});
+
+test("archive pages: the records index, the election record and the region pages follow the archive spec v1.2", async () => {
+  const text = (html) =>
+    html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<!-- -->/g, "")
+      .replace(/<[^>]+>/g, "");
+  const candidateLinks = (html) =>
+    [...html.matchAll(/href="\/candidates\/([a-z]+-\d+)"/g)].map(([, id]) => id);
+  const mainOf = (html) =>
+    html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+
+  // これまでの記録：終わった選挙のカードが記録ページを開く。候補者の名前・当落は出さない。帯は出さない。
+  const indexHtml = await (await render("/archive")).text();
+  const index = text(mainOf(indexHtml));
+  assert.match(index, /オシセンのこれまでの記録/);
+  assert.match(index, /記録の残し方/);
+  for (const election of archivedElections()) {
+    assert.ok(indexHtml.includes(`href="/${election.id}/archive"`), election.id);
+    assert.ok(index.includes(election.name), election.id);
+  }
+  for (const election of upcomingElections())
+    assert.ok(index.includes(election.name), election.id);
+  assert.deepEqual(candidateLinks(indexHtml), []);
+  assert.doesNotMatch(index, /当選|落選/);
+  for (const candidate of candidates2026)
+    assert.ok(!index.includes(candidate.name), candidate.id);
+  assert.doesNotMatch(indexHtml, /12\/13 投票終了/);
+
+  // 選挙ごとの記録：全員を届出順に1回ずつ。当選の印・候補者別の数字は出さない。
+  const recordHtml = await (await render("/ibaraki-2026/archive")).text();
+  const record = text(mainOf(recordHtml));
+  assert.match(record, /2026 茨城県議選/);
+  assert.match(record, /オシセンの記録/);
+  assert.match(record, /集計中（12月18日頃に掲載）/);
+  assert.deepEqual(
+    candidateLinks(mainOf(recordHtml)),
+    isDemoData ? [] : candidates2026.map((candidate) => candidate.id),
+  );
+  assert.doesNotMatch(record, /落選|\d票|再生回数|閲覧数/);
+  assert.doesNotMatch(
+    record.replace(/当選者と得票数は、開票結果のページに/g, ""),
+    /当選/,
+  );
+  assert.ok(recordHtml.includes('href="/archive"'));
+  for (const district of districts)
+    assert.ok(recordHtml.includes(`href="${electionResultsPaths[district]}"`), district);
+
+  // 地域ページ：候補者・立候補予定者の情報は載せない。帯は出さない。
+  for (const district of districts) {
+    const regionHtml = await (await render(`/${district}`)).text();
+    const region = text(mainOf(regionHtml));
+    assert.match(region, /の選挙/, district);
+    assert.deepEqual(candidateLinks(mainOf(regionHtml)), [], district);
+    for (const candidate of candidates2026)
+      assert.ok(!region.includes(candidate.name), `${district}: ${candidate.id}`);
+    assert.ok(regionHtml.includes(`href="${electionHubPaths[district]}"`), district);
+    assert.ok(regionHtml.includes(`href="${votingGuidePaths[district]}"`), district);
+    assert.doesNotMatch(regionHtml, /12\/13 投票終了/, district);
+  }
+
+  if (!isArchive) return;
+  // アーカイブ帯は、これまでの記録と地域ページを除く全ページに出て、選挙の記録ページを開く。
+  for (const path of ["/", "/candidates", "/talk", "/about", "/ibaraki-2026/tsukuba/results"]) {
+    const html = await (await render(path)).text();
+    assert.match(html, /12\/13 投票終了/, path);
+    assert.ok(html.includes('href="/ibaraki-2026/archive"'), path);
+  }
+  // 候補者ページ：全員に「この選挙区の開票結果 →」。当選の印は付けない。
+  for (const candidate of isDemoData ? [] : candidates2026) {
+    const html = await (await render(`/candidates/${candidate.id}`)).text();
+    assert.ok(
+      html.includes(`href="${electionResultsPaths[candidate.district]}"`),
+      candidate.id,
+    );
+    assert.match(html, /この選挙区の開票結果/, candidate.id);
+    assert.match(html, /回答は2026年12月の選挙の時点のものです。/, candidate.id);
+    assert.doesNotMatch(text(mainOf(html)), /当選|落選/, candidate.id);
+  }
 });

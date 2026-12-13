@@ -1,4 +1,7 @@
-import { isMessageReceptionOpen } from "@/lib/messages/config";
+import {
+  isMessageIntakeClosed,
+  isMessageReceptionOpen,
+} from "@/lib/messages/config";
 import { recipientStatusLabels } from "@/lib/messages/fields";
 import {
   clientIp,
@@ -24,6 +27,16 @@ function json(body: Record<string, unknown>, status: number) {
 
 export async function POST(request: Request) {
   if (!isMessageReceptionOpen) return json({ ok: false, error: "closed" }, 404);
+  // 受付を締めたあとは、フォームを経由しない送信も受け付けない。
+  if (isMessageIntakeClosed)
+    return json(
+      {
+        ok: false,
+        error: "intake-closed",
+        message: "メッセージの受付は終了しました。",
+      },
+      403,
+    );
   if (!isSameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
 
   let payload: Record<string, unknown>;

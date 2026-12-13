@@ -1,10 +1,44 @@
+/* アーカイブ帯（仕様 v1.2 第3章）。選挙期間中の色から落ち着いた色に変えて、時期が変わったことを示す。 */
 .banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 12px;
   margin: 0;
-  padding: 12px 20px;
-  background: var(--yellow-soft);
-  border-bottom: 1px solid #d9c56c;
+  padding: 10px 20px;
+  background: var(--blue-soft, #edf2ff);
+  border-bottom: 2px solid var(--blue);
   color: var(--ink);
   font-size: 13px;
   font-weight: 700;
-  text-align: center;
+  line-height: 1.7;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.link {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--blue);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .banner {
+    justify-content: flex-start;
+    padding: 10px 16px;
+    font-size: 12px;
+  }
 }

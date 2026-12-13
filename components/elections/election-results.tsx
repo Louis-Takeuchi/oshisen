@@ -19,10 +19,12 @@ import {
   votingGuidePaths,
 } from "@/lib/election-facts";
 import {
+  RESULTS_PENDING_LABEL,
   resultsCheckedAtLabel,
   resultsStatusLabels,
   votesLabel,
 } from "@/lib/election-results";
+import { isArchive } from "@/lib/site-phase";
 import { publishedResults } from "./results-board";
 import { resultsFaq } from "@/lib/election-faq";
 import { hasSeparateReading } from "@/lib/public-records";
@@ -64,6 +66,12 @@ export function electionResultsMetadata(district: District) {
       description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票の途中経過です。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。確定の発表が出たら更新します。`,
       index: true,
     });
+  if (isArchive)
+    return pageMetadata(electionResultsPaths[district], {
+      title: `${pageName(district)}｜当選者・得票数（12月13日投開票）`,
+      description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果のページです。投票は終わり、確定結果を選挙管理委員会の発表で確認しています。確認できしだい、候補者${count}人全員の得票数を立候補届出順に載せます。`,
+      index: true,
+    });
   return pageMetadata(electionResultsPaths[district], {
     title: `${pageName(district)}｜当選者・得票数（12月13日投開票）`,
     description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果のページです。開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われます。当選者と得票数は、選挙管理委員会の発表を確かめてから、候補者全員を立候補届出順に載せます。`,
@@ -84,6 +92,9 @@ export function ElectionResults({ district }: { district: District }) {
   const results = publishedResults(district);
   const status = results?.status ?? "before";
   const checkedAt = results?.checkedAt ?? null;
+  // アーカイブで、確定の入力がまだない選挙区。数字は出さず「確定結果を確認中」とだけ出す。
+  const pending = isArchive && !results;
+  const statusLabel = pending ? RESULTS_PENDING_LABEL : resultsStatusLabels[status];
   return (
     <main id="main" className={`container document-page ${styles.page}`}>
       <Breadcrumbs
@@ -140,7 +151,22 @@ export function ElectionResults({ district }: { district: District }) {
                     人が立候補しています。途中経過も、全員を立候補届出順に載せています。
                   </>,
                 ]
-              : [
+              : pending
+                ? [
+                    <>
+                      投票は<strong>{electionSchedule.votingDateLabel}</strong>
+                      に終わりました。確定結果を、選挙管理委員会の発表で確認しています。
+                    </>,
+                    <>
+                      定数{facts.seats}に、{candidates.length}
+                      人が立候補しました。確定結果は、全員を立候補届出順に載せます。
+                    </>,
+                    <>
+                      開票は{facts.counting.startsAtLabel}、
+                      {facts.counting.place}で行われました。
+                    </>,
+                  ]
+                : [
                   <>
                     投票日は<strong>{electionSchedule.votingDateLabel}</strong>
                     。投票は{facts.votingHours}で、その日のうちに開票されます。
@@ -162,7 +188,7 @@ export function ElectionResults({ district }: { district: District }) {
       />
 
       <div className={factStyles.statusBox}>
-        <strong>現在の状況：{resultsStatusLabels[status]}</strong>
+        <strong>現在の状況：{statusLabel}</strong>
         {results && checkedAt ? (
           <p>
             {results.sourceName}の発表を、
@@ -172,6 +198,11 @@ export function ElectionResults({ district }: { district: District }) {
             に確認して載せています。
             {status === "counting" &&
               `開票の途中の数字です${results.progress ? `（${results.progress}）` : ""}。確定の発表が出たら更新します。`}
+          </p>
+        ) : pending ? (
+          <p>
+            投票は終わりました。確定結果を、選挙管理委員会の発表で確認しています。
+            確認できしだい、このページに載せます。途中経過の数字は載せません。
           </p>
         ) : (
           <p>
@@ -188,14 +219,14 @@ export function ElectionResults({ district }: { district: District }) {
         {candidates.length > 0 ? (
           <>
             <p>
-              得票の多い順ではなく、立候補届出順に並べています。
+              得票の多い順ではなく、立候補届出順に並べています。当選した人の結果の欄に「当選」の印を付けます。
               {results?.turnout && `投票率は${results.turnout}です。`}
               {results?.progress && `${results.progress}の途中経過です。`}
             </p>
             <div className={factStyles.tableWrap}>
               <table className={`${factStyles.table} ${factStyles.stack}`}>
                 <caption>
-                  {label}の開票結果（{resultsStatusLabels[status]}）
+                  {label}の開票結果（{statusLabel}）
                 </caption>
                 <thead>
                   <tr>
@@ -240,15 +271,21 @@ export function ElectionResults({ district }: { district: District }) {
                           {candidate.partyLabel}
                         </td>
                         <td className={factStyles.nowrap} data-label="得票数">
-                          {votes !== undefined ? votesLabel(votes) : "開票前"}
+                          {votes !== undefined
+                            ? votesLabel(votes)
+                            : pending
+                              ? "確認中"
+                              : "開票前"}
                         </td>
                         <td className={factStyles.nowrap} data-label="結果">
-                          {!results ? (
+                          {pending ? (
+                            ""
+                          ) : !results ? (
                             "開票前"
                           ) : elected ? (
-                            <span className={factStyles.mark}>当選</span>
+                            <span className={factStyles.electedMark}>当選</span>
                           ) : status === "final" ? (
-                            "落選"
+                            ""
                           ) : (
                             "開票中"
                           )}
@@ -287,6 +324,27 @@ export function ElectionResults({ district }: { district: District }) {
         </div>
       </section>
 
+      {results?.totals && results.totals.length > 0 && (
+        <section className={styles.section} aria-labelledby="totals-heading">
+          <h2 id="totals-heading">選挙全体（{label}）</h2>
+          <div className={factStyles.tableWrap}>
+            <table className={`${factStyles.table} ${factStyles.summary}`}>
+              <caption>
+                選挙管理委員会の発表にある項目だけを載せています。
+              </caption>
+              <tbody>
+                {results.totals.map((item) => (
+                  <tr key={item.label}>
+                    <th scope="row">{item.label}</th>
+                    <td>{item.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <section className={styles.section} aria-labelledby="summary-heading">
         <h2 id="summary-heading">{label}の選挙概要（県議選2026）</h2>
         <ElectionSummaryTable district={district} />
@@ -303,6 +361,12 @@ export function ElectionResults({ district }: { district: District }) {
         <p>
           結果を見る前でも後でも、候補者が同じ質問にどう答えたかを確かめられます。
         </p>
+        <Link
+          href={`${electionHubPaths[district]}#candidates`}
+          className="button primary"
+        >
+          候補者の回答と動画を見る（届出順）
+        </Link>
         <div className={styles.relatedLinks}>
           <Link href={electionHubPaths[district]}>
             {label}の候補者一覧（届出順） →

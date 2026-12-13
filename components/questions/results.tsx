@@ -19,6 +19,7 @@ import { QuestionCandidateAnswers } from "./question-candidate-answers";
 import { PriorityThemePicker } from "./priority-themes";
 import { ResultsOverview } from "./results-overview";
 import { ScaleStrip } from "./scale-strip";
+import { isArchive } from "@/lib/site-phase";
 import styles from "./results.module.css";
 
 export function Results({ urlLevel }: { urlLevel?: string | null }) {
@@ -62,6 +63,11 @@ export function Results({ urlLevel }: { urlLevel?: string | null }) {
         </Link>
       </div>
       <h1>回答の見直し・比較</h1>
+      {isArchive && (
+        <p className={styles.archiveNote}>
+          候補者の回答は、2026年12月の選挙の時点のものです。
+        </p>
+      )}
       <p className="lead">
         候補者の本人回答を、質問ごとに立候補届出順で並べて見比べられます。
       </p>

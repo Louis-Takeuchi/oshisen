@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
 import type { Candidate2026 } from "@/lib/candidates2026.ts";
-import { isMessageReceptionOpen } from "@/lib/messages/config.ts";
+import {
+  MESSAGE_INTAKE_CLOSED_LABEL,
+  isMessageIntakeClosed,
+  isMessageReceptionOpen,
+} from "@/lib/messages/config.ts";
 import { messageFormPath, type MessageSource } from "@/lib/messages/fields.ts";
 import styles from "./message-button.module.css";
 
@@ -64,6 +68,13 @@ export function MessageButton({
   wide?: boolean;
 }) {
   if (!isMessageReceptionOpen) return null;
+  // 受付を締めたあとは、全候補者に同じ「受付終了」の表示（押せない）。
+  if (isMessageIntakeClosed)
+    return (
+      <span className={`${styles.closed} ${wide ? styles.wide : ""}`}>
+        {MESSAGE_INTAKE_CLOSED_LABEL}
+      </span>
+    );
   return (
     <Link
       href={messageFormPath(candidate.id, source, questionId)}

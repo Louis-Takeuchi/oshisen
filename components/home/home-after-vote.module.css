@@ -1,0 +1,150 @@
+/* トップ「投票が終わりました」（仕様 v1.2 第4章）。色・角丸は入口カードと同じものを使う。 */
+.section {
+  width: min(1120px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 14px 0 44px;
+  text-align: center;
+}
+
+.heading {
+  margin-bottom: 20px;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+
+.resultCard,
+.recordCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 96px;
+  padding: 18px 20px;
+  border-radius: var(--radius-xl);
+  transition: transform var(--duration-fast);
+}
+
+.resultCard {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.recordCard {
+  background: var(--blue);
+  color: #fff;
+}
+
+.resultCard:hover,
+.recordCard:hover {
+  transform: translateY(-2px);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.label i {
+  width: 1px;
+  height: 11px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.recordCard .label {
+  color: var(--yellow);
+}
+
+.cardText strong {
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.recordCard .sub {
+  color: #fff;
+  opacity: 0.9;
+}
+
+.circle {
+  display: grid;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.recordCard .circle {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .section {
+    width: calc(100% - 32px);
+    padding: 6px 0 30px;
+  }
+
+  .heading {
+    margin-bottom: 14px;
+    font-size: 22px;
+  }
+
+  .resultCard,
+  .recordCard {
+    min-height: 84px;
+    padding: 14px 16px;
+  }
+
+  .cardText strong {
+    font-size: 17px;
+  }
+}

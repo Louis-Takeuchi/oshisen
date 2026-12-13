@@ -15,3 +15,11 @@
 .fullAnswers[open] > summary {
   background: var(--blue-soft);
 }
+
+/* アーカイブ（12/14以降）：結果画面の上の1行。 */
+.archiveNote {
+  margin: 0 0 12px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 750;
+}

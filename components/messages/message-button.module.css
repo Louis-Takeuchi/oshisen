@@ -29,3 +29,19 @@
 .icon {
   flex-shrink: 0;
 }
+
+/* 受付終了（仕様 v1.2 8-2）。灰色で、押せない。全候補者同じ。 */
+.closed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: #e9ebf3;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.5;
+  text-align: center;
+}

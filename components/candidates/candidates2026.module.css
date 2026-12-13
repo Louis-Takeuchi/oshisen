@@ -614,3 +614,29 @@
   font-size: 14px;
   line-height: 1.9;
 }
+
+/* アーカイブ（12/14以降）：パンくずの下の「この選挙区の開票結果 →」。全員同じ位置・同じ文言。 */
+.resultsLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  margin: 4px 0 20px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.resultsLink span {
+  color: var(--blue);
+}
+
+.resultsLink:hover {
+  background: var(--blue-soft);
+  text-decoration: none;
+}

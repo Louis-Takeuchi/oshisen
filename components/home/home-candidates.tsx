@@ -17,6 +17,7 @@ import { trackSiteEvent } from "@/lib/visitor-events";
 import { withYouTubeUtm } from "@/lib/talk-links";
 import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import { useSavedDistrictDefault } from "@/components/questions/question-session";
+import { isArchive } from "@/lib/site-phase";
 import styles from "./home-candidates.module.css";
 
 function CandidateLine({ candidate }: { candidate: Candidate2026 }) {
@@ -151,6 +152,13 @@ export function HomeCandidates() {
             })}
           </div>
         </>
+      )}
+      {isArchive && hasPublishedCandidates && (
+        <p className={styles.archiveNote}>
+          当落の印はここには付けません。結果は
+          <Link href="/ibaraki-2026/archive">開票結果のページ</Link>
+          で見られます。
+        </p>
       )}
       <Link href="/candidates" className={styles.moreLinkBottom}>
         候補者一覧へ <span aria-hidden="true">→</span>

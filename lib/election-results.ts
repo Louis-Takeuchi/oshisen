@@ -16,7 +16,10 @@ import type { District } from "./election2026.ts";
  * 守ること（中立性ポリシー）：
  * - 表は立候補届出順のまま。得票順には並べ替えない。
  * - 発表にない数字（予測・出口調査・推計）は入れない。
- * - 当選・落選のほかの言葉（圧勝・惜敗など）を足さない。全員を同じ形で載せる。
+ * - 結果の欄に付けるのは「当選」の印だけ。「落選」とは書かない（当選者以外は空欄）。
+ *   圧勝・惜敗などの言葉も足さない。
+ * - アーカイブ（12/14以降）では、確定値だけを載せる。途中経過（counting）は画面に出さず、
+ *   「確定結果を確認中」と表示する（仕様 v1.2 7-2）。
  */
 export type ResultsStatus = "before" | "counting" | "final";
 
@@ -36,8 +39,10 @@ export interface DistrictResults {
   readonly progress?: string;
   /** 得票数のほかに書き写した発表（投票率の出どころなど）。 */
   readonly otherSources?: readonly { readonly label: string; readonly href: string }[];
-  /** 当選・落選の表示の根拠（発表に当落の印がないときに書く）。 */
+  /** 当選の表示の根拠（発表に当選の印がないときに書く）。 */
   readonly electedBasis?: string;
+  /** 選挙全体の数字（発表にある項目だけ。表記は発表のまま）。 */
+  readonly totals?: readonly { readonly label: string; readonly value: string }[];
 }
 
 /** 開票前の状態（結果を入れる前の選挙区に使う）。 */
@@ -100,9 +105,18 @@ export const districtResults: Record<District, DistrictResults> = {
       },
     ],
     electedBasis:
-      "土浦市の発表は得票数までで、当落の印はありません。当選・落選は、確定した得票数の多い順に定数の3人までを当選として表示しています。",
+      "土浦市の発表は得票数までで、当選の印はありません。確定した得票数の多い順に、定数の3人までを当選として表示しています。",
+    totals: [
+      { label: "当日有権者数", value: "116,136人" },
+      { label: "投票者数", value: "42,655人" },
+      { label: "投票率", value: "36.73％" },
+      { label: "無効投票数", value: "617票" },
+    ],
   },
 };
+
+/** アーカイブで、確定の入力がまだない選挙区に出す状況。 */
+export const RESULTS_PENDING_LABEL = "確定結果を確認中";
 
 export const resultsStatusLabels: Record<ResultsStatus, string> = {
   before: "開票前",

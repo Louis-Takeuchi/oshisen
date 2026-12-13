@@ -1,31 +1,54 @@
+import { currentElection, electionRecordPath } from "./elections.ts";
+
 /**
- * サイトの運用フェーズ。切り替えはこの1か所だけ。
+ * サイトの運用フェーズ。切り替えは lib/elections.ts の、いまの選挙の status だけ。
  * - "pre"     : 告示（12/4）前。実在の候補者の名前・写真・回答・動画は出さない。
  * - "live"    : 告示後〜投票終了。毎日18時の反映で候補者データを更新する。
- * - "archive" : 12/14以降。候補者情報・動画・回答の全ページ上部にアーカイブ表示を出す。
+ * - "archive" : 12/14以降。全ページ上部にアーカイブ帯を出す。
  *               ページは2030年12月31日まで公開を続ける（規約の公開期間）。
  */
 export type SitePhase = "pre" | "live" | "archive";
 
-export const sitePhase: SitePhase = "live";
+export const sitePhase: SitePhase =
+  currentElection.status === "archive"
+    ? "archive"
+    : currentElection.status === "live"
+      ? "live"
+      : "pre";
 
-export const ARCHIVE_BANNER_TEXT =
-  "この情報は、2026年12月13日投票の茨城県議会議員選挙の時点のものです（アーカイブ）。";
+export const isArchive: boolean = sitePhase === "archive";
 
-/** アーカイブ表示を出す対象（候補者情報・動画・回答のページ）。 */
+/** アーカイブ帯（仕様 v1.2 第3章）。 */
+export const ARCHIVE_BANNER_BADGE = "12/13 投票終了";
+export const ARCHIVE_BANNER_TEXT = "この選挙の時点の記録です。";
+/** 候補者の回答・動画など、12月12日の最終更新のまま残しているページに足す文。 */
+export const ARCHIVE_BANNER_FROZEN_TEXT =
+  "内容は12月12日の最終更新のまま残しています。";
+export const ARCHIVE_BANNER_LINK_LABEL = "オシセンの記録";
+export const ARCHIVE_RECORD_PATH = electionRecordPath(currentElection.id);
+
+/**
+ * アーカイブ帯を出す対象。全ページに出す。出さないのは、選挙をまたぐ
+ * 「これまでの記録」（/archive）と地域ページ（/tsukuba、/tsuchiura）、管理画面だけ。
+ */
 export function showsArchiveBanner(pathname: string): boolean {
   if (sitePhase !== "archive") return false;
-  // メッセージの送信フォームは選挙時点の記録ではないため、アーカイブ表示を出さない。
-  if (/^\/candidates\/[^/]+\/message$/.test(pathname)) return false;
-  return (
-    pathname === "/talk" ||
-    pathname === "/compare" ||
-    pathname === "/answers" ||
-    /^\/ibaraki-2026\/[^/]+\/answers$/.test(pathname) ||
-    pathname === "/saved" ||
-    pathname === "/results" ||
-    pathname === "/candidates" ||
-    pathname.startsWith("/candidates/") ||
-    pathname.startsWith("/q/")
-  );
+  if (pathname === "/archive") return false;
+  if (pathname === "/tsukuba" || pathname === "/tsuchiura") return false;
+  if (pathname.startsWith("/admin")) return false;
+  return true;
+}
+
+/** 帯に「内容は12月12日の最終更新のまま」を足すページ（開票結果のページは12/13以降に更新するため足さない）。 */
+export function archiveBannerIsFrozen(pathname: string): boolean {
+  return !/\/results$/.test(pathname) || pathname === "/results";
+}
+
+/** 計測に送るページの種類（archive_banner_click）。 */
+export function archiveBannerPageKind(
+  pathname: string,
+): "top" | "candidate" | "other" {
+  if (pathname === "/") return "top";
+  if (pathname.startsWith("/candidates/")) return "candidate";
+  return "other";
 }

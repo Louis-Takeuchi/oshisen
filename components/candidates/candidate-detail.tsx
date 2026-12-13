@@ -35,8 +35,14 @@ import { ScaleSevenDots } from "@/components/questions/scale-seven";
 import { trackSiteEvent } from "@/lib/visitor-events";
 import { withYouTubeUtm } from "@/lib/talk-links";
 import { MessageButton } from "@/components/messages/message-button";
-import { isMessageReceptionOpen } from "@/lib/messages/config.ts";
-import { sitePhase } from "@/lib/site-phase.ts";
+import {
+  MESSAGE_INTAKE_CLOSED_NOTE,
+  isMessageIntakeClosed,
+  isMessageReceptionOpen,
+} from "@/lib/messages/config.ts";
+import { isArchive, sitePhase } from "@/lib/site-phase.ts";
+import { electionResultsPaths } from "@/lib/election-facts";
+import { TrackedLink } from "@/components/site/tracked-link";
 import styles from "./candidates2026.module.css";
 
 const officialLinkLabels = [
@@ -73,6 +79,16 @@ export function CandidateDetail({
         <Link href="/candidates" className="quiet-link">
           ← 候補者一覧
         </Link>
+      )}
+      {isArchive && (
+        // 全員のページに、同じ位置・同じ文言で出す。当落の印は候補者ページには付けない。
+        <TrackedLink
+          href={electionResultsPaths[candidate.district]}
+          className={styles.resultsLink}
+          event={{ name: "results_link_click", district: candidate.district }}
+        >
+          この選挙区の開票結果 <span aria-hidden="true">→</span>
+        </TrackedLink>
       )}
       <section className={styles.detailHero} aria-label="候補者の基本情報">
         <span
@@ -262,6 +278,11 @@ export function CandidateDetail({
       <section className="detail-section" id="policy">
         <p className="eyebrow">P / 政策への回答（8問）</p>
         <h2>政策の回答</h2>
+        {isArchive && (
+          <p>
+            回答は2026年12月の選挙の時点のものです。中身は変えずに残しています。
+          </p>
+        )}
         <p>
           候補者に送った質問の原文と、本人の回答（7段階の位置と理由の全文）をそのまま掲載しています。
         </p>
@@ -409,12 +430,16 @@ export function CandidateDetail({
         // 回答と動画を見終わった位置。全候補者のページに同じ文言・同じ形で出す。
         <section className={styles.messageCard} aria-labelledby="message-title">
           <h2 id="message-title">この人に伝えたいことはありますか？</h2>
-          <p>
-            政策への意見や、対談動画の感想を送れます。オシセンの運営が確認してから、
-            {sitePhase === "archive"
-              ? "本人へ届けます。"
-              : "選挙が終わったあと（12月14日以降）に本人へ届けます。"}
-          </p>
+          {isMessageIntakeClosed ? (
+            <p>{MESSAGE_INTAKE_CLOSED_NOTE}</p>
+          ) : (
+            <p>
+              政策への意見や、対談動画の感想を送れます。オシセンの運営が確認してから、
+              {sitePhase === "archive"
+                ? "本人へ届けます。"
+                : "選挙が終わったあと（12月14日以降）に本人へ届けます。"}
+            </p>
+          )}
           <MessageButton candidate={candidate} source="profile" wide />
         </section>
       )}

@@ -1,10 +1,11 @@
 import { track } from "@vercel/analytics";
 import { districts, sentQuestions, type District } from "./election2026.ts";
 import { canSendVisitorAnalytics } from "./visitor-analytics.ts";
+import { elections } from "./elections.ts";
 
 /**
  * 入口の2択とショート動画の利用状況の計測（仕様 v1.1 第7章）。
- * 訪問数の集計と同じ同一ドメインの計測（Vercel Web Analytics）に、下の6種類だけを送る。
+ * 訪問数の集計と同じ同一ドメインの計測（Vercel Web Analytics）に、下の9種類だけを送る。
  * 個人を特定する情報・質問への答えの中身・候補者名・候補者IDは送らない。
  * 訪問集計を停止している利用者（設定・DNT・GPC）からは送らない。
  */
@@ -22,7 +23,14 @@ export type SiteEventInput =
       readonly name: "question_answered";
       readonly questionId: string;
       readonly shortOpened: boolean;
-    };
+    }
+  // アーカイブ版（仕様 v1.2 10-1）で足した3つ。
+  | {
+      readonly name: "archive_banner_click";
+      readonly page: "top" | "candidate" | "other";
+    }
+  | { readonly name: "results_link_click"; readonly district: District }
+  | { readonly name: "records_card_click"; readonly electionId: string };
 
 export type Device = "mobile" | "pc";
 export type SiteEventProperties = Record<string, string | number | boolean>;
@@ -71,6 +79,20 @@ export function siteEventProperties(
             questionId: event.questionId,
             shortOpened: event.shortOpened === true,
           }
+        : null;
+    case "archive_banner_click":
+      return event.page === "top" ||
+        event.page === "candidate" ||
+        event.page === "other"
+        ? { page: event.page }
+        : null;
+    case "results_link_click":
+      return districts.includes(event.district)
+        ? { district: event.district }
+        : null;
+    case "records_card_click":
+      return elections.some((election) => election.id === event.electionId)
+        ? { electionId: event.electionId }
         : null;
     default:
       return null;

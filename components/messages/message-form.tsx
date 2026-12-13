@@ -6,6 +6,8 @@ import { districtLabels, questionsForDistrict } from "@/lib/election2026.ts";
 import {
   BODY_MAX_CHARS,
   BODY_MIN_CHARS,
+  MESSAGE_INTAKE_CLOSED_LABEL,
+  MESSAGE_INTAKE_CLOSED_NOTE,
   NICKNAME_MAX_CHARS,
   UNCONSENTED_RETENTION_DAYS,
 } from "@/lib/messages/config.ts";
@@ -42,6 +44,8 @@ export type MessageFormState =
   /** 受付停止中・不参加の候補者：フォームを出さず、中立的な状態ラベルだけを出す。 */
   | { readonly kind: "status"; readonly status: RecipientStatus }
   | { readonly kind: "paused-today" }
+  /** 受付を締めたあと（仕様 v1.2 8-2）：受付終了の案内と、候補者ページへ戻るリンクだけ。 */
+  | { readonly kind: "intake-closed" }
   | { readonly kind: "unavailable" };
 
 type Step = "input" | "confirm" | "done";
@@ -375,6 +379,11 @@ export function MessageForm({
               <p className={styles.statusNote}>
                 状態は「受付中」「依頼中」「受付準備中」「受付停止中」「本人から不参加の連絡」のどれかで表示します。どの候補者にも同じ表示です。
               </p>
+            </>
+          ) : closed.kind === "intake-closed" ? (
+            <>
+              <p className={styles.statusText}>{MESSAGE_INTAKE_CLOSED_LABEL}</p>
+              <p className={styles.statusText}>{MESSAGE_INTAKE_CLOSED_NOTE}</p>
             </>
           ) : closed.kind === "paused-today" ? (
             <p className={styles.statusText}>

@@ -46,6 +46,7 @@ import {
 } from "./election-summary";
 import { Faq, SourceNote } from "./faq";
 import { ResultsBoard } from "./results-board";
+import { isArchive } from "@/lib/site-phase";
 import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import factStyles from "./election-facts.module.css";
 import styles from "@/app/ibaraki-2026/tsukuba/election.module.css";
@@ -118,6 +119,16 @@ export function ElectionHub({ district }: { district: District }) {
 
       <KeyPoints
         items={[
+          ...(isArchive
+            ? [
+                <>
+                  <strong>12月13日に投票が終わりました。</strong>
+                  <Link href={electionResultsPaths[district]} className="text-link">
+                    開票結果 →
+                  </Link>
+                </>,
+              ]
+            : []),
           <>
             {project.electionYear}年{project.electionName}・{label}は、
             {electionSchedule.noticeDateLabel}告示、
@@ -126,7 +137,8 @@ export function ElectionHub({ district }: { district: District }) {
           candidates.length > 0 ? (
             <>
               定数{facts.seats}に、{candidates.length}
-              人が立候補しています。このページに、立候補届出順で全員を載せています。
+              人が{isArchive ? "立候補しました" : "立候補しています"}
+              。このページに、立候補届出順で全員を載せています。
             </>
           ) : (
             <>定数は{facts.seats}です。</>

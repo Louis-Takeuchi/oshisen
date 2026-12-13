@@ -7,7 +7,9 @@ import { useConsideration } from "@/components/candidates/use-consideration";
 import { OfficialContacts } from "./official-contacts";
 import { ArchiveBanner } from "./archive-banner";
 import { DemoDataBanner } from "./demo-data-banner";
-import { projectLabel } from "@/lib/project";
+import { project, projectLabel } from "@/lib/project";
+import { isArchive } from "@/lib/site-phase";
+import { RECORDS_INDEX_PATH } from "@/lib/elections";
 import { operationsStatement, responsibleAdult } from "@/lib/operations";
 import { contactEmail, contactMailto } from "@/lib/site-contact";
 import publicationRules from "@/lib/publication-rules.json";
@@ -171,6 +173,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <Link onClick={closeMenu} href="/about">
                 オシセンについて →
               </Link>
+              {isArchive && (
+                <Link onClick={closeMenu} href={RECORDS_INDEX_PATH}>
+                  これまでの記録 →
+                </Link>
+              )}
             </div>
             <div className="mobile-menu-secondary">
               <Link onClick={closeMenu} href="/news">
@@ -263,6 +270,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
               <nav aria-label="フッターナビゲーション">
                 <Link href="/news">News・お知らせ</Link>
+                {isArchive && (
+                  <>
+                    <Link href={RECORDS_INDEX_PATH}>これまでの記録</Link>
+                    <Link href="/tsukuba">地域から探す：つくば市</Link>
+                    <Link href="/tsuchiura">地域から探す：土浦市</Link>
+                  </>
+                )}
                 <Link href="/diagnosis">質問に答える</Link>
                 <Link href="/issues">政策の質問一覧</Link>
                 <Link href="/candidates">候補者</Link>
@@ -320,7 +334,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </p>
             </div>
             <div className="footer-bottom">
-              <p>{projectLabel} / Phase 0 公開中</p>
+              <p>
+                {projectLabel} / {project.phaseStatus}
+              </p>
               <p>
                 利用者が自分で投票について考えるための材料として、政策の問いや情報の見方を紹介しています。
               </p>

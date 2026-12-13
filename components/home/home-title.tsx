@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { isArchive } from "@/lib/site-phase";
 import styles from "./home-title.module.css";
 
 function Letters({ text, start = 0 }: { text: string; start?: number }) {
@@ -47,7 +48,7 @@ export function HomeTitle() {
 
         <p className={styles.status}>
           <strong>2026 茨城県議選</strong>
-          <span>投票日 12月13日（日）</span>
+          <span>{isArchive ? "12月13日 投票終了" : "投票日 12月13日（日）"}</span>
         </p>
       </div>
     </section>

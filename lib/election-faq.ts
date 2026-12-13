@@ -16,6 +16,7 @@ import {
   votingGuidePaths,
 } from "./election-facts.ts";
 import { districtResults } from "./election-results.ts";
+import { isArchive } from "./site-phase.ts";
 
 /**
  * 各ページの「よくある質問」。
@@ -201,9 +202,17 @@ export function resultsFaq(
   const facts = districtElectionFacts[district];
   const label = districtLabels[district];
   // 開票の状況で、言い方だけを変える（質問の数と順は同じ）。
-  const status = candidateCount > 0 ? districtResults[district].status : "before";
+  const entered = candidateCount > 0 ? districtResults[district].status : "before";
+  // アーカイブでは確定値だけを載せる。確定の入力がまだなら「確認中」の答えにする。
+  const status = isArchive && entered !== "final" ? "pending" : entered;
   const when: FaqItem =
-    status === "final"
+    status === "pending"
+      ? {
+          question: `${label}の開票結果は、いつ分かりますか？`,
+          answer: `開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われました。オシセンは、選挙管理委員会の確定の発表を確かめてから、このページに載せます。途中経過の数字は載せません。`,
+          links: [{ label: facts.noticeTitle, href: facts.noticeUrl }],
+        }
+      : status === "final"
       ? {
           question: `${label}の開票結果は、確定しましたか？`,
           answer: `確定しました。開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われました。オシセンは、選挙管理委員会の確定の発表を確かめて、候補者全員の得票数をこのページに載せています。`,
@@ -231,7 +240,9 @@ export function resultsFaq(
         candidateCount > 0
           ? status === "final"
             ? `定数は${facts.seats}です。${candidateCount}人が立候補し、このうち${facts.seats}人が当選しました。`
-            : `定数は${facts.seats}です。${candidateCount}人が立候補していて、このうち${facts.seats}人が当選します。`
+            : status === "pending"
+              ? `定数は${facts.seats}です。${candidateCount}人が立候補し、このうち${facts.seats}人が当選します。`
+              : `定数は${facts.seats}です。${candidateCount}人が立候補していて、このうち${facts.seats}人が当選します。`
           : `定数は${facts.seats}です。`,
       links: [
         {

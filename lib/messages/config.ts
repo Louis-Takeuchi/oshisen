@@ -18,6 +18,33 @@ export const isMessageReceptionOpen: boolean =
   messageReception === "open" ||
   process.env.NEXT_PUBLIC_MESSAGE_RECEPTION === "open";
 
+/**
+ * 新しいメッセージの受け付け（アーカイブ版仕様 v1.2 8-2）。
+ * - "open"   : 受け付ける（いまの状態）。
+ * - "closed" : 受け付けを締める。ボタンは全員「メッセージの受付は終了しました（12月13日まで）」の
+ *              押せない表示になり、フォームのURLを開いても入力欄は出ず、送信APIも受け付けない。
+ *              預かったメッセージの一括送信・返信の転送・削除（管理画面と定期実行）は、そのまま動く。
+ *
+ * 締めるか（案A）、選挙後も続けるか（案B）は未決定（仕様 v1.2 第11章「決めること」）。
+ * 決まるまで "open" のまま。締めるときは、ここを "closed" にするか、
+ * 環境変数 NEXT_PUBLIC_MESSAGE_INTAKE=closed を付けてビルドする。
+ */
+export type MessageIntake = "open" | "closed";
+
+export const messageIntake = "open" as MessageIntake;
+
+export const isMessageIntakeClosed: boolean =
+  isMessageReceptionOpen &&
+  (messageIntake === "closed" ||
+    process.env.NEXT_PUBLIC_MESSAGE_INTAKE === "closed");
+
+export const MESSAGE_INTAKE_CLOSED_LABEL =
+  "メッセージの受付は終了しました（12月13日まで）";
+
+/** 締め切り後に出す案内文。一括送信の日が決まったら、日付を入れる。 */
+export const MESSAGE_INTAKE_CLOSED_NOTE =
+  "受け付けたメッセージは、運営の確認後、まとめて候補者に届けます。返信があった場合は、届けてから30日以内に共有されたものに限り、入力されたメールアドレスに転送します。データは一括送信の90日後にすべて削除します。";
+
 /** 投票日（12/13）に受付を休むか。未決事項。false なら画面を変えずに受け付け続ける。 */
 export const closeReceptionOnVotingDay = false;
 

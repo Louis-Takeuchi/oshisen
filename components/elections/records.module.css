@@ -1,0 +1,430 @@
+/* これまでの記録（/archive）・選挙ごとの記録（/{選挙ID}/archive）・地域ページ（仕様 v1.2 第3章の部品）。 */
+
+.url {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.filters button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.filters button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.groupLabel {
+  margin: 28px 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.year {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 34px 0 14px;
+  color: var(--blue);
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.year::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.cardList {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+}
+
+/* 次の選挙（準備中）。押せない。 */
+.nextCard {
+  max-width: 640px;
+  padding: 20px 22px;
+  border: 1.5px dashed #b9c0da;
+  border-radius: var(--radius-xl);
+}
+
+.nextTop,
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.nextTop {
+  color: var(--blue);
+}
+
+.badgeSoft {
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.nextCard strong,
+.electionCard strong,
+.regionNext strong {
+  display: block;
+  margin-top: 8px;
+  font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.nextCard p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* 選挙のカード。入口の「01 政策で比べる」と同じ黄色。カード全体が1つのリンク。 */
+.electionCard {
+  display: block;
+  position: relative;
+  padding: 22px 24px 20px;
+  border-radius: 28px;
+  background: var(--yellow);
+  color: var(--ink);
+  transition: transform var(--duration-fast);
+}
+
+.electionCard:hover {
+  transform: translateY(-2px);
+}
+
+.badgeInk {
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--yellow);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.districts {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 64px);
+  margin-top: 12px;
+}
+
+.chips span {
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cardUrl {
+  display: block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.circleInk {
+  display: grid;
+  position: absolute;
+  right: 22px;
+  bottom: 40px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+
+.box {
+  max-width: 640px;
+  margin-top: 30px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: #fff;
+}
+
+.box h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.box ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.box li {
+  padding-block: 3px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.empty {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* 選挙ごとの記録：選挙の結果カード */
+.resultCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 720px;
+}
+
+.resultCard {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+.resultCard strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.resultCard span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.resultCard a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.small {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.pending {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: var(--yellow-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 取り組みの記録（年表） */
+.timeline {
+  margin: 0;
+  padding: 0 0 0 22px;
+  border-left: 3px solid var(--yellow);
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 2px 0 18px;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -30px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.timeline li.ongoing::before {
+  border: 3px solid var(--blue);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.timeline time,
+.timeline .when {
+  display: block;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.timeline p {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.linkList {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linkList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.linkList a span {
+  color: var(--blue);
+}
+
+.mediaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mediaChips a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 次の選挙（記録ページ・地域ページ） */
+.regionNext {
+  max-width: 640px;
+  padding: 22px 24px;
+  border-radius: 28px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.regionNext .cardTop {
+  color: var(--yellow);
+}
+
+.regionNext .badgeSoft {
+  background: #fff;
+}
+
+.regionNext p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.regionNext a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pastCard {
+  display: block;
+  max-width: 640px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: #fff;
+}
+
+.pastCard .cardTop {
+  color: var(--blue);
+}
+
+.pastCard strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.pastCard .chips span {
+  background: var(--yellow-soft);
+}
+
+.pastCard .cardUrl {
+  color: var(--blue);
+}
+
+@media (max-width: 640px) {
+  .resultCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .electionCard {
+    padding: 20px 20px 18px;
+  }
+
+  .circleInk {
+    right: 18px;
+  }
+}

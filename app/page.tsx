@@ -13,6 +13,8 @@ import {
 import { HomeEntry } from "@/components/home/home-entry";
 import { HomeCandidates } from "@/components/home/home-candidates";
 import { ResultsBoard } from "@/components/elections/results-board";
+import { HomeAfterVote } from "@/components/home/home-after-vote";
+import { isArchive } from "@/lib/site-phase";
 import {
   candidates2026,
   isDemoData,
@@ -31,7 +33,7 @@ export default function Home() {
     <main id="main" className={styles.home}>
       <WebSiteData />
       <HomeTitle />
-      <ResultsBoard wide />
+      {isArchive ? <HomeAfterVote /> : <ResultsBoard wide />}
       <HomeEntry />
       <HomeCandidates />
       <NewsSection />
@@ -198,11 +200,16 @@ export default function Home() {
       </section>
       <section className={styles.statusSection} aria-labelledby="status-title">
         <div className={styles.statusIntro}>
-          <span className={styles.statusLabel}>公開中</span>
-          <h2 id="status-title">公開状況</h2>
+          <span className={styles.statusLabel}>
+            {isArchive ? "アーカイブ" : "公開中"}
+          </span>
+          <h2 id="status-title">
+            {isArchive ? "この選挙で掲載したもの" : "公開状況"}
+          </h2>
           <p>{projectLabel}</p>
           <p>
             候補者の回答と対談動画を、選挙区ごとの立候補届出順に掲載しています。回答や動画がない方も、同じ順でそのまま掲載しています。
+            {isArchive && "数字は、12月12日の最終更新の時点のものです。"}
           </p>
           <Link href="/about#project" className={styles.moreLink}>
             つくば市・土浦市での取り組みの詳細 <span aria-hidden="true">→</span>
@@ -220,14 +227,18 @@ export default function Home() {
             <dt>候補者情報</dt>
             <dd>
               <strong>{candidates2026.length}人</strong>
-              <span>{isDemoData ? "デモ表示（架空）" : "掲載中"}</span>
+              <span>
+                {isDemoData ? "デモ表示（架空）" : isArchive ? "届出順に掲載" : "掲載中"}
+              </span>
             </dd>
           </div>
           <div>
             <dt>対談動画</dt>
             <dd>
               <strong>{publishedMainVideoCount}本</strong>
-              <span>{isDemoData ? "デモ表示（架空）" : "公開中"}</span>
+              <span>
+                {isDemoData ? "デモ表示（架空）" : isArchive ? "YouTubeで公開" : "公開中"}
+              </span>
             </dd>
           </div>
         </dl>

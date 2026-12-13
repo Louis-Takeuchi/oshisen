@@ -17,6 +17,7 @@ import {
   votesLabel,
   type DistrictResults,
 } from "@/lib/election-results";
+import { isArchive } from "@/lib/site-phase";
 import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import styles from "./results-board.module.css";
 
@@ -25,6 +26,8 @@ export function publishedResults(district: District): DistrictResults | null {
   if (isDemoData) return null;
   const results = districtResults[district];
   if (results.status === "before") return null;
+  // アーカイブでは確定値だけを載せる（途中経過は出さない）。
+  if (isArchive && results.status !== "final") return null;
   const problems = resultsProblems(
     results,
     candidatesInDistrict(district).map((candidate) => candidate.id),
@@ -95,7 +98,7 @@ function DistrictBoard({ district }: { district: District }) {
                   {elected ? (
                     <span className={styles.mark}>当選</span>
                   ) : final ? (
-                    "落選"
+                    ""
                   ) : (
                     "開票中"
                   )}
@@ -119,9 +122,10 @@ function DistrictBoard({ district }: { district: District }) {
 }
 
 /**
- * 開票結果のボード（トップ・県議選の入口・選挙区ハブの上部に置く）。
+ * 開票結果のボード（トップ・県議選の入口・選挙区ハブの上部に置く）。開票の夜（選挙期間中の表示）だけに出す。
+ * アーカイブ（12/14以降）では出さない：当選の印は開票結果ページと記録ページの結果欄だけに付ける（仕様 v1.2 4-2）。
  * lib/election-results.ts に入力済みで点検を通った選挙区だけを出す。どこも未入力なら何も出さない。
- * 並びは常に届出順。当選・落選のほかの言葉は足さない。
+ * 並びは常に届出順。付けるのは「当選」の印だけ。
  */
 export function ResultsBoard({
   only,
@@ -132,6 +136,7 @@ export function ResultsBoard({
   /** トップページの幅（1120px）に合わせる。 */
   readonly wide?: boolean;
 }) {
+  if (isArchive) return null;
   const shown = (only ? [only] : districts).filter(
     (district) => publishedResults(district) !== null,
   );

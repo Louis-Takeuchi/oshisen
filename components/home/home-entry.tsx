@@ -4,6 +4,7 @@ import Link from "next/link";
 import { districtLabels, districts } from "@/lib/election2026.ts";
 import { currentDevice, trackSiteEvent } from "@/lib/visitor-events";
 import { talkPlaylistUrl } from "@/lib/talk-links";
+import { isArchive } from "@/lib/site-phase";
 import styles from "./home-entry.module.css";
 
 /**
@@ -24,7 +25,8 @@ export function HomeEntry() {
           className={styles.mascot}
           unoptimized
         />
-        まず、どっちから知る？
+        {/* 投票が終わったあとも、候補者の考えを知る入口として残す。当落に触れる見出しは使わない。 */}
+        {isArchive ? "候補者の考えを知る" : "まず、どっちから知る？"}
       </h2>
       <div className={styles.cards}>
         <Link
@@ -48,8 +50,14 @@ export function HomeEntry() {
           <span className={styles.cardBottom}>
             <span className={styles.chips}>
               <span>8問</span>
-              <span>7段階＋保留</span>
-              <span>理由も読める</span>
+              {isArchive ? (
+                <span>選挙時点の回答</span>
+              ) : (
+                <>
+                  <span>7段階＋保留</span>
+                  <span>理由も読める</span>
+                </>
+              )}
             </span>
             <span className={styles.circle} aria-hidden="true">
               <svg

@@ -9,7 +9,8 @@ import {
   responsibleAdult,
   responsibleAdultDuties,
 } from "@/lib/operations";
-import { projectLabel } from "@/lib/project";
+import { project, projectLabel } from "@/lib/project";
+import { isArchive } from "@/lib/site-phase";
 import publicationRules from "@/lib/publication-rules.json";
 import styles from "./about.module.css";
 
@@ -99,6 +100,19 @@ export default function AboutPage() {
         </Link>
       </section>
 
+      {isArchive && (
+        <section className="document-section" id="public-period">
+          <h2>公開期間</h2>
+          <p>
+            このサイトの2026年茨城県議選の掲載内容は、2030年12月31日まで公開します（候補者向け掲載規約
+            第23条）。候補者の回答と動画は、選挙の時点の記録として、中身を変えずに残しています。
+          </p>
+          <Link href="/archive" className="text-link">
+            オシセンのこれまでの記録を見る <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      )}
+
       <section className="document-section">
         <h2>中立性と運営方針</h2>
         <p>
@@ -164,7 +178,7 @@ export default function AboutPage() {
         <dl>
           <div>
             <dt>プロジェクト</dt>
-            <dd>オシセン / Phase 0</dd>
+            <dd>オシセン / {project.phaseStatus}</dd>
           </div>
           <div>
             <dt>{responsibleAdult.title}</dt>
