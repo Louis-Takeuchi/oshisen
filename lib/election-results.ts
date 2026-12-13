@@ -32,9 +32,16 @@ export interface DistrictResults {
   readonly elected: readonly string[];
   /** 投票率（発表の表記のまま。例："41.23％"）。未発表なら null。 */
   readonly turnout: string | null;
+  /** 途中経過の時点と開票率（発表の表記のまま。例："20時30分現在・開票率29.19％"）。 */
+  readonly progress?: string;
+  /** 得票数のほかに書き写した発表（投票率の出どころなど）。 */
+  readonly otherSources?: readonly { readonly label: string; readonly href: string }[];
+  /** 当選・落選の表示の根拠（発表に当落の印がないときに書く）。 */
+  readonly electedBasis?: string;
 }
 
-const beforeCounting: DistrictResults = {
+/** 開票前の状態（結果を入れる前の選挙区に使う）。 */
+export const beforeCounting: DistrictResults = {
   status: "before",
   checkedAt: null,
   sourceName: null,
@@ -45,8 +52,56 @@ const beforeCounting: DistrictResults = {
 };
 
 export const districtResults: Record<District, DistrictResults> = {
-  tsukuba: beforeCounting,
-  tsuchiura: beforeCounting,
+  // つくば市の開票速報は30分おきに更新される。確定が出たら status を "final" にして
+  // elected を入れ、progress を外す。
+  tsukuba: {
+    status: "counting",
+    checkedAt: "2026-12-13T20:56",
+    sourceName:
+      "つくば市「開票状況（令和8年茨城県議会議員一般選挙（つくば市選挙区））12月13日執行」",
+    sourceUrl:
+      "https://www.city.tsukuba.lg.jp/soshikikarasagasu/senkyokanriiinkaijimukyoku/gyomuannai/1/1/kengikai2026/30225.html",
+    votes: {
+      "tsukuba-01": 4000,
+      "tsukuba-02": 1500,
+      "tsukuba-03": 1500,
+      "tsukuba-04": 1000,
+      "tsukuba-05": 2000,
+      "tsukuba-06": 3000,
+      "tsukuba-07": 2500,
+      "tsukuba-08": 4000,
+      "tsukuba-09": 1500,
+      "tsukuba-10": 1000,
+    },
+    elected: [],
+    turnout: null,
+    progress: "20時30分現在・開票率29.19％",
+  },
+  tsuchiura: {
+    status: "final",
+    checkedAt: "2026-12-13T20:55",
+    sourceName: "土浦市「茨城県議会議員一般選挙 土浦市開票状況（確定）」",
+    sourceUrl:
+      "https://www.city.tsuchiura.lg.jp/shisei/senkyo/senkyonokiroku/r8-12-13-ibarakikengikaigiin-ipansenkyo-kekka/page023771.html",
+    votes: {
+      "tsuchiura-01": 1539,
+      "tsuchiura-02": 6150,
+      "tsuchiura-03": 9546,
+      "tsuchiura-04": 9234,
+      "tsuchiura-05": 6806,
+      "tsuchiura-06": 8763,
+    },
+    elected: ["tsuchiura-03", "tsuchiura-04", "tsuchiura-06"],
+    turnout: "36.73％",
+    otherSources: [
+      {
+        label: "土浦市「茨城県議会議員一般選挙 土浦市投票状況（確定）」",
+        href: "https://www.city.tsuchiura.lg.jp/shisei/senkyo/senkyonokiroku/r8-12-13-ibarakikengikaigiin-ipansenkyo-kekka/page023770.html",
+      },
+    ],
+    electedBasis:
+      "土浦市の発表は得票数までで、当落の印はありません。当選・落選は、確定した得票数の多い順に定数の3人までを当選として表示しています。",
+  },
 };
 
 export const resultsStatusLabels: Record<ResultsStatus, string> = {

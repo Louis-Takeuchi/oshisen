@@ -45,6 +45,7 @@ import {
   districtFactSources,
 } from "./election-summary";
 import { Faq, SourceNote } from "./faq";
+import { ResultsBoard } from "./results-board";
 import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import factStyles from "./election-facts.module.css";
 import styles from "@/app/ibaraki-2026/tsukuba/election.module.css";
@@ -140,6 +141,8 @@ export function ElectionHub({ district }: { district: District }) {
           </>,
         ]}
       />
+
+      <ResultsBoard only={district} />
 
       <section className={styles.section} aria-labelledby="summary-heading">
         <h2 id="summary-heading">{label}の選挙概要（県議選2026）</h2>

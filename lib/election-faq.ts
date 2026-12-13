@@ -15,6 +15,7 @@ import {
   prefectureFacts,
   votingGuidePaths,
 } from "./election-facts.ts";
+import { districtResults } from "./election-results.ts";
 
 /**
  * 各ページの「よくある質問」。
@@ -199,17 +200,38 @@ export function resultsFaq(
 ): readonly FaqItem[] {
   const facts = districtElectionFacts[district];
   const label = districtLabels[district];
+  // 開票の状況で、言い方だけを変える（質問の数と順は同じ）。
+  const status = candidateCount > 0 ? districtResults[district].status : "before";
+  const when: FaqItem =
+    status === "final"
+      ? {
+          question: `${label}の開票結果は、確定しましたか？`,
+          answer: `確定しました。開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われました。オシセンは、選挙管理委員会の確定の発表を確かめて、候補者全員の得票数をこのページに載せています。`,
+          links: [{ label: facts.noticeTitle, href: facts.noticeUrl }],
+        }
+      : status === "counting"
+        ? {
+            question: `${label}の開票結果は、いつ分かりますか？`,
+            answer: `開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われています。確定の時刻は発表されていません。このページには、選挙管理委員会が発表した途中経過を載せていて、確定の発表が出たら更新します。`,
+            links: [{ label: facts.noticeTitle, href: facts.noticeUrl }],
+          }
+        : {
+            question: `${label}の開票結果は、いつ分かりますか？`,
+            answer: `開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われます。結果が出る時刻は発表されていません。オシセンは、選挙管理委員会の発表を確かめてから、このページに載せます。`,
+            links: [{ label: facts.noticeTitle, href: facts.noticeUrl }],
+          };
   return [
+    when,
     {
-      question: `${label}の開票結果は、いつ分かりますか？`,
-      answer: `開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われます。結果が出る時刻は発表されていません。オシセンは、選挙管理委員会の発表を確かめてから、このページに載せます。`,
-      links: [{ label: facts.noticeTitle, href: facts.noticeUrl }],
-    },
-    {
-      question: `${label}では、何人が当選しますか？`,
+      question:
+        status === "final"
+          ? `${label}では、何人が当選しましたか？`
+          : `${label}では、何人が当選しますか？`,
       answer:
         candidateCount > 0
-          ? `定数は${facts.seats}です。${candidateCount}人が立候補していて、このうち${facts.seats}人が当選します。`
+          ? status === "final"
+            ? `定数は${facts.seats}です。${candidateCount}人が立候補し、このうち${facts.seats}人が当選しました。`
+            : `定数は${facts.seats}です。${candidateCount}人が立候補していて、このうち${facts.seats}人が当選します。`
           : `定数は${facts.seats}です。`,
       links: [
         {

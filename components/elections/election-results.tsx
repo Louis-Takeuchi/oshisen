@@ -19,12 +19,11 @@ import {
   votingGuidePaths,
 } from "@/lib/election-facts";
 import {
-  districtResults,
   resultsCheckedAtLabel,
-  resultsProblems,
   resultsStatusLabels,
   votesLabel,
 } from "@/lib/election-results";
+import { publishedResults } from "./results-board";
 import { resultsFaq } from "@/lib/election-faq";
 import { hasSeparateReading } from "@/lib/public-records";
 import { pageMetadata } from "@/lib/seo";
@@ -39,22 +38,32 @@ function pageName(district: District): string {
   return `茨城県議選2026 ${districtLabels[district]}の開票結果`;
 }
 
-/** 掲載してよい結果（点検を通ったもの）だけを返す。書きかけ・開票前は null。 */
-function publishedResults(district: District, candidateIds: readonly string[]) {
-  const results = districtResults[district];
-  if (results.status === "before") return null;
-  const problems = resultsProblems(
-    results,
-    candidateIds,
-    districtElectionFacts[district].seats,
-  );
-  return problems.length === 0 ? results : null;
+/** 当選した人の名前を、立候補届出順に「・」でつなぐ。 */
+function electedNames(district: District, elected: readonly string[]): string {
+  return candidatesInDistrict(district)
+    .filter((candidate) => elected.includes(candidate.id))
+    .map((candidate) => `${candidate.name}さん`)
+    .join("・");
 }
 
-/** 開票結果ページのtitle・description。2つの選挙区で同じ文面。 */
+/** 開票結果ページのtitle・description。2つの選挙区で同じ文面（開票の状況ごと）。 */
 export function electionResultsMetadata(district: District) {
   const label = districtLabels[district];
   const facts = districtElectionFacts[district];
+  const results = publishedResults(district);
+  const count = isDemoData ? 0 : candidatesInDistrict(district).length;
+  if (results?.status === "final")
+    return pageMetadata(electionResultsPaths[district], {
+      title: `${pageName(district)}（確定）｜当選者・得票数`,
+      description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果（確定）です。当選は${electedNames(district, results.elected)}（立候補届出順）。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。`,
+      index: true,
+    });
+  if (results?.status === "counting")
+    return pageMetadata(electionResultsPaths[district], {
+      title: `${pageName(district)}（開票中）｜得票数の途中経過`,
+      description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票の途中経過です。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。確定の発表が出たら更新します。`,
+      index: true,
+    });
   return pageMetadata(electionResultsPaths[district], {
     title: `${pageName(district)}｜当選者・得票数（12月13日投開票）`,
     description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果のページです。開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われます。当選者と得票数は、選挙管理委員会の発表を確かめてから、候補者全員を立候補届出順に載せます。`,
@@ -72,10 +81,7 @@ export function ElectionResults({ district }: { district: District }) {
   const facts = districtElectionFacts[district];
   const path = electionResultsPaths[district];
   const candidates = isDemoData ? [] : candidatesInDistrict(district);
-  const results = publishedResults(
-    district,
-    candidates.map((candidate) => candidate.id),
-  );
+  const results = publishedResults(district);
   const status = results?.status ?? "before";
   const checkedAt = results?.checkedAt ?? null;
   return (
@@ -101,24 +107,58 @@ export function ElectionResults({ district }: { district: District }) {
       </p>
 
       <KeyPoints
-        items={[
-          <>
-            投票日は<strong>{electionSchedule.votingDateLabel}</strong>
-            。投票は{facts.votingHours}で、その日のうちに開票されます。
-          </>,
-          <>
-            開票は{facts.counting.startsAtLabel}、{facts.counting.place}
-            で行われます。
-          </>,
-          candidates.length > 0 ? (
-            <>
-              定数{facts.seats}に、{candidates.length}
-              人が立候補しています。結果は、全員を立候補届出順に載せます。
-            </>
-          ) : (
-            <>定数は{facts.seats}です。</>
-          ),
-        ]}
+        items={
+          results && status === "final"
+            ? [
+                <>
+                  開票結果は<strong>確定</strong>しました。当選は、
+                  <strong>{electedNames(district, results.elected)}</strong>の
+                  {results.elected.length}人です（立候補届出順）。
+                </>,
+                <>
+                  定数{facts.seats}に、{candidates.length}人が立候補しました。
+                  {results.turnout && `投票率は${results.turnout}です。`}
+                </>,
+                <>
+                  得票数は、全員を立候補届出順に載せています。投票日は
+                  {electionSchedule.votingDateLabel}でした。
+                </>,
+              ]
+            : results
+              ? [
+                  <>
+                    <strong>開票の途中</strong>です
+                    {results.progress && `（${results.progress}）`}
+                    。当選者はまだ決まっていません。
+                  </>,
+                  <>
+                    開票は{facts.counting.startsAtLabel}、
+                    {facts.counting.place}で行われています。
+                  </>,
+                  <>
+                    定数{facts.seats}に、{candidates.length}
+                    人が立候補しています。途中経過も、全員を立候補届出順に載せています。
+                  </>,
+                ]
+              : [
+                  <>
+                    投票日は<strong>{electionSchedule.votingDateLabel}</strong>
+                    。投票は{facts.votingHours}で、その日のうちに開票されます。
+                  </>,
+                  <>
+                    開票は{facts.counting.startsAtLabel}、{facts.counting.place}
+                    で行われます。
+                  </>,
+                  candidates.length > 0 ? (
+                    <>
+                      定数{facts.seats}に、{candidates.length}
+                      人が立候補しています。結果は、全員を立候補届出順に載せます。
+                    </>
+                  ) : (
+                    <>定数は{facts.seats}です。</>
+                  ),
+                ]
+        }
       />
 
       <div className={factStyles.statusBox}>
@@ -131,7 +171,7 @@ export function ElectionResults({ district }: { district: District }) {
             </time>
             に確認して載せています。
             {status === "counting" &&
-              "開票の途中の数字です。確定の発表が出たら更新します。"}
+              `開票の途中の数字です${results.progress ? `（${results.progress}）` : ""}。確定の発表が出たら更新します。`}
           </p>
         ) : (
           <p>
@@ -150,6 +190,7 @@ export function ElectionResults({ district }: { district: District }) {
             <p>
               得票の多い順ではなく、立候補届出順に並べています。
               {results?.turnout && `投票率は${results.turnout}です。`}
+              {results?.progress && `${results.progress}の途中経過です。`}
             </p>
             <div className={factStyles.tableWrap}>
               <table className={`${factStyles.table} ${factStyles.stack}`}>
@@ -222,6 +263,9 @@ export function ElectionResults({ district }: { district: District }) {
         ) : (
           <p>候補者の一覧は、立候補届出の確認後に掲載します。</p>
         )}
+        {results?.electedBasis && (
+          <p className={factStyles.checked}>{results.electedBasis}</p>
+        )}
         <div className={styles.relatedLinks}>
           <a
             href={officialElectionLinks.prefectureReturns}
@@ -285,6 +329,7 @@ export function ElectionResults({ district }: { district: District }) {
           ...(results?.sourceUrl && results.sourceName
             ? [{ label: results.sourceName, href: results.sourceUrl }]
             : []),
+          ...(results?.otherSources ?? []),
           {
             label: "茨城県「茨城県議会議員一般選挙に関する投開票速報」",
             href: officialElectionLinks.prefectureReturns,

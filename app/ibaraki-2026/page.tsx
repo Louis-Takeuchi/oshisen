@@ -5,6 +5,7 @@ import {
   listedCandidateCount,
 } from "@/components/elections/election-summary";
 import { Faq, SourceNote } from "@/components/elections/faq";
+import { ResultsBoard } from "@/components/elections/results-board";
 import {
   districtLabels,
   districtNames,
@@ -87,6 +88,8 @@ export default function PrefectureHubPage() {
           </>,
         ]}
       />
+
+      <ResultsBoard />
 
       <section className={styles.section} aria-labelledby="summary-heading">
         <h2 id="summary-heading">選挙の概要（茨城県議選2026）</h2>

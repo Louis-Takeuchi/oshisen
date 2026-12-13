@@ -44,6 +44,11 @@ import {
   votematchFaq,
   votingGuideFaq,
 } from "../lib/election-faq.ts";
+import {
+  districtResults,
+  resultsStatusLabels,
+  votesLabel,
+} from "../lib/election-results.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 import {
   operationsStatement,
@@ -84,8 +89,12 @@ function assertNoCandidateFixturesOrScores(html, pathname) {
     assert.doesNotMatch(content, /候補者[ＡＢＣＤABCD]/, pathname);
   }
   // 点数・一致度の検査はオシセン側の文言が対象。本人の回答文（「77％」など）は除いて調べる。
+  // 開票結果に書き写す選管発表の投票率・開票率は、一致度ではないので除く。
   assert.doesNotMatch(
-    withoutCandidateText(content),
+    withoutCandidateText(content).replace(
+      /(投票率|開票率)は?\s*\d+(\.\d+)?\s*[%％]/g,
+      "",
+    ),
     /一致度\s*[:：]?\s*\d|\d+\s*[%％]|近い候補者が見つかり/,
     pathname,
   );
@@ -255,8 +264,10 @@ test("district hubs list every candidate in filing order, and every candidate pa
     const expected = candidatesInDistrict(district);
     const hub = await (await render(electionHubPaths[district])).text();
     assert.match(hub, /<section\b[^>]*id="candidates"/, district);
+    // 候補者一覧の区画（#candidates）より後を数える。上の開票結果のボードにも同じ届出順で名前が出る。
+    const list = hub.slice(hub.search(/<section\b[^>]*id="candidates"/));
     assert.deepEqual(
-      [...hub.matchAll(/href="\/candidates\/([a-z]+-\d+)"/g)].map(
+      [...list.matchAll(/href="\/candidates\/([a-z]+-\d+)"/g)].map(
         ([, id]) => id,
       ),
       expected.map((candidate) => candidate.id),
@@ -1045,12 +1056,43 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
       assert.ok(guide.includes(notice.title), `${district}: ${notice.title}`);
     assert.ok(guideHtml.includes(`href="${facts.noticeUrl}"`), district);
 
+    // 開票結果は、lib/election-results.ts に入力した状況のとおりに出る。
     // 開票前は、得票数・当選の表示を出さない。全員が届出順に「開票前」。
     const resultsHtml = await (await render(electionResultsPaths[district])).text();
     const results = visibleText(resultsHtml);
-    assert.match(results, /現在の状況：開票前/, district);
-    assert.doesNotMatch(results, /\d票|落選|開票中/, district);
-    assert.ok(results.includes(facts.counting.place), district);
+    const entered = isDemoData ? { status: "before" } : districtResults[district];
+    assert.ok(
+      results.includes(`現在の状況：${resultsStatusLabels[entered.status]}`),
+      district,
+    );
+    if (entered.status === "before") {
+      assert.doesNotMatch(results, /\d票|落選|開票中/, district);
+      assert.ok(results.includes(facts.counting.place), district);
+    } else {
+      // 全員の得票数が、入力したとおりに出る。当選の印は入力した人数だけ。
+      for (const candidate of candidatesInDistrict(district))
+        assert.ok(
+          results.includes(votesLabel(entered.votes[candidate.id])),
+          `${district}: ${candidate.id} の得票数`,
+        );
+      assert.ok(resultsHtml.includes(`href="${entered.sourceUrl}"`), district);
+      const table = resultsHtml.slice(
+        resultsHtml.indexOf("<tbody"),
+        resultsHtml.indexOf("</tbody>"),
+      );
+      assert.equal(
+        (visibleText(table).match(/当選/g) ?? []).length,
+        entered.elected.length,
+        `${district}: 当選の印の数`,
+      );
+      if (entered.status === "final") {
+        assert.equal(entered.elected.length, facts.seats, district);
+        assert.doesNotMatch(visibleText(table), /開票中|開票前/, district);
+      } else {
+        // 途中経過では、落選と書かない。
+        assert.doesNotMatch(visibleText(table), /落選/, district);
+      }
+    }
     assert.deepEqual(
       [...resultsHtml.matchAll(/href="\/candidates\/([a-z]+-\d+)"/g)].map(
         ([, id]) => id,

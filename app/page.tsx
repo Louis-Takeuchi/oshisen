@@ -12,6 +12,7 @@ import {
 } from "@/lib/election-facts";
 import { HomeEntry } from "@/components/home/home-entry";
 import { HomeCandidates } from "@/components/home/home-candidates";
+import { ResultsBoard } from "@/components/elections/results-board";
 import {
   candidates2026,
   isDemoData,
@@ -30,6 +31,7 @@ export default function Home() {
     <main id="main" className={styles.home}>
       <WebSiteData />
       <HomeTitle />
+      <ResultsBoard wide />
       <HomeEntry />
       <HomeCandidates />
       <NewsSection />
