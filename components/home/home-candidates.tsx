@@ -155,9 +155,10 @@ export function HomeCandidates() {
       )}
       {isArchive && hasPublishedCandidates && (
         <p className={styles.archiveNote}>
-          当落の印はここには付けません。結果は
-          <Link href="/ibaraki-2026/archive">開票結果のページ</Link>
-          で見られます。
+          当落の印はここには付けません。結果は、開票結果のページ（
+          <Link href="/ibaraki-2026/tsukuba/results">つくば市選挙区</Link>・
+          <Link href="/ibaraki-2026/tsuchiura/results">土浦市選挙区</Link>
+          ）で見られます。
         </p>
       )}
       <Link href="/candidates" className={styles.moreLinkBottom}>
