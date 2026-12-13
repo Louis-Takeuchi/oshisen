@@ -47,9 +47,9 @@ export function HomeAfterVote({
   /** 上に開票結果のボードを出しているとき：結果のカード2枚と見出しを省き、記録への入口だけにする。 */
   readonly compact?: boolean;
 }) {
-  // 確定した選挙区のカードを先に出す（確定結果を確認中の選挙区が残っているあいだだけ）。
-  const isFinal = (district: District) =>
-    publishedResults(district)?.status === "final";
+  // 結果を載せた選挙区（確定、または開票率100％の開票速報）のカードを先に出す。
+  // 確定結果を確認中の選挙区が残っているあいだだけ。全部そろえば、いつもの並びに戻る。
+  const isFinal = (district: District) => publishedResults(district) !== null;
   const ordered = [
     ...districts.filter(isFinal),
     ...districts.filter((district) => !isFinal(district)),
