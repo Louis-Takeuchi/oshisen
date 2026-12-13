@@ -56,26 +56,26 @@ export const districtResults: Record<District, DistrictResults> = {
   // elected を入れ、progress を外す。
   tsukuba: {
     status: "counting",
-    checkedAt: "2026-12-13T20:56",
+    checkedAt: "2026-12-13T21:03",
     sourceName:
       "つくば市「開票状況（令和8年茨城県議会議員一般選挙（つくば市選挙区））12月13日執行」",
     sourceUrl:
       "https://www.city.tsukuba.lg.jp/soshikikarasagasu/senkyokanriiinkaijimukyoku/gyomuannai/1/1/kengikai2026/30225.html",
     votes: {
-      "tsukuba-01": 4000,
-      "tsukuba-02": 1500,
-      "tsukuba-03": 1500,
-      "tsukuba-04": 1000,
-      "tsukuba-05": 2000,
-      "tsukuba-06": 3000,
-      "tsukuba-07": 2500,
-      "tsukuba-08": 4000,
-      "tsukuba-09": 1500,
+      "tsukuba-01": 11000,
+      "tsukuba-02": 7000,
+      "tsukuba-03": 6500,
+      "tsukuba-04": 1500,
+      "tsukuba-05": 6000,
+      "tsukuba-06": 5000,
+      "tsukuba-07": 8000,
+      "tsukuba-08": 9000,
+      "tsukuba-09": 4000,
       "tsukuba-10": 1000,
     },
     elected: [],
     turnout: null,
-    progress: "20時30分現在・開票率29.19％",
+    progress: "21時00分現在・開票率78.28％",
   },
   tsuchiura: {
     status: "final",
