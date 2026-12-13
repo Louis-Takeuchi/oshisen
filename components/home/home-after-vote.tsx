@@ -5,7 +5,10 @@ import {
   districtElectionFacts,
   electionResultsPaths,
 } from "@/lib/election-facts";
-import { RESULTS_PENDING_LABEL } from "@/lib/election-results";
+import {
+  RESULTS_PENDING_LABEL,
+  resultsStatusLabel,
+} from "@/lib/election-results";
 import {
   RECORDS_INDEX_PATH,
   currentElection,
@@ -65,7 +68,7 @@ export function HomeAfterVote({
       <div className={styles.cards}>
         {(compact ? [] : ordered).map((district) => {
           const count = isDemoData ? 0 : candidatesInDistrict(district).length;
-          const final = isFinal(district);
+          const results = publishedResults(district);
           return (
             <TrackedLink
               key={district}
@@ -76,7 +79,7 @@ export function HomeAfterVote({
               <span className={styles.cardText}>
                 <span className={styles.label}>
                   開票結果<i aria-hidden="true" />
-                  {final ? "確定" : RESULTS_PENDING_LABEL}
+                  {results ? resultsStatusLabel(results) : RESULTS_PENDING_LABEL}
                 </span>
                 <strong>{districtLabels[district]}</strong>
                 <span className={styles.sub}>

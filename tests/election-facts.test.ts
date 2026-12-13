@@ -193,6 +193,20 @@ test("開票結果は、開票前は空のまま。入力したら全員分・�
     resultsProblems({ ...final, status: "counting", elected: [] }, ids, 2),
     [],
   );
+  // 開票の途中では、当選者を入れない。開票率100％の開票速報は、定数の人数だけ入れる。
+  assert.ok(resultsProblems({ ...final, status: "counting" }, ids, 2).length > 0);
+  assert.deepEqual(
+    resultsProblems({ ...final, status: "counting", countComplete: true }, ids, 2),
+    [],
+  );
+  assert.ok(
+    resultsProblems(
+      { ...final, status: "counting", countComplete: true, elected: [] },
+      ids,
+      2,
+    ).length > 0,
+  );
+  assert.ok(resultsProblems({ ...final, countComplete: true }, ids, 2).length > 0);
   // 開票前に数字だけ入っている状態も、公開しない。
   assert.ok(
     resultsProblems({ ...final, status: "before" }, ids, 2).length > 0,

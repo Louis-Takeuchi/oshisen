@@ -21,7 +21,8 @@ import {
 import {
   RESULTS_PENDING_LABEL,
   resultsCheckedAtLabel,
-  resultsStatusLabels,
+  isCountComplete,
+  resultsStatusLabel,
   votesLabel,
 } from "@/lib/election-results";
 import { isArchive } from "@/lib/site-phase";
@@ -60,6 +61,12 @@ export function electionResultsMetadata(district: District) {
       description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果（確定）です。当選は${electedNames(district, results.elected)}（立候補届出順）。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。`,
       index: true,
     });
+  if (results && isCountComplete(results))
+    return pageMetadata(electionResultsPaths[district], {
+      title: `${pageName(district)}（開票速報・開票率100％）｜当選者・得票数`,
+      description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票速報（開票率100％）です。得票数の多い順に定数までの${results.elected.length}人は${electedNames(district, results.elected)}（立候補届出順）。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。確定の発表が出たら更新します。`,
+      index: true,
+    });
   if (results?.status === "counting")
     return pageMetadata(electionResultsPaths[district], {
       title: `${pageName(district)}（開票中）｜得票数の途中経過`,
@@ -91,10 +98,11 @@ export function ElectionResults({ district }: { district: District }) {
   const candidates = isDemoData ? [] : candidatesInDistrict(district);
   const results = publishedResults(district);
   const status = results?.status ?? "before";
+  const complete = isCountComplete(results);
   const checkedAt = results?.checkedAt ?? null;
   // アーカイブで、確定の入力がまだない選挙区。数字は出さず「確定結果を確認中」とだけ出す。
   const pending = isArchive && !results;
-  const statusLabel = pending ? RESULTS_PENDING_LABEL : resultsStatusLabels[status];
+  const statusLabel = pending ? RESULTS_PENDING_LABEL : resultsStatusLabel(results);
   return (
     <main id="main" className={`container document-page ${styles.page}`}>
       <Breadcrumbs
@@ -135,6 +143,23 @@ export function ElectionResults({ district }: { district: District }) {
                   {electionSchedule.votingDateLabel}でした。
                 </>,
               ]
+            : results && complete
+              ? [
+                  <>
+                    <strong>開票速報（開票率100％）</strong>です
+                    {results.progress && `（${results.progress}）`}
+                    。当選は、
+                    <strong>{electedNames(district, results.elected)}</strong>の
+                    {results.elected.length}人です（立候補届出順）。
+                  </>,
+                  <>
+                    定数{facts.seats}に、{candidates.length}人が立候補しました。
+                    {results.turnout && `投票率は${results.turnout}です。`}
+                  </>,
+                  <>
+                    選挙管理委員会の発表は、まだ「確定」の表記ではありません。確定の発表が出たら更新します。得票数は、全員を立候補届出順に載せています。
+                  </>,
+                ]
             : results
               ? [
                   <>
@@ -196,8 +221,10 @@ export function ElectionResults({ district }: { district: District }) {
               {resultsCheckedAtLabel(checkedAt)}
             </time>
             に確認して載せています。
-            {status === "counting" &&
-              `開票の途中の数字です${results.progress ? `（${results.progress}）` : ""}。確定の発表が出たら更新します。`}
+            {complete
+              ? `開票率100％の開票速報です${results.progress ? `（${results.progress}）` : ""}。発表は、まだ「確定」の表記ではありません。確定の発表が出たら更新します。`
+              : status === "counting" &&
+                `開票の途中の数字です${results.progress ? `（${results.progress}）` : ""}。確定の発表が出たら更新します。`}
           </p>
         ) : pending ? (
           <p>
@@ -221,7 +248,10 @@ export function ElectionResults({ district }: { district: District }) {
             <p>
               得票の多い順ではなく、立候補届出順に並べています。当選した人の結果の欄に「当選」の印を付けます。
               {results?.turnout && `投票率は${results.turnout}です。`}
-              {results?.progress && `${results.progress}の途中経過です。`}
+              {results?.progress &&
+                (complete
+                  ? `${results.progress}の開票速報です。`
+                  : `${results.progress}の途中経過です。`)}
             </p>
             <div className={factStyles.tableWrap}>
               <table className={`${factStyles.table} ${factStyles.stack}`}>
@@ -284,7 +314,7 @@ export function ElectionResults({ district }: { district: District }) {
                             "開票前"
                           ) : elected ? (
                             <span className={factStyles.electedMark}>当選</span>
-                          ) : status === "final" ? (
+                          ) : status === "final" || complete ? (
                             ""
                           ) : (
                             "開票中"

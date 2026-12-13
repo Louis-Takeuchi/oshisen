@@ -172,7 +172,7 @@ export function ElectionRecord() {
           })}
         </div>
         <p className={recordStyles.small}>
-          数字は選挙管理委員会の確定の発表から書き写しています。当選者と得票数は、開票結果のページに届出順で載せています。
+          数字は選挙管理委員会の発表から書き写しています。当選者と得票数は、開票結果のページに届出順で載せています。
         </p>
       </section>
 

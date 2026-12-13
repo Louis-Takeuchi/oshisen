@@ -13,7 +13,8 @@ import {
   districtResults,
   resultsCheckedAtLabel,
   resultsProblems,
-  resultsStatusLabels,
+  isCountComplete,
+  resultsStatusLabel,
   votesLabel,
   type DistrictResults,
 } from "@/lib/election-results";
@@ -27,8 +28,9 @@ export function publishedResults(district: District): DistrictResults | null {
   if (isDemoData) return null;
   const results = districtResults[district];
   if (results.status === "before") return null;
-  // アーカイブでは確定値だけを載せる（途中経過は出さない）。
-  if (isArchive && results.status !== "final") return null;
+  // アーカイブでは、開票が終わった数字だけを載せる（確定、または開票率100％の開票速報）。途中経過は出さない。
+  if (isArchive && results.status !== "final" && !isCountComplete(results))
+    return null;
   const problems = resultsProblems(
     results,
     candidatesInDistrict(district).map((candidate) => candidate.id),
@@ -81,12 +83,13 @@ function DistrictBoard({ district }: { district: District }) {
   const facts = districtElectionFacts[district];
   const candidates = candidatesInDistrict(district);
   const final = results.status === "final";
+  const complete = isCountComplete(results);
   return (
     <article className={styles.card} aria-labelledby={`board-${district}`}>
       <header className={styles.cardHead}>
         <h3 id={`board-${district}`}>{label}</h3>
         <span className={final ? styles.final : styles.counting}>
-          {resultsStatusLabels[results.status]}
+          {resultsStatusLabel(results)}
         </span>
       </header>
       <p className={styles.meta}>
@@ -96,7 +99,7 @@ function DistrictBoard({ district }: { district: District }) {
       </p>
       <table className={styles.table}>
         <caption className="sr-only">
-          {label}の開票結果（{resultsStatusLabels[results.status]}
+          {label}の開票結果（{resultsStatusLabel(results)}
           ・立候補届出順）
         </caption>
         <thead className="sr-only">
@@ -130,7 +133,7 @@ function DistrictBoard({ district }: { district: District }) {
                 <td className={styles.result}>
                   {elected ? (
                     <span className={styles.mark}>当選</span>
-                  ) : final ? (
+                  ) : final || complete ? (
                     ""
                   ) : (
                     "開票中"
@@ -145,7 +148,9 @@ function DistrictBoard({ district }: { district: District }) {
         立候補届出順（得票の多い順ではありません）。{results.sourceName}
         を、{results.checkedAt && shortCheckedAt(results.checkedAt)}
         に確認。
-        {!final && "開票の途中の数字で、当選者はまだ決まっていません。"}
+        {complete
+          ? "開票率100％の開票速報です（確定の発表ではありません）。当選は、得票数の多い順に定数までを表示しています。"
+          : !final && "開票の途中の数字で、当選者はまだ決まっていません。"}
       </p>
       <Link href={electionResultsPaths[district]} className={styles.more}>
         {label}の開票結果をくわしく <span aria-hidden="true">→</span>

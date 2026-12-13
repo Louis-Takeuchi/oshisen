@@ -47,7 +47,8 @@ import {
 import {
   RESULTS_PENDING_LABEL,
   districtResults,
-  resultsStatusLabels,
+  isCountComplete,
+  resultsStatusLabel,
   votesLabel,
 } from "../lib/election-results.ts";
 import { SHOW_RESULTS_BOARD_ON_HOME, isArchive } from "../lib/site-phase.ts";
@@ -140,7 +141,11 @@ test("home opens with the two entrances and the filing-order candidate list (pos
     const boardOnHome =
       SHOW_RESULTS_BOARD_ON_HOME &&
       !isDemoData &&
-      districts.some((district) => districtResults[district].status === "final");
+      districts.some(
+        (district) =>
+          districtResults[district].status === "final" ||
+          isCountComplete(districtResults[district]),
+      );
     assert.match(html, boardOnHome ? /id="results-board-title"/ : /投票が終わりました/);
     if (boardOnHome) assert.doesNotMatch(html, /id="after-vote-title"/);
     else assert.doesNotMatch(html, /id="results-board-title"/);
@@ -157,7 +162,10 @@ test("home opens with the two entrances and the filing-order candidate list (pos
     if (boardOnHome) {
       // ボードは届出順のまま。途中経過の選挙区は数字を出さず「確定結果を確認中」。
       for (const district of districts)
-        if (districtResults[district].status !== "final")
+        if (
+          districtResults[district].status !== "final" &&
+          !isCountComplete(districtResults[district])
+        )
           for (const votes of Object.values(districtResults[district].votes))
             assert.ok(!homeText.includes(votesLabel(votes)), `${district}: 途中経過は出さない`);
     } else assert.doesNotMatch(homeText, /当選|\d票/);
@@ -1108,10 +1116,11 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
     const results = visibleText(resultsHtml);
     const entered = isDemoData ? { status: "before" } : districtResults[district];
     // アーカイブでは確定値だけを載せる。確定の入力がまだなら、数字を出さず「確定結果を確認中」。
-    const pending = isArchive && entered.status !== "final";
+    const pending =
+      isArchive && entered.status !== "final" && !isCountComplete(entered);
     assert.ok(
       results.includes(
-        `現在の状況：${pending ? RESULTS_PENDING_LABEL : resultsStatusLabels[entered.status]}`,
+        `現在の状況：${pending ? RESULTS_PENDING_LABEL : isDemoData ? "開票前" : resultsStatusLabel(entered)}`,
       ),
       district,
     );
@@ -1141,8 +1150,14 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
         assert.equal(entered.elected.length, facts.seats, district);
         assert.doesNotMatch(visibleText(table), /開票中|開票前/, district);
       } else {
-        // 途中経過では、落選と書かない。
+        // 途中経過・開票速報では、落選と書かない。「確定」とも書かない。
         assert.doesNotMatch(visibleText(table), /落選/, district);
+        assert.doesNotMatch(results, /現在の状況：確定/, district);
+        // 開票率100％の開票速報は、当選の印を定数の人数だけ付ける。
+        if (isCountComplete(entered)) {
+          assert.equal(entered.elected.length, facts.seats, district);
+          assert.doesNotMatch(visibleText(table), /開票中|開票前/, district);
+        }
       }
     }
     assert.deepEqual(
