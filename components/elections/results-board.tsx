@@ -142,9 +142,12 @@ export function ResultsBoard({
     (district) => publishedResults(district) !== null,
   );
   if (published.length === 0) return null;
-  // 確定した選挙区を先に出す（開票中の選挙区が残っているあいだだけ。全部確定したら、いつもの並びに戻る）。
-  const isFinal = (district: District) =>
-    publishedResults(district)?.status === "final";
+  // 開票が終わった選挙区（確定、または開票率100％の開票速報）を先に出す。
+  // 開票中の選挙区が残っているあいだだけ。全部終わったら、いつもの並び（つくば→土浦）に戻る。
+  const isFinal = (district: District) => {
+    const results = publishedResults(district);
+    return results?.status === "final" || isCountComplete(results);
+  };
   const shown = [
     ...published.filter(isFinal),
     ...published.filter((district) => !isFinal(district)),
