@@ -17,7 +17,8 @@ import {
   votesLabel,
   type DistrictResults,
 } from "@/lib/election-results";
-import { isArchive } from "@/lib/site-phase";
+import { SHOW_RESULTS_BOARD_ON_HOME, isArchive } from "@/lib/site-phase";
+import { RESULTS_PENDING_LABEL } from "@/lib/election-results";
 import { CandidatePhoto } from "@/components/candidates/candidate-photo";
 import styles from "./results-board.module.css";
 
@@ -41,9 +42,41 @@ function shortCheckedAt(checkedAt: string): string {
   return resultsCheckedAtLabel(checkedAt).replace(/^\d{4}年/, "");
 }
 
+/** トップに開票結果のボードを出すか（アーカイブでは、確定した選挙区が1つでもあるときだけ）。 */
+export function showsResultsBoardOnHome(): boolean {
+  if (!isArchive) return true;
+  return (
+    SHOW_RESULTS_BOARD_ON_HOME &&
+    districts.some((district) => publishedResults(district) !== null)
+  );
+}
+
+/** アーカイブで、確定の入力がまだない選挙区。数字は出さず「確定結果を確認中」とだけ出す。 */
+function PendingBoard({ district }: { district: District }) {
+  const label = districtLabels[district];
+  return (
+    <article className={styles.card} aria-labelledby={`board-${district}`}>
+      <header className={styles.cardHead}>
+        <h3 id={`board-${district}`}>{label}</h3>
+        <span className={styles.counting}>{RESULTS_PENDING_LABEL}</span>
+      </header>
+      <p className={styles.meta}>
+        定数{districtElectionFacts[district].seats}・立候補
+        {candidatesInDistrict(district).length}人
+      </p>
+      <p className={styles.source}>
+        確定結果を、選挙管理委員会の発表で確認しています。途中経過の数字は載せません。
+      </p>
+      <Link href={electionResultsPaths[district]} className={styles.more}>
+        {label}の開票結果のページ <span aria-hidden="true">→</span>
+      </Link>
+    </article>
+  );
+}
+
 function DistrictBoard({ district }: { district: District }) {
   const results = publishedResults(district);
-  if (!results) return null;
+  if (!results) return isArchive && !isDemoData ? <PendingBoard district={district} /> : null;
   const label = districtLabels[district];
   const facts = districtElectionFacts[district];
   const candidates = candidatesInDistrict(district);
@@ -122,8 +155,9 @@ function DistrictBoard({ district }: { district: District }) {
 }
 
 /**
- * 開票結果のボード（トップ・県議選の入口・選挙区ハブの上部に置く）。開票の夜（選挙期間中の表示）だけに出す。
- * アーカイブ（12/14以降）では出さない：当選の印は開票結果ページと記録ページの結果欄だけに付ける（仕様 v1.2 4-2）。
+ * 開票結果のボード（トップ・県議選の入口・選挙区ハブの上部に置く）。
+ * アーカイブ（12/14以降）では、トップにだけ、しばらくのあいだ残す（lib/site-phase.ts の
+ * SHOW_RESULTS_BOARD_ON_HOME）。選挙区ハブ・県議選の入口には出さない（仕様 v1.2 4-2）。
  * lib/election-results.ts に入力済みで点検を通った選挙区だけを出す。どこも未入力なら何も出さない。
  * 並びは常に届出順。付けるのは「当選」の印だけ。
  */
@@ -133,10 +167,10 @@ export function ResultsBoard({
 }: {
   /** 1つの選挙区だけを出すとき（選挙区ハブ）。 */
   readonly only?: District;
-  /** トップページの幅（1120px）に合わせる。 */
+  /** トップページに置く（幅を1120pxに合わせる）。アーカイブでも出すのはここだけ。 */
   readonly wide?: boolean;
 }) {
-  if (isArchive) return null;
+  if (isArchive && !(wide && showsResultsBoardOnHome())) return null;
   const published = (only ? [only] : districts).filter(
     (district) => publishedResults(district) !== null,
   );
@@ -147,6 +181,10 @@ export function ResultsBoard({
   const shown = [
     ...published.filter(isFinal),
     ...published.filter((district) => !isFinal(district)),
+    // アーカイブでは、確定の入力がまだない選挙区も「確定結果を確認中」として後ろに出す。
+    ...(isArchive && !only
+      ? districts.filter((district) => publishedResults(district) === null)
+      : []),
   ];
   return (
     <section

@@ -50,7 +50,7 @@ import {
   resultsStatusLabels,
   votesLabel,
 } from "../lib/election-results.ts";
-import { isArchive } from "../lib/site-phase.ts";
+import { SHOW_RESULTS_BOARD_ON_HOME, isArchive } from "../lib/site-phase.ts";
 import { archivedElections, upcomingElections } from "../lib/elections.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
 import {
@@ -136,7 +136,14 @@ test("home opens with the two entrances and the filing-order candidate list (pos
     assert.match(html, /12月13日 投票終了/);
     assert.doesNotMatch(html, /投票日 12月13日（日）|Phase 0 公開中/);
     assert.match(html, /12\/13 投票終了/);
-    assert.match(html, /投票が終わりました/);
+    // 開票結果のボードをトップに残す設定のあいだは、ボードが「投票が終わりました」のカードの代わりになる。
+    const boardOnHome =
+      SHOW_RESULTS_BOARD_ON_HOME &&
+      !isDemoData &&
+      districts.some((district) => districtResults[district].status === "final");
+    assert.match(html, boardOnHome ? /id="results-board-title"/ : /投票が終わりました/);
+    if (boardOnHome) assert.doesNotMatch(html, /id="after-vote-title"/);
+    else assert.doesNotMatch(html, /id="results-board-title"/);
     for (const href of [
       "/ibaraki-2026/tsukuba/results",
       "/ibaraki-2026/tsuchiura/results",
@@ -145,7 +152,15 @@ test("home opens with the two entrances and the filing-order candidate list (pos
     ])
       assert.ok(html.includes(`href="${href}"`), href);
     assert.match(html, /この選挙で掲載したもの/);
-    assert.doesNotMatch(html.replace(/<[^>]+>/g, ""), /当選|落選|\d票/);
+    const homeText = html.replace(/<[^>]+>/g, "");
+    assert.doesNotMatch(homeText, /落選/);
+    if (boardOnHome) {
+      // ボードは届出順のまま。途中経過の選挙区は数字を出さず「確定結果を確認中」。
+      for (const district of districts)
+        if (districtResults[district].status !== "final")
+          for (const votes of Object.values(districtResults[district].votes))
+            assert.ok(!homeText.includes(votesLabel(votes)), `${district}: 途中経過は出さない`);
+    } else assert.doesNotMatch(homeText, /当選|\d票/);
   } else assert.match(html, /投票日 12月13日（日）/);
   assert.doesNotMatch(html, /公式マスコット/);
   // 候補者一覧：届出順・未回答／動画なしもそのまま表示。

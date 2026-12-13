@@ -165,11 +165,12 @@
   white-space: nowrap;
 }
 
+/* 結果の印（仕様 v1.2 第3章）：青に白。開票結果のページと同じ。 */
 .mark {
   display: inline-block;
   padding: 2px 12px;
   border-radius: var(--radius-pill);
-  background: var(--pink);
+  background: var(--blue);
   color: #fff;
   font-size: 13px;
   font-weight: 800;

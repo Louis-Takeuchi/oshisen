@@ -38,7 +38,12 @@ function Arrow() {
  * トップの「投票が終わりました」（アーカイブ版仕様 v1.2 第4章 #4）。
  * 開票結果のページ2枚と、この選挙の記録への入口。候補者の名前・当選の印はここに出さない。
  */
-export function HomeAfterVote() {
+export function HomeAfterVote({
+  compact = false,
+}: {
+  /** 上に開票結果のボードを出しているとき：結果のカード2枚と見出しを省き、記録への入口だけにする。 */
+  readonly compact?: boolean;
+}) {
   // 確定した選挙区のカードを先に出す（確定結果を確認中の選挙区が残っているあいだだけ）。
   const isFinal = (district: District) =>
     publishedResults(district)?.status === "final";
@@ -47,12 +52,18 @@ export function HomeAfterVote() {
     ...districts.filter((district) => !isFinal(district)),
   ];
   return (
-    <section className={styles.section} aria-labelledby="after-vote-title">
-      <h2 id="after-vote-title" className={styles.heading}>
-        投票が終わりました
-      </h2>
+    <section
+      className={`${styles.section} ${compact ? styles.compact : ""}`}
+      aria-labelledby={compact ? undefined : "after-vote-title"}
+      aria-label={compact ? "この選挙の記録" : undefined}
+    >
+      {!compact && (
+        <h2 id="after-vote-title" className={styles.heading}>
+          投票が終わりました
+        </h2>
+      )}
       <div className={styles.cards}>
-        {ordered.map((district) => {
+        {(compact ? [] : ordered).map((district) => {
           const count = isDemoData ? 0 : candidatesInDistrict(district).length;
           const final = isFinal(district);
           return (

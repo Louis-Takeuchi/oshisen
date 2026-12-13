@@ -18,6 +18,14 @@ export const sitePhase: SitePhase =
 
 export const isArchive: boolean = sitePhase === "archive";
 
+/**
+ * アーカイブに切り替えたあとも、しばらくのあいだ、トップに開票結果のボード（得票数と当選の印）を残すか。
+ * 仕様 v1.2 4-2 は「当落の印は開票結果ページと記録ページだけ」だが、運営の判断（2026-12-13）で、
+ * 結果が出てからしばらくはトップにも出す。出すのはトップだけ（選挙区ページ・県議選の入口には出さない）。
+ * 外すときは false にする。トップは「投票が終わりました」のカード3枚（仕様どおり）に戻る。
+ */
+export const SHOW_RESULTS_BOARD_ON_HOME = true;
+
 /** アーカイブ帯（仕様 v1.2 第3章）。 */
 export const ARCHIVE_BANNER_BADGE = "12/13 投票終了";
 export const ARCHIVE_BANNER_TEXT = "この選挙の時点の記録です。";

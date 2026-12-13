@@ -148,3 +148,13 @@
     font-size: 17px;
   }
 }
+
+/* 上に開票結果のボードがあるとき：記録への入口のカード1枚だけを中央に置く。 */
+.compact {
+  padding-top: 0;
+}
+
+.compact .cards {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}

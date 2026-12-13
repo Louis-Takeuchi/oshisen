@@ -12,7 +12,10 @@ import {
 } from "@/lib/election-facts";
 import { HomeEntry } from "@/components/home/home-entry";
 import { HomeCandidates } from "@/components/home/home-candidates";
-import { ResultsBoard } from "@/components/elections/results-board";
+import {
+  ResultsBoard,
+  showsResultsBoardOnHome,
+} from "@/components/elections/results-board";
 import { HomeAfterVote } from "@/components/home/home-after-vote";
 import { isArchive } from "@/lib/site-phase";
 import {
@@ -33,7 +36,9 @@ export default function Home() {
     <main id="main" className={styles.home}>
       <WebSiteData />
       <HomeTitle />
-      {isArchive ? <HomeAfterVote /> : <ResultsBoard wide />}
+      {/* 開票結果のボードは、アーカイブでもしばらくトップに残す（lib/site-phase.ts）。外すとカード3枚に戻る。 */}
+      {showsResultsBoardOnHome() && <ResultsBoard wide />}
+      {isArchive && <HomeAfterVote compact={showsResultsBoardOnHome()} />}
       <HomeEntry />
       <HomeCandidates />
       <NewsSection />
