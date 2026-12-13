@@ -55,23 +55,28 @@ export function electionResultsMetadata(district: District) {
   const facts = districtElectionFacts[district];
   const results = publishedResults(district);
   const count = isDemoData ? 0 : candidatesInDistrict(district).length;
+  // 共有画像は選挙区名と「開票結果」だけ（数字・当選者は入れないので、結果が変わっても差し替え不要）。
+  const image = `/share/results-${district}.png?v=1`;
   if (results?.status === "final")
     return pageMetadata(electionResultsPaths[district], {
       title: `${pageName(district)}（確定）｜当選者・得票数`,
       description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果（確定）です。当選は${electedNames(district, results.elected)}（立候補届出順）。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。`,
       index: true,
+      image,
     });
   if (results && isCountComplete(results))
     return pageMetadata(electionResultsPaths[district], {
       title: `${pageName(district)}（開票速報・開票率100％）｜当選者・得票数`,
       description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票速報（開票率100％）です。得票数の多い順に定数までの${results.elected.length}人は${electedNames(district, results.elected)}（立候補届出順）。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。確定の発表が出たら更新します。`,
       index: true,
+      image,
     });
   if (results?.status === "counting")
     return pageMetadata(electionResultsPaths[district], {
       title: `${pageName(district)}（開票中）｜得票数の途中経過`,
       description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票の途中経過です。候補者${count}人全員の得票数を、選挙管理委員会の発表にもとづいて立候補届出順に載せています。確定の発表が出たら更新します。`,
       index: true,
+      image,
     });
   if (isArchive)
     return pageMetadata(electionResultsPaths[district], {
@@ -83,6 +88,7 @@ export function electionResultsMetadata(district: District) {
     title: `${pageName(district)}｜当選者・得票数（12月13日投開票）`,
     description: `2026年12月13日（日）投開票の茨城県議会議員選挙・${label}（定数${facts.seats}）の開票結果のページです。開票は${facts.counting.startsAtLabel}、${facts.counting.place}で行われます。当選者と得票数は、選挙管理委員会の発表を確かめてから、候補者全員を立候補届出順に載せます。`,
     index: true,
+    image,
   });
 }
 
