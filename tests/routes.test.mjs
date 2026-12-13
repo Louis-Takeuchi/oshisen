@@ -46,7 +46,8 @@ import {
 } from "../lib/election-faq.ts";
 import {
   districtResults,
-  resultsStatusLabels,
+  isCountComplete,
+  resultsStatusLabel,
   votesLabel,
 } from "../lib/election-results.ts";
 import { isMessageReceptionOpen } from "../lib/messages/config.ts";
@@ -1062,7 +1063,9 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
     const results = visibleText(resultsHtml);
     const entered = isDemoData ? { status: "before" } : districtResults[district];
     assert.ok(
-      results.includes(`現在の状況：${resultsStatusLabels[entered.status]}`),
+      results.includes(
+        `現在の状況：${isDemoData ? "開票前" : resultsStatusLabel(entered)}`,
+      ),
       district,
     );
     if (entered.status === "before") {
@@ -1089,8 +1092,14 @@ test("election fact pages open with the verified facts, an FAQ that matches its 
         assert.equal(entered.elected.length, facts.seats, district);
         assert.doesNotMatch(visibleText(table), /開票中|開票前/, district);
       } else {
-        // 途中経過では、落選と書かない。
+        // 途中経過・開票速報では、落選と書かない。「確定」とも書かない。
         assert.doesNotMatch(visibleText(table), /落選/, district);
+        assert.doesNotMatch(results, /現在の状況：確定/, district);
+        // 開票率100％の開票速報は、当選の印を定数の人数だけ付ける。
+        if (isCountComplete(entered)) {
+          assert.equal(entered.elected.length, facts.seats, district);
+          assert.doesNotMatch(visibleText(table), /開票中|開票前/, district);
+        }
       }
     }
     assert.deepEqual(

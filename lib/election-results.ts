@@ -34,6 +34,11 @@ export interface DistrictResults {
   readonly turnout: string | null;
   /** 途中経過の時点と開票率（発表の表記のまま。例："20時30分現在・開票率29.19％"）。 */
   readonly progress?: string;
+  /**
+   * 開票率100％の開票速報（開票は終わっているが、発表の表記は「確定」ではない）。
+   * status は "counting" のまま、当選の印を付ける。画面では「確定」とは書かず「開票速報」と書く。
+   */
+  readonly countComplete?: boolean;
   /** 得票数のほかに書き写した発表（投票率の出どころなど）。 */
   readonly otherSources?: readonly { readonly label: string; readonly href: string }[];
   /** 当選・落選の表示の根拠（発表に当落の印がないときに書く）。 */
@@ -52,12 +57,13 @@ export const beforeCounting: DistrictResults = {
 };
 
 export const districtResults: Record<District, DistrictResults> = {
-  // つくば市の開票速報は30分おきに更新される。21時35分現在で開票率100％だが、市の表記は
-  // 「開票速報」のまま（「確定」とは書いていない）。確定が出たら status を "final" にして
-  // elected を入れ、progress を外す。
+  // つくば市の発表は、21時35分現在で開票率100％。市の表記は「開票速報」のまま（「確定」とは
+  // 書いていない）なので、status は "counting"・countComplete で「開票速報（開票率100％）」として出す。
+  // 当選の印は、運営の判断（2026-12-13）で、得票数の多い順に定数の5人まで付けている。
+  // 確定の表記が出たら status を "final" にして、countComplete と progress を外す。
   tsukuba: {
     status: "counting",
-    checkedAt: "2026-12-13T21:46",
+    checkedAt: "2026-12-13T21:54",
     sourceName:
       "つくば市「開票状況（令和8年茨城県議会議員一般選挙（つくば市選挙区））12月13日執行」",
     sourceUrl:
@@ -74,9 +80,12 @@ export const districtResults: Record<District, DistrictResults> = {
       "tsukuba-09": 4389,
       "tsukuba-10": 1414,
     },
-    elected: [],
+    elected: ["tsukuba-01", "tsukuba-02", "tsukuba-03", "tsukuba-07", "tsukuba-08"],
     turnout: "37.31％",
     progress: "21時35分現在・開票率100％",
+    countComplete: true,
+    electedBasis:
+      "つくば市の発表は開票速報（開票率100％）で、「確定」の表記ではありません。発表は得票数までで、当落の印はありません。当選は、この得票数の多い順に定数の5人までを表示しています。",
   },
   tsuchiura: {
     status: "final",
@@ -110,6 +119,22 @@ export const resultsStatusLabels: Record<ResultsStatus, string> = {
   counting: "開票中（途中経過）",
   final: "確定",
 };
+
+/** 開票率100％の開票速報の表示名（「確定」とは書かない）。 */
+export const COUNT_COMPLETE_LABEL = "開票速報（開票率100％）";
+
+/** 開票率100％の開票速報か（開票は終わっているが、確定の発表はまだ）。 */
+export function isCountComplete(results: DistrictResults | null): boolean {
+  return results?.status === "counting" && results.countComplete === true;
+}
+
+/** 画面に出す状況の名前。 */
+export function resultsStatusLabel(results: DistrictResults | null): string {
+  if (!results) return resultsStatusLabels.before;
+  return isCountComplete(results)
+    ? COUNT_COMPLETE_LABEL
+    : resultsStatusLabels[results.status];
+}
 
 /** 2026-12-13T22:40 → 2026年12月13日 22時40分 */
 export function resultsCheckedAtLabel(checkedAt: string): string {
@@ -169,5 +194,13 @@ export function resultsProblems(
     );
   if (results.status === "counting" && results.elected.length > seats)
     problems.push(`当選者が定数（${seats}）を超えています`);
+  if (results.countComplete && results.status !== "counting")
+    problems.push("countComplete は、開票速報（status が counting）のときだけ使います");
+  if (results.countComplete && results.elected.length !== seats)
+    problems.push(
+      `開票率100％の開票速報なのに、当選者が${results.elected.length}人です（定数は${seats}）`,
+    );
+  if (results.status === "counting" && !results.countComplete && results.elected.length > 0)
+    problems.push("開票の途中では、当選者を入れません");
   return problems;
 }
