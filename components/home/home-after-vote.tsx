@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { districtLabels, districts } from "@/lib/election2026";
+import { districtLabels, districts, type District } from "@/lib/election2026";
 import { candidatesInDistrict, isDemoData } from "@/lib/candidates2026";
 import {
   districtElectionFacts,
@@ -39,15 +39,22 @@ function Arrow() {
  * 開票結果のページ2枚と、この選挙の記録への入口。候補者の名前・当選の印はここに出さない。
  */
 export function HomeAfterVote() {
+  // 確定した選挙区のカードを先に出す（確定結果を確認中の選挙区が残っているあいだだけ）。
+  const isFinal = (district: District) =>
+    publishedResults(district)?.status === "final";
+  const ordered = [
+    ...districts.filter(isFinal),
+    ...districts.filter((district) => !isFinal(district)),
+  ];
   return (
     <section className={styles.section} aria-labelledby="after-vote-title">
       <h2 id="after-vote-title" className={styles.heading}>
         投票が終わりました
       </h2>
       <div className={styles.cards}>
-        {districts.map((district) => {
+        {ordered.map((district) => {
           const count = isDemoData ? 0 : candidatesInDistrict(district).length;
-          const final = publishedResults(district)?.status === "final";
+          const final = isFinal(district);
           return (
             <TrackedLink
               key={district}
