@@ -57,11 +57,12 @@ export const beforeCounting: DistrictResults = {
 };
 
 export const districtResults: Record<District, DistrictResults> = {
-  // つくば市の開票速報は30分おきに更新される。確定が出たら status を "final" にして
+  // つくば市の開票速報は30分おきに更新される。21時35分現在で開票率100％だが、市の表記は
+  // 「開票速報」のまま（「確定」とは書いていない）。確定が出たら status を "final" にして
   // elected を入れ、progress を外す。
   tsukuba: {
     status: "counting",
-    checkedAt: "2026-12-13T21:33",
+    checkedAt: "2026-12-13T21:46",
     sourceName:
       "つくば市「開票状況（令和8年茨城県議会議員一般選挙（つくば市選挙区））12月13日執行」",
     sourceUrl:
@@ -79,8 +80,8 @@ export const districtResults: Record<District, DistrictResults> = {
       "tsukuba-10": 1414,
     },
     elected: [],
-    turnout: null,
-    progress: "21時30分現在・開票率98.97％",
+    turnout: "37.31％",
+    progress: "21時35分現在・開票率100％",
   },
   tsuchiura: {
     status: "final",
