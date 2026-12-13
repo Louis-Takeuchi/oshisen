@@ -132,10 +132,17 @@ export function ResultsBoard({
   /** トップページの幅（1120px）に合わせる。 */
   readonly wide?: boolean;
 }) {
-  const shown = (only ? [only] : districts).filter(
+  const published = (only ? [only] : districts).filter(
     (district) => publishedResults(district) !== null,
   );
-  if (shown.length === 0) return null;
+  if (published.length === 0) return null;
+  // 確定した選挙区を先に出す（開票中の選挙区が残っているあいだだけ。全部確定したら、いつもの並びに戻る）。
+  const isFinal = (district: District) =>
+    publishedResults(district)?.status === "final";
+  const shown = [
+    ...published.filter(isFinal),
+    ...published.filter((district) => !isFinal(district)),
+  ];
   return (
     <section
       className={`${styles.board} ${wide ? styles.wide : ""}`}
