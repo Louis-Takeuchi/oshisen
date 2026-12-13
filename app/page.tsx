@@ -214,7 +214,7 @@ export default function Home() {
           <p>{projectLabel}</p>
           <p>
             候補者の回答と対談動画を、選挙区ごとの立候補届出順に掲載しています。回答や動画がない方も、同じ順でそのまま掲載しています。
-            {isArchive && "数字は、12月12日の最終更新の時点のものです。"}
+            {isArchive && "回答と動画の数は、12月12日の最終更新の時点のものです。"}
           </p>
           <Link href="/about#project" className={styles.moreLink}>
             つくば市・土浦市での取り組みの詳細 <span aria-hidden="true">→</span>

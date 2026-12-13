@@ -29,9 +29,12 @@ export const SHOW_RESULTS_BOARD_ON_HOME = true;
 /** アーカイブ帯（仕様 v1.2 第3章）。 */
 export const ARCHIVE_BANNER_BADGE = "12/13 投票終了";
 export const ARCHIVE_BANNER_TEXT = "この選挙の時点の記録です。";
-/** 候補者の回答・動画など、12月12日の最終更新のまま残しているページに足す文。 */
+/**
+ * 12月12日の最終更新のまま残しているのは、候補者の回答と動画。開票結果は12月13日以降の発表なので、
+ * 「内容は」とは書かない（トップには開票結果のボードも出るため）。
+ */
 export const ARCHIVE_BANNER_FROZEN_TEXT =
-  "内容は12月12日の最終更新のまま残しています。";
+  "候補者の回答と動画は、12月12日の最終更新のまま残しています。";
 export const ARCHIVE_BANNER_LINK_LABEL = "オシセンの記録";
 export const ARCHIVE_RECORD_PATH = electionRecordPath(currentElection.id);
 
@@ -47,7 +50,7 @@ export function showsArchiveBanner(pathname: string): boolean {
   return true;
 }
 
-/** 帯に「内容は12月12日の最終更新のまま」を足すページ（開票結果のページは12/13以降に更新するため足さない）。 */
+/** 帯に「候補者の回答と動画は12月12日の最終更新のまま」を足すページ（開票結果だけのページには足さない）。 */
 export function archiveBannerIsFrozen(pathname: string): boolean {
   return !/\/results$/.test(pathname) || pathname === "/results";
 }
