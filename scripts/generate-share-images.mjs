@@ -4,9 +4,13 @@
  *   npm run share-images:generate            … 質問カード10枚 → public/share/q-*.png
  *   npm run share-images:generate -- --candidates
  *     … 候補者カード（approved 済みの data/sheet/candidates.csv から）→ public/share/candidate-*.png
+ *   npm run share-images:generate -- --results
+ *     … 開票結果ページのカード（選挙区ごと）→ public/share/results-*.png
  *
  * 質問カード：ロゴ＋テーマ表示＋質問文（候補者に送った原文）＋「あなたならどう答える？」。
  * 候補者カード：全員同じテンプレート（ロゴ・選挙区・届出番号・氏名・「政策の回答とインタビュー」）。
+ * 開票結果カード：選挙区名と「開票結果」だけ。得票数・当選者・確定かどうかは書かない
+ * （数字が変わっても画像が古くならないように。候補者名も出さない）。
  * 写真は使わない（全員の条件をそろえるため）。
  * 生成したPNGはリポジトリにコミットして配信する（実行環境のフォント差異を避けるため、
  * 文字を含む画像はこのスクリプトを macOS 上で実行して作る）。
@@ -121,6 +125,19 @@ function candidateSvg(candidate) {
 `);
 }
 
+function resultsSvg(district) {
+  return frame(`
+  <image href="${logoDataUri}" x="88" y="76" width="252" height="84" preserveAspectRatio="xMinYMid meet"/>
+  <text x="1104" y="128" text-anchor="end" font-family="${FONT_FAMILY}" font-size="26" font-weight="600" fill="#596079">2026 茨城県議会議員選挙</text>
+  <rect x="92" y="190" width="330" height="54" rx="27" fill="#edf2ff" stroke="#004dff" stroke-width="3"/>
+  <text x="257" y="227" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="28" font-weight="800" fill="#004dff">12月13日 投開票</text>
+  <text x="92" y="352" font-family="${FONT_FAMILY}" font-size="84" font-weight="800" fill="#101736">${escapeXml(districtLabels[district])}</text>
+  <text x="92" y="452" font-family="${FONT_FAMILY}" font-size="84" font-weight="800" fill="#004dff">開票結果</text>
+  <text x="96" y="548" font-family="${FONT_FAMILY}" font-size="30" font-weight="700" fill="#101736">候補者全員の得票数を、届出順で</text>
+  <text x="1104" y="548" text-anchor="end" font-family="${FONT_FAMILY}" font-size="24" font-weight="600" fill="#596079">www.oshisen.com</text>
+`);
+}
+
 async function renderTo(filename, svg) {
   const file = path.join(outDir, filename);
   const png = await sharp(Buffer.from(svg), { density: 72 }).png().toBuffer();
@@ -129,8 +146,12 @@ async function renderTo(filename, svg) {
 }
 
 const candidatesMode = process.argv.includes("--candidates");
+const resultsMode = process.argv.includes("--results");
 
-if (candidatesMode) {
+if (resultsMode) {
+  for (const district of Object.keys(districtLabels))
+    await renderTo(`results-${district}.png`, resultsSvg(district));
+} else if (candidatesMode) {
   const rows = readSheetCsv(path.join(root, "data", "sheet", "candidates.csv"));
   if (!rows) {
     console.error(

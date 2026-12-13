@@ -7,6 +7,7 @@ import {
   correctionsFor,
   getBackgroundAnswer,
   getCandidatePolicyAnswer,
+  isDemoData,
   videoTypeLabel,
   orderedVideosFor,
   type Candidate2026,
@@ -37,6 +38,8 @@ import { withYouTubeUtm } from "@/lib/talk-links";
 import { MessageButton } from "@/components/messages/message-button";
 import { isMessageReceptionOpen } from "@/lib/messages/config.ts";
 import { sitePhase } from "@/lib/site-phase.ts";
+import { electionResultsPaths } from "@/lib/election-facts";
+import { districtResults } from "@/lib/election-results";
 import styles from "./candidates2026.module.css";
 
 const officialLinkLabels = [
@@ -72,6 +75,15 @@ export function CandidateDetail({
       {breadcrumbs ?? (
         <Link href="/candidates" className="quiet-link">
           ← 候補者一覧
+        </Link>
+      )}
+      {!isDemoData && districtResults[candidate.district].status !== "before" && (
+        // 全員のページに、同じ位置・同じ文言で出す。当落の印は候補者ページには付けない。
+        <Link
+          href={electionResultsPaths[candidate.district]}
+          className={styles.resultsLink}
+        >
+          この選挙区の開票結果 <span aria-hidden="true">→</span>
         </Link>
       )}
       <section className={styles.detailHero} aria-label="候補者の基本情報">
